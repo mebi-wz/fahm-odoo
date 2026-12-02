@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Water units and the three water quality tests (OCA quality_control_oca).
+    noupdate="1": edit limits in Quality Control > Tests; upgrades will not overwrite them.
+    Limits are typical values for packaged drinking water - confirm them against the
+    applicable national standard.
+-->
+<odoo noupdate="1">
+
+    <!-- Units used by the measurements -->
+    <record id="uom_ph" model="uom.uom">
+        <field name="name">pH</field>
+        <field name="relative_factor" eval="1.0"/>
+    </record>
+    <record id="uom_mg_l" model="uom.uom">
+        <field name="name">mg/L</field>
+        <field name="relative_factor" eval="1.0"/>
+    </record>
+    <record id="uom_mg_l_caco3" model="uom.uom">
+        <field name="name">mg/L CaCO3</field>
+        <field name="relative_factor" eval="1.0"/>
+    </record>
+    <record id="uom_ntu" model="uom.uom">
+        <field name="name">NTU</field>
+        <field name="relative_factor" eval="1.0"/>
+    </record>
+    <record id="uom_us_cm" model="uom.uom">
+        <field name="name">µS/cm</field>
+        <field name="relative_factor" eval="1.0"/>
+    </record>
+    <record id="uom_cfu_100ml" model="uom.uom">
+        <field name="name">CFU/100 mL</field>
+        <field name="relative_factor" eval="1.0"/>
+    </record>
+
+    <record id="qc_test_category_water" model="qc.test.category">
+        <field name="name">Water</field>
+    </record>
+
+    <record id="qc_test_raw_water" model="qc.test">
+        <field name="name">Raw Water Test</field>
+        <field name="fahm_stage">raw_water</field>
+        <field name="category" ref="qc_test_category_water"/>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="qc_test_raw_water_ph" model="qc.test.question">
+        <field name="test" ref="qc_test_raw_water"/>
+        <field name="sequence">10</field>
+        <field name="name">pH</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: pH meter</field>
+        <field name="min_value">6.5</field>
+        <field name="max_value">8.5</field>
+        <field name="uom_id" ref="uom_ph"/>
+    </record>
+    <record id="qc_test_raw_water_tds_raw" model="qc.test.question">
+        <field name="test" ref="qc_test_raw_water"/>
+        <field name="sequence">20</field>
+        <field name="name">Total Dissolved Solids – raw water</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: TDS meter</field>
+        <field name="min_value">0</field>
+        <field name="max_value">1000</field>
+        <field name="uom_id" ref="uom_mg_l"/>
+    </record>
+    <record id="qc_test_raw_water_turbidity_raw" model="qc.test.question">
+        <field name="test" ref="qc_test_raw_water"/>
+        <field name="sequence">30</field>
+        <field name="name">Turbidity – raw water</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Turbidimeter</field>
+        <field name="min_value">0</field>
+        <field name="max_value">5</field>
+        <field name="uom_id" ref="uom_ntu"/>
+    </record>
+    <record id="qc_test_raw_water_hardness" model="qc.test.question">
+        <field name="test" ref="qc_test_raw_water"/>
+        <field name="sequence">40</field>
+        <field name="name">Total Hardness</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: EDTA titration</field>
+        <field name="min_value">0</field>
+        <field name="max_value">300</field>
+        <field name="uom_id" ref="uom_mg_l_caco3"/>
+    </record>
+
+    <record id="qc_test_treated_water" model="qc.test">
+        <field name="name">Treated Water Test</field>
+        <field name="fahm_stage">treated_water</field>
+        <field name="category" ref="qc_test_category_water"/>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="qc_test_treated_water_ph" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">10</field>
+        <field name="name">pH</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: pH meter</field>
+        <field name="min_value">6.5</field>
+        <field name="max_value">8.5</field>
+        <field name="uom_id" ref="uom_ph"/>
+    </record>
+    <record id="qc_test_treated_water_tds" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">20</field>
+        <field name="name">Total Dissolved Solids (TDS)</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: TDS meter</field>
+        <field name="min_value">50</field>
+        <field name="max_value">500</field>
+        <field name="uom_id" ref="uom_mg_l"/>
+    </record>
+    <record id="qc_test_treated_water_conductivity" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">30</field>
+        <field name="name">Electrical Conductivity</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Conductivity meter</field>
+        <field name="min_value">0</field>
+        <field name="max_value">1000</field>
+        <field name="uom_id" ref="uom_us_cm"/>
+    </record>
+    <record id="qc_test_treated_water_turbidity" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">40</field>
+        <field name="name">Turbidity</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Turbidimeter</field>
+        <field name="min_value">0</field>
+        <field name="max_value">1</field>
+        <field name="uom_id" ref="uom_ntu"/>
+    </record>
+    <record id="qc_test_treated_water_hardness" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">50</field>
+        <field name="name">Total Hardness</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: EDTA titration</field>
+        <field name="min_value">0</field>
+        <field name="max_value">300</field>
+        <field name="uom_id" ref="uom_mg_l_caco3"/>
+    </record>
+    <record id="qc_test_treated_water_ozone" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">60</field>
+        <field name="name">Residual Ozone</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: DPD test kit</field>
+        <field name="min_value">0.1</field>
+        <field name="max_value">0.4</field>
+        <field name="uom_id" ref="uom_mg_l"/>
+    </record>
+    <record id="qc_test_treated_water_coliform" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">70</field>
+        <field name="name">Total Coliform</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Membrane filtration</field>
+        <field name="min_value">0</field>
+        <field name="max_value">0</field>
+        <field name="uom_id" ref="uom_cfu_100ml"/>
+    </record>
+    <record id="qc_test_treated_water_ecoli" model="qc.test.question">
+        <field name="test" ref="qc_test_treated_water"/>
+        <field name="sequence">80</field>
+        <field name="name">E. coli</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Membrane filtration</field>
+        <field name="min_value">0</field>
+        <field name="max_value">0</field>
+        <field name="uom_id" ref="uom_cfu_100ml"/>
+    </record>
+
+    <record id="qc_test_finished_product" model="qc.test">
+        <field name="name">Finished Product Release Test</field>
+        <field name="fahm_stage">finished_product</field>
+        <field name="category" ref="qc_test_category_water"/>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="qc_test_finished_product_ph" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">10</field>
+        <field name="name">pH</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: pH meter</field>
+        <field name="min_value">6.5</field>
+        <field name="max_value">8.5</field>
+        <field name="uom_id" ref="uom_ph"/>
+    </record>
+    <record id="qc_test_finished_product_tds" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">20</field>
+        <field name="name">Total Dissolved Solids (TDS)</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: TDS meter</field>
+        <field name="min_value">50</field>
+        <field name="max_value">500</field>
+        <field name="uom_id" ref="uom_mg_l"/>
+    </record>
+    <record id="qc_test_finished_product_conductivity" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">30</field>
+        <field name="name">Electrical Conductivity</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Conductivity meter</field>
+        <field name="min_value">0</field>
+        <field name="max_value">1000</field>
+        <field name="uom_id" ref="uom_us_cm"/>
+    </record>
+    <record id="qc_test_finished_product_turbidity" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">40</field>
+        <field name="name">Turbidity</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Turbidimeter</field>
+        <field name="min_value">0</field>
+        <field name="max_value">1</field>
+        <field name="uom_id" ref="uom_ntu"/>
+    </record>
+    <record id="qc_test_finished_product_coliform" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">50</field>
+        <field name="name">Total Coliform</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Membrane filtration</field>
+        <field name="min_value">0</field>
+        <field name="max_value">0</field>
+        <field name="uom_id" ref="uom_cfu_100ml"/>
+    </record>
+    <record id="qc_test_finished_product_ecoli" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">60</field>
+        <field name="name">E. coli</field>
+        <field name="type">quantitative</field>
+        <field name="notes">Method: Membrane filtration</field>
+        <field name="min_value">0</field>
+        <field name="max_value">0</field>
+        <field name="uom_id" ref="uom_cfu_100ml"/>
+    </record>
+    <record id="qc_test_finished_product_appearance" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">70</field>
+        <field name="name">Appearance (clear, no particles)</field>
+        <field name="type">qualitative</field>
+        <field name="notes">Method: Visual</field>
+        <field name="ql_values" eval="[
+            Command.create({'name': 'Conforms', 'ok': True}),
+            Command.create({'name': 'Does not conform', 'ok': False}),
+        ]"/>
+    </record>
+    <record id="qc_test_finished_product_odour" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">80</field>
+        <field name="name">Odour</field>
+        <field name="type">qualitative</field>
+        <field name="notes">Method: Sensory</field>
+        <field name="ql_values" eval="[
+            Command.create({'name': 'Conforms', 'ok': True}),
+            Command.create({'name': 'Does not conform', 'ok': False}),
+        ]"/>
+    </record>
+    <record id="qc_test_finished_product_taste" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">90</field>
+        <field name="name">Taste</field>
+        <field name="type">qualitative</field>
+        <field name="notes">Method: Sensory</field>
+        <field name="ql_values" eval="[
+            Command.create({'name': 'Conforms', 'ok': True}),
+            Command.create({'name': 'Does not conform', 'ok': False}),
+        ]"/>
+    </record>
+    <record id="qc_test_finished_product_fill_level" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">100</field>
+        <field name="name">Fill Level</field>
+        <field name="type">qualitative</field>
+        <field name="notes">Method: Visual / weight</field>
+        <field name="ql_values" eval="[
+            Command.create({'name': 'Conforms', 'ok': True}),
+            Command.create({'name': 'Does not conform', 'ok': False}),
+        ]"/>
+    </record>
+    <record id="qc_test_finished_product_cap_seal" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">110</field>
+        <field name="name">Cap Seal &amp; Torque</field>
+        <field name="type">qualitative</field>
+        <field name="notes">Method: Torque tester</field>
+        <field name="ql_values" eval="[
+            Command.create({'name': 'Conforms', 'ok': True}),
+            Command.create({'name': 'Does not conform', 'ok': False}),
+        ]"/>
+    </record>
+    <record id="qc_test_finished_product_label_coding" model="qc.test.question">
+        <field name="test" ref="qc_test_finished_product"/>
+        <field name="sequence">120</field>
+        <field name="name">Label &amp; Date Coding</field>
+        <field name="type">qualitative</field>
+        <field name="notes">Method: Visual</field>
+        <field name="ql_values" eval="[
+            Command.create({'name': 'Conforms', 'ok': True}),
+            Command.create({'name': 'Does not conform', 'ok': False}),
+        ]"/>
+    </record>
+</odoo>

@@ -44,8 +44,8 @@ Each water production order now follows fixed steps, shown as a bar at the top o
 | 3. Approval | Production manager | **Approve** or **Reject** the request (*Manufacturing → Requests to Approve*). |
 | 4. Store issue | Store keeper | **Issue Materials** creates the transfers to the *Production Floor*: packaging from the store, treated water from the *Treated Water Tank*. The store validates the transfer when the goods are handed over. |
 | 5. Production | Operators | The stages load automatically. Each stage is started and finished in order with good/rejected quantities: bottle line = Blow Moulding → Filling & Capping → Labelling & Coding → Packing; 20 L jar line = Washing & Sanitising → Filling & Capping → Labelling & Coding. The final stage sets the produced quantity. |
-| 6. Quality check | QC inspector | Finished-product QC check; must pass. |
-| 7. Close | Production supervisor | **Produce** consumes the issued materials and puts the finished packs into **Finished Goods Staging**. |
+| 6. Produce | Production supervisor | **Produce** consumes the issued materials and puts the finished packs (lot, best-before date) into **Finished Goods Staging**, where they are on hold. |
+| 7. Quality check | QC inspector | Release inspection of the produced lot; must pass before the batch can leave staging. A failed batch stays on hold (re-test or scrap). |
 | 8. Hand over to store | Production → store keeper | **Hand Over to Store** creates a handover (lots and best-before dates) and a transfer from staging to WH/Stock. The store validates it on receipt (*Inventory → Finished Goods to Receive*), and the order is complete. |
 
 **More produced than planned:** when the final stage records more than the planned quantity, the order shows **Request More Materials**. It creates a top-up material request for only what is missing on the production floor, with the same approval and store issue. The order stays in production while the top-up is processed.
@@ -57,6 +57,18 @@ The order cannot start before the materials are issued, and it cannot be closed 
 **Raw water / water treatment:** *Manufacturing → Water Treatment*. A treatment batch records the raw water meter readings (start/end), the treated water produced, the reject water and the recovery %. The treated water must pass a *Treated Water* QC check. Only then does **Move to Tank** put it into the *Treated Water Tank*, where production can request it.
 
 **Set-up created automatically per warehouse:** the *Treated Water Tank* and *Production Floor* locations, and the *Water Production* operation type. Bills of materials for finished water are linked to that operation type, so orders consume from the production floor.
+
+### Module layout
+
+| Module | App / menu | Contains |
+|---|---|---|
+| `quality_control_oca`, `quality_control_stock_oca` (OCA, AGPL-3) | **Quality Control** app | Community quality engine: tests (quantitative / qualitative questions), inspections, supervisor approval, roles (User / Manager), automatic inspections on receipts |
+| `fahm_water_manufacturing` (AGPL-3, as it builds on the OCA modules) | Manufacturing app, plus *Quality Control → Water* | Water production orders and steps, tanks, material requests, treatment batches, stages, finished goods release and handover, production analysis, Water Plant roles. **Water quality layer:** water units, the Raw Water / Treated Water / Finished Product Release tests, water sources, water stage on inspections, Certificate of Analysis. Creates inspections for orders and treatment batches, and blocks release until they pass |
+| `fahm_water_procurement` | – (auto-installs) | Purchase requests for materials missing in store |
+
+**Inspection flow (OCA):** Ready → the inspector enters the results → **Confirm**. If every answer is within its limits, the inspection becomes *Quality success*. Otherwise it waits for a QC Manager, who clicks **Approve**, and it becomes *Quality failed*. Only *Quality success* releases a batch or treated water.
+
+**Menus in Manufacturing:** *Manufacturing Orders* is Odoo's list of all orders. *Water Production* is the same orders filtered to finished water products. *Water Treatment* is not an order: it is the treatment batch that fills the treated water tank.
 
 ### Phase 2 (next)
 

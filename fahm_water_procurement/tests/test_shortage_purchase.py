@@ -53,12 +53,20 @@ class TestShortagePurchase(TransactionCase):
         # preforms: 100 in store (need 240) -> short 140; caps: plenty; water: none in tank
         cls.env["stock.quant"]._update_available_quantity(cls.preform, stock, 100)
         cls.env["stock.quant"]._update_available_quantity(cls.cap, stock, 1000)
+        cls.tank = cls.env["fahm.water.tank"].create({"name": "PR Test Tank", "warehouse_id": cls.warehouse.id})
+        committed = cls.warehouse._fahm_treated_water_status()["committed"]
+        cls.env["stock.quant"]._update_available_quantity(
+            cls.treated_water, cls.tank.location_id, committed + 1000)
+        cls.line = cls.env["mrp.workcenter"].create({
+            "name": "PR Test Line", "fahm_is_water_line": True, "fahm_line_type": "bottle",
+        })
 
     def _request(self, qty=10):
         mo_form = Form(self.env["mrp.production"])
         mo_form.product_id = self.water
         mo_form.bom_id = self.bom
         mo_form.product_qty = qty
+        mo_form.fahm_line_id = self.line
         mo = mo_form.save()
         mo.action_confirm()
         return self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
@@ -81,19 +89,16 @@ class TestShortagePurchase(TransactionCase):
         self.assertEqual(request.purchase_request_count, 1)
         self.assertEqual(len(pr.line_ids), 1)
 
-    def test_only_water_short(self):
-        self.env["stock.quant"]._update_available_quantity(
-            self.preform, self.warehouse.lot_stock_id, 1000)
-        request = self._request(qty=1)
-        self.assertTrue(request.has_shortage)  # treated water is missing in the tank
-        with self.assertRaises(UserError):
-            request.action_create_purchase_request()
+    def test_water_is_never_purchased(self):
+        """Treated water comes from treatment, so a purchase request never includes it."""
+        request = self._request(qty=10)
+        pr = self.env["local.purchase.requisition"].browse(
+            request.action_create_purchase_request()["res_id"])
+        self.assertNotIn(self.treated_water, pr.line_ids.product_id)
 
     def test_no_shortage(self):
         self.env["stock.quant"]._update_available_quantity(
             self.preform, self.warehouse.lot_stock_id, 1000)
-        self.env["stock.quant"]._update_available_quantity(
-            self.treated_water, self.warehouse.fahm_tank_location_id, 1000)
         request = self._request(qty=1)
         self.assertFalse(request.has_shortage)
         with self.assertRaises(UserError):
@@ -134,5 +139,36 @@ class TestShortagePurchase(TransactionCase):
             "purchase.group_purchase_user",
         ])
         form = Form(pr.with_user(user))
-        self.assertIn(request.name, form.fahm_source_reference)
-        self.assertIn(request.production_id.name, form.fahm_source_reference)
+        self.assertEqual(form.fahm_source_reference, request.production_id.name)
+
+    def test_purchase_request_shows_only_the_order(self):
+        """The purchase request form shows the manufacturing order, not the material request."""
+        request = self._request(qty=10)
+        pr = self.env["local.purchase.requisition"].browse(
+            request.action_create_purchase_request()["res_id"])
+        self.assertEqual(pr.fahm_production_id, request.production_id)
+        Requisition = self.env["local.purchase.requisition"]
+        # a manufacturing user gets a link to the order, and nothing else
+        mrp_user = self._user("fahm_pr_mrp", [
+            "mrp.group_mrp_user", "procurement_store_requisition.group_store_requisition_user",
+            "purchase.group_purchase_user",
+        ])
+        arch = Requisition.with_user(mrp_user).get_view(view_type="form")["arch"]
+        self.assertIn('name="fahm_production_id"', arch)
+        self.assertNotIn('name="fahm_source_reference"', arch)
+        self.assertNotIn('name="fahm_material_request_id"', arch)
+        # procurement staff without manufacturing access get the order number as text
+        proc_user = self._user("fahm_pr_proc", [
+            "procurement_local_purchase.group_local_purchase_pr_manager", "purchase.group_purchase_user",
+        ])
+        arch = Requisition.with_user(proc_user).get_view(view_type="form")["arch"]
+        self.assertIn('name="fahm_source_reference"', arch)
+        self.assertNotIn('name="fahm_production_id"', arch)
+
+    def test_purchase_order_receives_into_request_warehouse(self):
+        request = self._request(qty=10)
+        pr = self.env["local.purchase.requisition"].browse(
+            request.action_create_purchase_request()["res_id"])
+        self.assertEqual(pr.fahm_warehouse_id, request.issue_warehouse_id)
+        action = pr.action_create_po()
+        self.assertEqual(action["context"]["default_picking_type_id"], self.warehouse.in_type_id.id)

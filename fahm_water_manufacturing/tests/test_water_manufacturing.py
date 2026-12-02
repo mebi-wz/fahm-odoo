@@ -2,6 +2,8 @@ from odoo import Command
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
+from .test_quality import fill_inspection
+
 
 def _create_product(env, vals):
     """Create a test product with a unique code (some installed modules require
@@ -55,6 +57,14 @@ class TestWaterManufacturing(TransactionCase):
             "name": "Test Bottle Line", "fahm_is_water_line": True, "fahm_line_type": "bottle",
         })
         cls.source = cls.env["fahm.water.source"].create({"name": "Test Borehole", "code": "TBH"})
+        cls.tank = cls.env["fahm.water.tank"].create({
+            "name": "Test Tank", "warehouse_id": cls.warehouse.id,
+        })
+        # cover water already planned for orders that exist in the database
+        cls.existing_commitment = cls.warehouse._fahm_treated_water_status()["committed"]
+        if cls.existing_commitment:
+            cls.env["stock.quant"]._update_available_quantity(
+                cls.treated_water, cls.tank.location_id, cls.existing_commitment)
 
     # ------------------------------------------------------------------ helpers
     def _create_mo(self, qty=10):
@@ -62,25 +72,19 @@ class TestWaterManufacturing(TransactionCase):
         mo_form.product_id = self.water
         mo_form.bom_id = self.bom
         mo_form.product_qty = qty
+        mo_form.fahm_line_id = self.line
+        mo_form.fahm_shift_id = self.env.ref("fahm_water_manufacturing.shift_morning")
         mo = mo_form.save()
-        mo.fahm_line_id = self.line
-        mo.fahm_shift_id = self.env.ref("fahm_water_manufacturing.shift_morning")
         mo.action_confirm()
         return mo
 
-    def _fill_check(self, check, passing=True):
-        for line in check.line_ids:
-            param = line.parameter_id
-            if param.test_type == "pass_fail":
-                line.pass_fail_result = "pass" if passing else "fail"
-            else:
-                if param.has_min and param.has_max:
-                    value = (param.min_value + param.max_value) / 2
-                elif param.has_min:
-                    value = param.min_value
-                else:
-                    value = param.max_value
-                line.write({"value": value, "is_measured": True})
+    def _complete(self, inspection, passing=True):
+        """Answer an OCA inspection and confirm it (a failure is approved as failed)."""
+        fill_inspection(inspection, passing=passing)
+        inspection.action_confirm()
+        if inspection.state == "waiting":
+            inspection.action_approve()
+        return inspection
 
     def _issue_materials(self, mo):
         action = mo.action_fahm_request_materials()
@@ -104,62 +108,18 @@ class TestWaterManufacturing(TransactionCase):
 
     def _pass_qc(self, mo):
         action = mo.action_fahm_create_qc_check()
-        check = self.env["fahm.water.qc.check"].browse(action["res_id"])
-        self._fill_check(check, passing=True)
-        check.action_evaluate()
-        return check
+        inspection = self.env["qc.inspection"].browse(action["res_id"])
+        self.assertEqual(inspection.production_id, mo)
+        self.assertEqual(inspection.fahm_stage, "finished_product")
+        return self._complete(inspection, passing=True)
 
     # ------------------------------------------------------------------ setup
-    def test_water_bom_uses_water_operation(self):
-        self.assertEqual(self.bom.picking_type_id, self.warehouse.fahm_production_type_id)
+    def test_water_order_uses_water_operation(self):
+        self.assertFalse(self.bom.picking_type_id, "Water recipes are shared by all warehouses")
         mo = self._create_mo()
+        self.assertEqual(mo.picking_type_id, self.warehouse.fahm_production_type_id)
         self.assertEqual(mo.location_src_id, self.warehouse.fahm_floor_location_id)
-
-    # ------------------------------------------------------------------ QC
-    def test_qc_check_loads_parameters_per_stage(self):
-        check = self.env["fahm.water.qc.check"].create({
-            "check_type": "finished_product", "product_id": self.water.id,
-        })
-        self.assertTrue(check.line_ids)
-        self.assertTrue(all(p.stage_finished_product for p in check.line_ids.parameter_id))
-        self.assertTrue(check.name.startswith("WQC/"))
-
-    def test_measurement_evaluation(self):
-        ph = self.env.ref("fahm_water_manufacturing.qc_param_ph")
-        check = self.env["fahm.water.qc.check"].create({
-            "check_type": "treated_water",
-            "line_ids": [Command.create({"parameter_id": ph.id})],
-        })
-        line = check.line_ids
-        self.assertEqual(line.result, "pending")
-        line.value = 9.2
-        self.assertEqual(line.result, "fail")
-        line.value = 7.1
-        self.assertEqual(line.result, "pass")
-        coliform = self.env.ref("fahm_water_manufacturing.qc_param_coliform")
-        zero_line = self.env["fahm.water.qc.check.line"].create({
-            "check_id": check.id, "parameter_id": coliform.id, "value": 0,
-        })
-        self.assertEqual(zero_line.result, "pending", "A 0 value must be confirmed as measured")
-        zero_line.is_measured = True
-        self.assertEqual(zero_line.result, "pass")
-
-    def test_evaluate_requires_all_results(self):
-        check = self.env["fahm.water.qc.check"].create({"check_type": "treated_water"})
-        with self.assertRaises(UserError):
-            check.action_evaluate()
-        self._fill_check(check)
-        check.action_evaluate()
-        self.assertEqual(check.state, "passed")
-        with self.assertRaises(UserError):
-            check.line_ids[0].value = 1
-
-    def test_parameter_limit_validation(self):
-        with self.assertRaises(ValidationError):
-            self.env["fahm.water.qc.parameter"].create({
-                "name": "Bad", "test_type": "measure",
-                "has_min": True, "min_value": 5, "has_max": True, "max_value": 1,
-            })
+        self.assertEqual(mo.location_dest_id, self.warehouse.fahm_fg_location_id)
 
     # ------------------------------------------------------------------ treatment
     def test_treatment_batch_to_tank_after_qc(self):
@@ -169,6 +129,7 @@ class TestWaterManufacturing(TransactionCase):
             "source_id": self.source.id,
             "product_id": self.treated_water.id,
             "warehouse_id": self.warehouse.id,
+            "tank_id": self.tank.id,
             "meter_start": 1000, "meter_end": 3000, "treated_qty": 1500,
         })
         self.assertEqual(batch.raw_water_qty, 2000)
@@ -178,10 +139,11 @@ class TestWaterManufacturing(TransactionCase):
         self.assertEqual(batch.state, "qc")
         with self.assertRaises(UserError):
             batch.action_done()
-        check = batch.qc_check_ids
-        self.assertEqual(check.check_type, "treated_water")
-        self._fill_check(check)
-        check.action_evaluate()
+        inspection = batch.qc_check_ids
+        self.assertEqual(len(inspection), 1)
+        self.assertEqual(inspection.fahm_stage, "treated_water")
+        self.assertEqual(inspection.source_id, self.source)
+        self._complete(inspection, passing=True)
         self.assertEqual(batch.qc_state, "passed")
         batch.action_done()
         self.assertEqual(batch.state, "done")
@@ -261,14 +223,18 @@ class TestWaterManufacturing(TransactionCase):
 
         self._run_stages(mo, packs=10)
         self.assertEqual(mo.qty_producing, 10)
-        self.assertEqual(mo.fahm_step, "qc")
-        with self.assertRaises(UserError):
-            mo.button_mark_done()  # QC not passed
-
-        self._pass_qc(mo)
         self.assertEqual(mo.fahm_step, "close")
+        with self.assertRaises(UserError):
+            mo.action_fahm_create_qc_check()  # QC inspects the produced batch
+
         mo.button_mark_done()
         self.assertEqual(mo.state, "done")
+        self.assertEqual(mo.fahm_step, "qc")
+        self.assertEqual(mo.fahm_handover_state, "qc_hold")
+        with self.assertRaises(UserError):
+            mo.action_fahm_handover()  # on hold until QC passes
+        self._pass_qc(mo)
+        self.assertEqual(mo.fahm_step, "handover")
         self.assertAlmostEqual(mo.fahm_qty_produced, 10)
         self.assertAlmostEqual(mo.fahm_liters_produced, 120)
 
@@ -279,16 +245,25 @@ class TestWaterManufacturing(TransactionCase):
         self.assertEqual(report.line_id, self.line)
         self.assertAlmostEqual(report.efficiency, 100)
 
-    def test_failed_qc_blocks_closing(self):
+    def test_failed_qc_keeps_batch_on_hold(self):
+        staging = self.warehouse.fahm_fg_location_id
         mo = self._create_mo(qty=2)
         self._issue_materials(mo)
         self._run_stages(mo, packs=2)
-        check = self.env["fahm.water.qc.check"].browse(mo.action_fahm_create_qc_check()["res_id"])
-        self._fill_check(check, passing=False)
-        check.action_evaluate()
+        mo.button_mark_done()
+        inspection = self.env["qc.inspection"].browse(mo.action_fahm_create_qc_check()["res_id"])
+        self._complete(inspection, passing=False)
         self.assertEqual(mo.fahm_qc_state, "failed")
+        self.assertEqual(mo.fahm_step, "qc")
         with self.assertRaises(UserError):
-            mo.button_mark_done()
+            mo.action_fahm_handover()
+        # the failed batch stays in Finished Goods Staging (quarantine)
+        self.assertEqual(self.water.with_context(location=staging.id).qty_available, 2)
+        # a new inspection after corrective action can release it
+        retest = self.env["qc.inspection"].browse(mo.action_fahm_create_qc_check()["res_id"])
+        self.assertNotEqual(retest, inspection)
+        self._complete(retest, passing=True)
+        self.assertEqual(mo.fahm_step, "handover")
 
     # ------------------------------------------------------------------ finished goods handover
     def test_finished_goods_handover_to_store(self):
@@ -298,10 +273,10 @@ class TestWaterManufacturing(TransactionCase):
         self.assertEqual(mo.location_dest_id, staging)
         self._issue_materials(mo)
         self._run_stages(mo, packs=5)
-        self._pass_qc(mo)
         stock_before = self.water.with_context(location=stock.id).qty_available
         mo.button_mark_done()
         self.assertEqual(self.water.with_context(location=staging.id).qty_available, 5)
+        self._pass_qc(mo)
         self.assertEqual(mo.fahm_handover_state, "to_hand_over")
         self.assertEqual(mo.fahm_step, "handover")
 
@@ -334,6 +309,9 @@ class TestWaterManufacturing(TransactionCase):
         self.assertEqual(mo.qty_producing, 3)
         self.assertTrue(mo.fahm_materials_short)
         self.assertEqual(mo.fahm_material_state, "issued", "A top-up must not send the order back")
+        # Produce is refused while the floor lacks the materials for what was produced
+        with self.assertRaisesRegex(UserError, "Request More Materials"):
+            mo.button_mark_done()
 
         topup = self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
         self.assertNotEqual(topup, first)
@@ -352,7 +330,381 @@ class TestWaterManufacturing(TransactionCase):
         self.assertEqual(topup.state, "issued")
         mo.action_assign()
         self.assertFalse(mo.fahm_materials_short)
-        self._pass_qc(mo)
         # producing more than planned asks the user to confirm the extra consumption
         mo.with_context(skip_consumption=True, skip_backorder=True).button_mark_done()
         self.assertEqual(mo.state, "done")
+        self._pass_qc(mo)
+        self.assertEqual(mo.fahm_step, "handover")
+
+    # ------------------------------------------------------------------ one action per step
+    def test_step_by_step_progression(self):
+        """The order moves through the steps in order and only offers the next action."""
+        mo_form = Form(self.env["mrp.production"])
+        mo_form.product_id = self.water
+        mo_form.bom_id = self.bom
+        mo_form.product_qty = 2
+        mo_form.fahm_line_id = self.line
+        mo = mo_form.save()
+        self.assertEqual(mo.fahm_step, "plan")
+
+        mo.action_confirm()
+        self.assertEqual(mo.fahm_step, "materials")
+        with self.assertRaises(UserError):
+            mo.action_start()  # production cannot start before the materials are issued
+
+        request = self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
+        request.action_submit()
+        self.assertEqual(mo.fahm_step, "approval")
+        request.action_approve()
+        self.assertEqual(mo.fahm_step, "issue")
+        request.action_issue()
+        for picking in request.picking_ids:
+            picking.move_ids.picked = True
+            picking.button_validate()
+        self.assertEqual(mo.fahm_step, "production")
+
+        # only the next stage can be started
+        stages = mo.fahm_stage_line_ids
+        self.assertEqual(stages.mapped("can_start"), [True] + [False] * (len(stages) - 1))
+        for index, stage in enumerate(stages):
+            stage.action_start()
+            self.assertFalse(stage.can_start)
+            stage.qty_good = 2 if stage.is_final else 48
+            stage.action_finish()
+            if index + 1 < len(stages):
+                self.assertTrue(stages[index + 1].can_start)
+        self.assertEqual(mo.fahm_step, "close")
+
+        mo.button_mark_done()
+        self.assertEqual(mo.fahm_step, "qc")
+        self.assertFalse(mo.fahm_qc_has_open)
+        inspection = self.env["qc.inspection"].browse(mo.action_fahm_create_qc_check()["res_id"])
+        self.assertTrue(mo.fahm_qc_has_open)
+        # asking again re-opens the same inspection instead of creating another one
+        self.assertEqual(mo.action_fahm_create_qc_check()["res_id"], inspection.id)
+        self._complete(inspection, passing=True)
+        self.assertFalse(mo.fahm_qc_has_open)
+        self.assertEqual(mo.fahm_step, "handover")
+        handover = self.env["fahm.fg.handover"].browse(mo.action_fahm_handover()["res_id"])
+        handover.action_submit()
+        self.assertEqual(mo.fahm_step, "handover")
+        handover.picking_ids.button_validate()
+        self.assertEqual(mo.fahm_step, "done")
+
+    def test_water_order_form_loads(self):
+        """The order form (with its step-dependent buttons) renders for water and other products."""
+        arch = self.env["mrp.production"].get_view(view_type="form")["arch"]
+        self.assertIn("action_fahm_request_materials", arch)
+        self.assertIn("fahm_step", arch)
+
+    # ------------------------------------------------------------------ no negative stock
+    def test_tank_and_floor_cannot_go_negative(self):
+        """The treated water tank and the production floor never go below zero."""
+        tank = self.warehouse.fahm_tank_location_id
+        floor = self.warehouse.fahm_floor_location_id
+        in_tank = self.treated_water.with_context(location=tank.id).qty_available
+        picking = self.env["stock.picking"].create({
+            "picking_type_id": self.warehouse.int_type_id.id,
+            "location_id": tank.id,
+            "location_dest_id": floor.id,
+            "move_ids": [Command.create({
+                "product_id": self.treated_water.id,
+                "product_uom": self.treated_water.uom_id.id,
+                "product_uom_qty": in_tank + 50,
+                "location_id": tank.id,
+                "location_dest_id": floor.id,
+            })],
+        })
+        picking.action_confirm()
+        picking.move_ids.quantity = in_tank + 50
+        picking.move_ids.picked = True
+        with self.assertRaisesRegex(UserError, "water treatment batch"):
+            picking.button_validate()
+        self.assertEqual(self.treated_water.with_context(location=tank.id).qty_available, in_tank)
+
+        # the exact quantity in the tank can be moved
+        picking.move_ids.quantity = in_tank
+        picking.with_context(skip_backorder=True, cancel_backorder=True).button_validate()
+        self.assertEqual(self.treated_water.with_context(location=tank.id).qty_available, 0)
+
+    # ------------------------------------------------------------------ tanks and availability rules
+    def _empty_tanks(self):
+        Quant = self.env["stock.quant"].with_context(inventory_mode=True)
+        # every treated water product counts (the database may hold real treated water too)
+        quants = Quant.search([
+            ("product_id.fahm_water_type", "=", "treated_water"),
+            ("location_id", "child_of", self.warehouse.fahm_tank_location_id.id),
+        ])
+        quants.inventory_quantity = 0
+        quants.action_apply_inventory()
+
+    def test_tank_shows_its_water(self):
+        tank = self.env["fahm.water.tank"].create({
+            "name": "Gauge Tank", "warehouse_id": self.warehouse.id, "capacity": 1000})
+        self.assertEqual(tank.location_id.location_id, self.warehouse.fahm_tank_location_id)
+        self.env["stock.quant"]._update_available_quantity(self.treated_water, tank.location_id, 250)
+        tank.invalidate_recordset()
+        self.assertAlmostEqual(tank.qty_on_hand, 250)
+        self.assertAlmostEqual(tank.fill_rate, 25)
+
+    def test_treatment_respects_tank_capacity(self):
+        small = self.env["fahm.water.tank"].create({
+            "name": "Small Tank", "warehouse_id": self.warehouse.id, "capacity": 100})
+        batch = self.env["fahm.water.treatment"].create({
+            "source_id": self.source.id, "product_id": self.treated_water.id,
+            "warehouse_id": self.warehouse.id, "tank_id": small.id,
+            "meter_start": 0, "meter_end": 300, "treated_qty": 200,
+        })
+        batch.action_submit_qc()
+        self._complete(batch.qc_check_ids, passing=True)
+        with self.assertRaisesRegex(UserError, "do not fit"):
+            batch.action_done()
+        before = self.tank.qty_on_hand
+        batch.tank_id = self.tank
+        batch.action_done()
+        self.assertAlmostEqual(self.tank.qty_on_hand - before, 200)
+
+    def test_cannot_confirm_without_treated_water(self):
+        self._empty_tanks()
+        mo_form = Form(self.env["mrp.production"])
+        mo_form.product_id = self.water
+        mo_form.bom_id = self.bom
+        mo_form.product_qty = 10  # needs 120 L
+        mo_form.fahm_line_id = self.line
+        mo = mo_form.save()
+        with self.assertRaisesRegex(UserError, "Not enough treated water"):
+            mo.action_confirm()
+        self.env["stock.quant"]._update_available_quantity(
+            self.treated_water, self.tank.location_id, self.existing_commitment + 120)
+        mo.action_confirm()
+        self.assertEqual(mo.state, "confirmed")
+        # that water is now planned for this order: a second order cannot use it
+        mo2_form = Form(self.env["mrp.production"])
+        mo2_form.product_id = self.water
+        mo2_form.bom_id = self.bom
+        mo2_form.product_qty = 1
+        mo2_form.fahm_line_id = self.line
+        mo2 = mo2_form.save()
+        with self.assertRaisesRegex(UserError, "Not enough treated water"):
+            mo2.action_confirm()
+
+    def test_store_short_blocks_submit_and_issue(self):
+        mo = self._create_mo(qty=10)
+        request = self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
+        # the store loses its preforms before the request is submitted
+        preform_quants = self.env["stock.quant"].with_context(inventory_mode=True).search([
+            ("product_id", "=", self.preform.id), ("location_id", "=", self.stock_location.id)])
+        preform_quants.inventory_quantity = 100
+        preform_quants.action_apply_inventory()
+        with self.assertRaisesRegex(UserError, "purchase request"):
+            request.action_submit()
+        self.assertEqual(request.state, "draft")
+        # stock arrives: submit and approve; then it disappears again before the issue
+        preform_quants.inventory_quantity = 10000
+        preform_quants.action_apply_inventory()
+        request.action_submit()
+        request.action_approve()
+        preform_quants.inventory_quantity = 0
+        preform_quants.action_apply_inventory()
+        with self.assertRaisesRegex(UserError, "cannot be issued"):
+            request.action_issue()
+        self.assertFalse(request.picking_ids, "No transfer is created while materials are missing")
+
+    # ------------------------------------------------------------------ finished goods release screen
+    def test_finished_goods_release_status(self):
+        mo = self._create_mo(qty=3)
+        self._issue_materials(mo)
+        self._run_stages(mo, packs=3)
+        self.assertFalse(mo.fahm_release_state)
+        mo.button_mark_done()
+        self.assertEqual(mo.fahm_release_state, "on_hold")
+        inspection = self.env["qc.inspection"].browse(mo.action_fahm_create_qc_check()["res_id"])
+        self._complete(inspection, passing=False)
+        self.assertEqual(mo.fahm_release_state, "failed")
+        retest = self.env["qc.inspection"].browse(mo.action_fahm_create_qc_check()["res_id"])
+        self._complete(retest, passing=True)
+        self.assertEqual(mo.fahm_release_state, "released")
+        handover = self.env["fahm.fg.handover"].browse(mo.action_fahm_handover()["res_id"])
+        handover.action_submit()
+        self.assertEqual(mo.fahm_release_state, "handover")
+        handover.picking_ids.button_validate()
+        self.assertEqual(mo.fahm_release_state, "in_store")
+        # the screen lists it
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "fahm_water_manufacturing.action_fahm_fg_release")
+        self.assertIn(mo, self.env["mrp.production"].search(eval(action["domain"])))
+
+    # ------------------------------------------------------------------ several warehouses
+    def test_second_warehouse_full_flow(self):
+        """A water order in a second warehouse uses that warehouse's tanks, store, floor,
+        staging and stock - and its water is checked separately from the first warehouse."""
+        wh2 = self.env["stock.warehouse"].create({"name": "Water Plant 2", "code": "WP2"})
+        self.assertTrue(wh2.fahm_tank_location_id and wh2.fahm_floor_location_id
+                        and wh2.fahm_fg_location_id and wh2.fahm_production_type_id)
+        tank2 = self.env["fahm.water.tank"].create({"name": "WP2 Tank", "warehouse_id": wh2.id})
+
+        def new_order(qty):
+            mo_form = Form(self.env["mrp.production"])
+            mo_form.product_id = self.water
+            mo_form.bom_id = self.bom
+            mo_form.picking_type_id = wh2.manu_type_id  # "WP2: Manufacturing"
+            mo_form.product_qty = qty
+            mo_form.fahm_line_id = self.line
+            return mo_form.save()
+
+        mo = new_order(2)  # needs 24 L of treated water
+        self.assertEqual(mo.picking_type_id, wh2.fahm_production_type_id)
+        self.assertEqual(mo.location_src_id, wh2.fahm_floor_location_id)
+        self.assertEqual(set(mo.move_raw_ids.location_id.ids), {wh2.fahm_floor_location_id.id})
+
+        # the first warehouse's water does not count for the second one
+        with self.assertRaisesRegex(UserError, "Not enough treated water"):
+            mo.action_confirm()
+        self.env["stock.quant"]._update_available_quantity(self.treated_water, tank2.location_id, 100)
+        self.env["stock.quant"]._update_available_quantity(self.preform, wh2.lot_stock_id, 100)
+        mo.action_confirm()
+
+        request = self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
+        self.assertEqual(request.warehouse_id, wh2)
+        request.action_submit()
+        request.action_approve()
+        request.action_issue()
+        self.assertEqual(set(request.picking_ids.location_dest_id.ids), {wh2.fahm_floor_location_id.id})
+        self.assertEqual(set(request.picking_ids.location_id.ids),
+                         {wh2.lot_stock_id.id, wh2.fahm_tank_location_id.id})
+        for picking in request.picking_ids:
+            picking.move_ids.picked = True
+            picking.button_validate()
+
+        self._run_stages(mo, packs=2)
+        mo.button_mark_done()
+        self.assertEqual(self.water.with_context(location=wh2.fahm_fg_location_id.id).qty_available, 2)
+        self._pass_qc(mo)
+        handover = self.env["fahm.fg.handover"].browse(mo.action_fahm_handover()["res_id"])
+        self.assertEqual(handover.warehouse_id, wh2)
+        handover.action_submit()
+        self.assertEqual(handover.picking_ids.location_dest_id, wh2.lot_stock_id)
+        handover.picking_ids.button_validate()
+        self.assertEqual(mo.fahm_step, "done")
+        self.assertEqual(self.water.with_context(location=wh2.lot_stock_id.id).qty_available, 2)
+        self.assertAlmostEqual(tank2.qty_on_hand, 100 - 24)
+
+    def test_issue_from_and_receive_into_another_warehouse(self):
+        """Produce in plant 2 with packaging issued from the main store, and hand the
+        finished goods over to the main warehouse."""
+        wh2 = self.env["stock.warehouse"].create({"name": "Water Plant 3", "code": "WP3"})
+        tank = self.env["fahm.water.tank"].create({"name": "WP3 Tank", "warehouse_id": wh2.id})
+        self.env["stock.quant"]._update_available_quantity(self.treated_water, tank.location_id, 100)
+        mo_form = Form(self.env["mrp.production"])
+        mo_form.product_id = self.water
+        mo_form.bom_id = self.bom
+        mo_form.picking_type_id = wh2.manu_type_id
+        mo_form.product_qty = 2
+        mo_form.fahm_line_id = self.line
+        mo = mo_form.save()
+        mo.action_confirm()
+
+        request = self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
+        self.assertEqual(request.issue_warehouse_id, wh2, "Defaults to the production warehouse")
+        # plant 3's store has no preforms: issue them from the main store instead
+        request.issue_warehouse_id = self.warehouse
+        preform_line = request.line_ids.filtered(lambda l: l.product_id == self.preform)
+        self.assertFalse(preform_line.is_short)
+        request.action_submit()
+        request.action_approve()
+        request.action_issue()
+        preform_picking = request.picking_ids.filtered(lambda p: self.preform in p.move_ids.product_id)
+        water_picking = request.picking_ids - preform_picking
+        self.assertEqual(preform_picking.location_id, self.warehouse.lot_stock_id)
+        self.assertEqual(preform_picking.location_dest_id, wh2.fahm_floor_location_id)
+        self.assertEqual(water_picking.location_id, wh2.fahm_tank_location_id,
+                         "Treated water always comes from the production warehouse's tanks")
+        for picking in request.picking_ids:
+            picking.move_ids.picked = True
+            picking.button_validate()
+
+        self._run_stages(mo, packs=2)
+        mo.button_mark_done()
+        self._pass_qc(mo)
+        handover = self.env["fahm.fg.handover"].browse(mo.action_fahm_handover()["res_id"])
+        self.assertEqual(handover.dest_warehouse_id, wh2, "Defaults to the production warehouse")
+        handover.dest_warehouse_id = self.warehouse
+        stock_before = self.water.with_context(location=self.warehouse.lot_stock_id.id).qty_available
+        handover.action_submit()
+        self.assertEqual(handover.picking_ids.location_id, wh2.fahm_fg_location_id)
+        self.assertEqual(handover.picking_ids.location_dest_id, self.warehouse.lot_stock_id)
+        handover.picking_ids.button_validate()
+        self.assertEqual(handover.state, "received")
+        self.assertAlmostEqual(
+            self.water.with_context(location=self.warehouse.lot_stock_id.id).qty_available - stock_before, 2)
+
+    # ------------------------------------------------------------------ Water Plant roles
+    def _role_user(self, login, roles):
+        groups = [self.env.ref("base.group_user").id] + [
+            self.env.ref(f"fahm_water_manufacturing.group_water_{role}").id for role in roles]
+        return self.env["res.users"].create({
+            "name": login, "login": login, "group_ids": [Command.set(groups)]})
+
+    def test_roles_control_each_step(self):
+        from odoo.exceptions import AccessError
+        operator = self._role_user("wp_operator", ["operator"])
+        supervisor = self._role_user("wp_supervisor", ["supervisor"])
+        manager = self._role_user("wp_manager", ["manager"])
+        store = self._role_user("wp_store", ["store"])
+        both = self._role_user("wp_super_store", ["supervisor", "store"])  # one person, two roles
+
+        mo = self._create_mo(qty=2)
+        request = self.env["fahm.material.request"].browse(mo.action_fahm_request_materials()["res_id"])
+        with self.assertRaises(AccessError):
+            request.with_user(operator).action_submit()
+        request.with_user(supervisor).action_submit()
+        with self.assertRaises(AccessError):
+            request.with_user(supervisor).action_approve()
+        with self.assertRaises(AccessError):
+            request.with_user(store).action_approve()
+        request.with_user(manager).action_approve()
+        with self.assertRaises(AccessError):
+            request.with_user(manager).action_issue()
+        request.with_user(store).action_issue()
+        for picking in request.picking_ids:
+            picking.move_ids.picked = True
+            picking.button_validate()
+
+        stage = mo.fahm_stage_line_ids[:1]
+        with self.assertRaises(AccessError):
+            stage.with_user(store).action_start()
+        stage.with_user(operator).action_start()
+        stage.qty_good = 48
+        stage.with_user(operator).action_finish()
+        with self.assertRaises(AccessError):
+            stage.with_user(operator).action_reopen()
+        stage.with_user(manager).action_reopen()
+
+        # one person with Supervisor + Store Keeper can both request and issue
+        mo2 = self._create_mo(qty=1)
+        request2 = self.env["fahm.material.request"].browse(
+            mo2.with_user(both).action_fahm_request_materials()["res_id"])
+        request2.with_user(both).action_submit()
+        request2.action_approve()  # (manager step done by the system user here)
+        request2.with_user(both).action_issue()
+        self.assertEqual(request2.state, "issuing")
+
+    def test_treatment_role_required(self):
+        from odoo.exceptions import AccessError
+        supervisor = self._role_user("wp_sup_only", ["supervisor"])
+        treater = self._role_user("wp_treater", ["treatment"])
+        batch = self.env["fahm.water.treatment"].create({
+            "source_id": self.source.id, "product_id": self.treated_water.id,
+            "warehouse_id": self.warehouse.id, "tank_id": self.tank.id,
+            "meter_start": 0, "meter_end": 100, "treated_qty": 80,
+        })
+        with self.assertRaises(AccessError):
+            batch.with_user(supervisor).action_submit_qc()
+        batch.with_user(treater).action_submit_qc()
+        self.assertEqual(batch.state, "qc")
+
+    def test_admin_has_all_water_roles(self):
+        admin = self.env.ref("base.user_admin")
+        for role in ("operator", "supervisor", "manager", "treatment", "store"):
+            self.assertTrue(admin.has_group(f"fahm_water_manufacturing.group_water_{role}"), role)
+        self.assertTrue(admin.has_group("fahm_water_manufacturing.group_water_qc_manager"))

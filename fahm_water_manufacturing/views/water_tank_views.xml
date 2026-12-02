@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fahm_water_tank_list" model="ir.ui.view">
+        <field name="name">fahm.water.tank.list</field>
+        <field name="model">fahm.water.tank</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="warehouse_id" groups="stock.group_stock_multi_warehouses"/>
+                <field name="qty_on_hand" sum="Total"/>
+                <field name="capacity" optional="show"/>
+                <field name="fill_rate" widget="progressbar" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_water_tank_kanban" model="ir.ui.view">
+        <field name="name">fahm.water.tank.kanban</field>
+        <field name="model">fahm.water.tank</field>
+        <field name="arch" type="xml">
+            <kanban create="false">
+                <field name="capacity"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="code" class="text-muted"/>
+                        </div>
+                        <div class="mt-2">
+                            <span class="fs-3 fw-bold"><field name="qty_on_hand"/></span> L
+                            <span t-if="record.capacity.raw_value" class="text-muted">
+                                of <field name="capacity"/> L
+                            </span>
+                        </div>
+                        <field t-if="record.capacity.raw_value" name="fill_rate" widget="progressbar" class="mt-2"/>
+                        <field name="warehouse_id" class="text-muted small mt-1" groups="stock.group_stock_multi_warehouses"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_fahm_water_tank_form" model="ir.ui.view">
+        <field name="name">fahm.water.tank.form</field>
+        <field name="model">fahm.water.tank</field>
+        <field name="arch" type="xml">
+            <form string="Treated Water Tank">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-exchange"
+                                invisible="not location_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Movements</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Tank 1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="capacity"/>
+                            <field name="warehouse_id" groups="stock.group_stock_multi_warehouses"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="qty_on_hand"/>
+                            <field name="fill_rate" widget="progressbar" invisible="not capacity"/>
+                            <field name="location_id" readonly="1" groups="stock.group_stock_multi_locations"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Material, location in the plant, cleaning schedule..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fahm_water_tank_search" model="ir.ui.view">
+        <field name="name">fahm.water.tank.search</field>
+        <field name="model">fahm.water.tank</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Operations: how much treated water we have, per tank -->
+    <record id="action_fahm_treated_water_stock" model="ir.actions.act_window">
+        <field name="name">Treated Water Stock</field>
+        <field name="res_model">fahm.water.tank</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No treated water tanks yet</p>
+            <p>Create your tanks in Configuration → Water Plant → Treated Water Tanks.</p>
+        </field>
+    </record>
+
+    <!-- Configuration: create and edit tanks -->
+    <record id="action_fahm_water_tank" model="ir.actions.act_window">
+        <field name="name">Treated Water Tanks</field>
+        <field name="res_model">fahm.water.tank</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a treated water tank</p>
+            <p>Each tank holds treated water after its quality inspection has passed.
+               Production can only start when the tanks hold enough water.</p>
+        </field>
+    </record>
+</odoo>

@@ -41,6 +41,13 @@ class ProductTemplate(models.Model):
              "after a finished-product QC check has passed.",
     )
 
+    fahm_qc_test_id = fields.Many2one(
+        "qc.test", string="Release Test",
+        domain="[('fahm_stage', '=', 'finished_product')]",
+        help="Quality test used for the batch release inspection of this product. "
+             "Leave empty to use the default Finished Product Release Test.",
+    )
+
     @api.constrains("fahm_volume_per_unit", "fahm_units_per_pack")
     def _check_fahm_quantities(self):
         for product in self:

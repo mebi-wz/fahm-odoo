@@ -1,30 +1,33 @@
-from odoo import api, models
+from odoo import fields, models
+
+
+class StockPickingType(models.Model):
+    _inherit = "stock.picking.type"
+
+    fahm_is_water_production = fields.Boolean(
+        string="Water Production Operation", readonly=True, copy=False,
+        help="Operation used by water production orders of this warehouse: components come "
+             "from the Production Floor, finished goods go to Finished Goods Staging.")
+
+    def _fahm_water_variant(self):
+        """The Water Production operation of this operation's warehouse (or self)."""
+        self.ensure_one()
+        if self.fahm_is_water_production or self.code != "mrp_operation" or not self.warehouse_id:
+            return self
+        self.warehouse_id._fahm_ensure_water_setup()
+        return self.warehouse_id.fahm_production_type_id or self
 
 
 class MrpBom(models.Model):
     _inherit = "mrp.bom"
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        boms = super().create(vals_list)
-        boms._fahm_set_water_operation()
-        return boms
-
-    def write(self, vals):
-        res = super().write(vals)
-        if "product_tmpl_id" in vals or "picking_type_id" in vals:
-            self._fahm_set_water_operation()
-        return res
-
     def _fahm_set_water_operation(self):
-        """Water BoMs use the 'Water Production' operation so that orders consume
-        their components from the production floor (where the store issues them)."""
-        for bom in self:
-            if bom.picking_type_id or bom.product_tmpl_id.fahm_water_type != "finished_water":
-                continue
-            company = bom.company_id or self.env.company
-            warehouse = self.env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1)
-            if not warehouse:
-                continue
-            warehouse._fahm_ensure_water_setup()
-            bom.picking_type_id = warehouse.fahm_production_type_id
+        """Water recipes are shared by all warehouses: they are not tied to an operation.
+        Each water production order picks the Water Production operation of its own
+        warehouse instead (see mrp.production). Kept for older install/upgrade steps."""
+        water_types = self.env["stock.picking.type"].search([("fahm_is_water_production", "=", True)])
+        self.filtered(
+            lambda b: b.product_tmpl_id.fahm_water_type == "finished_water"
+            and b.picking_type_id in water_types
+        ).write({"picking_type_id": False})
+        return True

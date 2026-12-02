@@ -11,6 +11,8 @@
                         <group string="Classification">
                             <field name="fahm_water_type"/>
                             <field name="fahm_qc_required" invisible="not fahm_water_type"/>
+                            <field name="fahm_qc_test_id" invisible="not fahm_qc_required"
+                                   groups="quality_control_oca.group_quality_control_user"/>
                         </group>
                         <group string="Content" invisible="fahm_water_type not in ('finished_water', 'treated_water', 'jar')">
                             <field name="fahm_volume_per_unit"/>

@@ -1,38 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="privilege_water_quality" model="res.groups.privilege">
-        <field name="name">Water Quality Control</field>
-        <field name="sequence">6</field>
-        <field name="category_id" ref="base.module_category_supply_chain"/>
+    <!-- Quality control users read the production orders and treatment batches they inspect -->
+    <record id="quality_control_oca.group_quality_control_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <!--
+        Water Plant roles. Like the procurement roles, every role is its own checkbox
+        ("Allowed") in the user's Access Rights, so one person can hold several roles.
+    -->
+    <record id="category_water_plant" model="ir.module.category">
+        <field name="name">Water Plant</field>
+        <field name="description">Roles for water production, treatment, store and quality control.</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="privilege_water_operator" model="res.groups.privilege">
+        <field name="name">Water Production: Operator</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="privilege_water_supervisor" model="res.groups.privilege">
+        <field name="name">Water Production: Supervisor</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="privilege_water_manager" model="res.groups.privilege">
+        <field name="name">Water Production: Manager</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="privilege_water_treatment" model="res.groups.privilege">
+        <field name="name">Water Treatment: Operator</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="privilege_water_store" model="res.groups.privilege">
+        <field name="name">Water Store: Store Keeper</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="privilege_water_qc_inspector" model="res.groups.privilege">
+        <field name="name">Water Quality: Inspector</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">60</field>
+    </record>
+    <record id="privilege_water_qc_manager" model="res.groups.privilege">
+        <field name="name">Water Quality: Manager</field>
+        <field name="category_id" ref="category_water_plant"/>
+        <field name="sequence">70</field>
     </record>
 
     <record id="group_water_qc_inspector" model="res.groups">
-        <field name="name">Inspector</field>
-        <field name="sequence">10</field>
-        <field name="privilege_id" ref="privilege_water_quality"/>
-        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
-        <field name="comment">Records and evaluates water quality checks.</field>
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_qc_inspector"/>
+        <field name="implied_ids" eval="[(4, ref('quality_control_oca.group_quality_control_user'))]"/>
+        <field name="comment">Performs water quality inspections (raw water, treated water, batch release).</field>
+        <field name="sequence">1</field>
     </record>
-
     <record id="group_water_qc_manager" model="res.groups">
-        <field name="name">Manager</field>
-        <field name="sequence">20</field>
-        <field name="privilege_id" ref="privilege_water_quality"/>
-        <field name="implied_ids" eval="[(4, ref('group_water_qc_inspector'))]"/>
-        <field name="comment">Configures quality parameters and can reopen evaluated checks.</field>
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_qc_manager"/>
+        <field name="implied_ids" eval="[(4, ref('group_water_qc_inspector')), (4, ref('quality_control_oca.group_quality_control_manager'))]"/>
+        <field name="comment">Approves failed inspections, maintains the water tests and water sources.</field>
+        <field name="sequence">1</field>
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 
-    <record id="rule_water_qc_check_company" model="ir.rule">
-        <field name="name">Water QC check: multi-company</field>
-        <field name="model_id" ref="model_fahm_water_qc_check"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    <record id="group_water_operator" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_operator"/>
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+        <field name="comment">Records the production stages (start, finish, good and rejected quantities).</field>
+        <field name="sequence">1</field>
     </record>
-
-    <record id="rule_water_source_company" model="ir.rule">
-        <field name="name">Water source: multi-company</field>
-        <field name="model_id" ref="model_fahm_water_source"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    <record id="group_water_supervisor" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_supervisor"/>
+        <field name="implied_ids" eval="[(4, ref('group_water_operator'))]"/>
+        <field name="comment">Plans and confirms water orders, requests materials, produces, requests QC and hands over finished goods.</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="group_water_manager" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_manager"/>
+        <field name="implied_ids" eval="[(4, ref('group_water_supervisor'))]"/>
+        <field name="comment">Approves material requests, reopens stages and configures the water plant.</field>
+        <field name="sequence">1</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="group_water_treatment" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_treatment"/>
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+        <field name="comment">Records water treatment batches and moves passed water into the tanks.</field>
+        <field name="sequence">1</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="group_water_store" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_water_store"/>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="comment">Issues materials to production and receives finished goods into the store.</field>
+        <field name="sequence">1</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 
     <record id="rule_water_production_report_company" model="ir.rule">
@@ -55,6 +126,18 @@
     <record id="rule_fg_handover_company" model="ir.rule">
         <field name="name">Finished goods handover: multi-company</field>
         <field name="model_id" ref="model_fahm_fg_handover"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_water_tank_company" model="ir.rule">
+        <field name="name">Treated water tank: multi-company</field>
+        <field name="model_id" ref="model_fahm_water_tank"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_water_source_company" model="ir.rule">
+        <field name="name">Water source: multi-company</field>
+        <field name="model_id" ref="model_fahm_water_source"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 </odoo>
