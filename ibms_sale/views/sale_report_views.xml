@@ -10,18 +10,12 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_id']" position="after">
                 <field name="default_code" string="Product Code"/>
-                <field name="part_number" string="Part Number (Primary)"/>
-                <field name="secondary_parts_display" string="Secondary Part Number"/>
-            </xpath>
-            <xpath expr="//filter[@name='Sales']" position="after">
-                <filter string="Has Secondary Part Numbers" name="filter_has_secondary" domain="[('has_secondary_parts', '=', True)]"/>
             </xpath>
             <xpath expr="//filter[@name='filter_date']" position="after">
                 <filter string="Order Date: Today" name="filter_today" domain="[('date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')), ('date', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
             </xpath>
             <xpath expr="//filter[@name='product_tmpl_id']" position="after">
                 <filter string="Day" name="group_by_day" context="{'group_by': 'date:day'}"/>
-                <filter string="Primary Part Number" name="group_by_part_number" context="{'group_by':'part_number'}"/>
                 <filter string="Product Code" name="group_by_default_code" context="{'group_by':'default_code'}"/>
             </xpath>
         </field>
@@ -46,9 +40,7 @@
                 <field name="order_reference" string="Order Ref" optional="show"/>
                 <field name="partner_id" string="Customer"/>
                 <field name="default_code" string="Product Code" optional="show"/>
-                <field name="part_number" string="Part Number" optional="show"/>
                 <field name="product_id" string="Product"/>
-                <field name="secondary_parts_display" string="Secondary Part Numbers" optional="hide"/>
                 <field name="product_uom_qty" string="Qty Ordered" sum="Total Ordered"/>
                 <field name="qty_invoiced" string="Qty Invoiced" optional="show" sum="Total Invoiced"/>
                 <field name="price_unit" string="Unit Price" widget="monetary" avg="Avg Price"/>
@@ -93,7 +85,6 @@
                 <field name="order_reference" string="Order Ref" optional="show"/>
                 <field name="date" string="Date" widget="date" optional="show"/>
                 <field name="default_code" string="Product Code" optional="hide"/>
-                <field name="part_number" string="Part Number" optional="hide"/>
                 <field name="product_id" string="Product" optional="show"/>
                 <field name="product_uom_qty" string="Qty Ordered" sum="Total Ordered"/>
                 <field name="qty_invoiced" string="Qty Invoiced" sum="Total Invoiced"/>
@@ -139,17 +130,7 @@
                        width="45"
                        readonly="1"/>
                 <field name="default_code" string="Product Code" optional="show" readonly="1"/>
-                <field name="part_number" string="Primary Part #" optional="show" readonly="1"/>
                 <field name="product_id" string="Product Name"/>
-                <field name="secondary_parts_display" string="Secondary Part Numbers" optional="show" readonly="1"/>
-                <field name="has_secondary_parts" column_invisible="True"/>
-                <button name="action_view_secondary_part_numbers"
-                        type="object"
-                        string="Secondary Parts"
-                        icon="fa-tags"
-                        invisible="not has_secondary_parts"
-                        title="View Additional Part Numbers / Cross-References"
-                        class="btn-sm btn-outline-primary"/>
                 <field name="product_uom_qty" string="Qty Ordered" sum="Total Ordered"/>
                 <field name="qty_delivered" string="Qty Delivered" optional="show" sum="Total Delivered"/>
                 <field name="qty_invoiced" string="Qty Invoiced" optional="show" sum="Total Invoiced"/>
@@ -195,18 +176,6 @@
                        optional="show"
                        readonly="1"/>
                 <field name="default_code" string="Product Code" optional="show" readonly="1"/>
-            </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-                <field name="secondary_parts_display" string="Secondary Part Numbers" optional="show" readonly="1"/>
-                <field name="has_secondary_parts" column_invisible="True"/>
-                <button name="action_view_secondary_part_numbers"
-                        type="object"
-                        string="Secondary Parts"
-                        icon="fa-tags"
-                        invisible="not has_secondary_parts"
-                        title="View Additional Part Numbers / Cross-References"
-                        class="btn-sm btn-outline-primary"/>
             </xpath>
         </field>
     </record>

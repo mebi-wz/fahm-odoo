@@ -165,16 +165,11 @@ class SaleReportWizard(models.TransientModel):
 
             prod = line.product_id
             if prod.id not in g['products']:
-                sec_parts = prod.secondary_part_number_ids.filtered(lambda r: r.part_type == 'secondary' and r.name)
-                sec_display_list = [f"{sp.name} ({sp.note})" if sp.note else sp.name for sp in sec_parts]
                 g['products'][prod.id] = {
                     'product_id': prod.id,
                     'product_code': prod.default_code or '',
-                    'part_number': prod.part_number or '',
                     'name': prod.name,
                     'image_128': prod.image_128,
-                    'secondary_parts': ", ".join(sec_display_list) if sec_display_list else False,
-                    'has_secondary': bool(sec_display_list),
                     'qty': 0.0,
                     'uom': line.product_uom_id.name if line.product_uom_id else prod.uom_id.name,
                     'untaxed': 0.0,
@@ -244,22 +239,11 @@ class SaleReportWizard(models.TransientModel):
         for line in lines:
             prod = line.product_id
             if prod.id not in product_groups:
-                sec_parts = prod.secondary_part_number_ids.filtered(lambda r: r.part_type == 'secondary' and r.name)
-                sec_display_list = []
-                for sp in sec_parts:
-                    if sp.note:
-                        sec_display_list.append(f"{sp.name} ({sp.note})")
-                    else:
-                        sec_display_list.append(sp.name)
-
                 product_groups[prod.id] = {
                     'product': prod,
                     'product_code': prod.default_code or '',
-                    'part_number': prod.part_number or '',
                     'name': prod.name,
                     'image_128': prod.image_128,
-                    'secondary_parts': ", ".join(sec_display_list) if sec_display_list else False,
-                    'has_secondary': bool(sec_display_list),
                     'qty': 0.0,
                     'uom': line.product_uom_id.name if line.product_uom_id else prod.uom_id.name,
                     'untaxed': 0.0,
@@ -277,11 +261,8 @@ class SaleReportWizard(models.TransientModel):
             product_data.append({
                 'product_id': pg['product'].id,
                 'product_code': pg['product_code'],
-                'part_number': pg['part_number'],
                 'name': pg['name'],
                 'image_128': pg['image_128'],
-                'secondary_parts': pg['secondary_parts'],
-                'has_secondary': pg['has_secondary'],
                 'qty': pg['qty'],
                 'uom': pg['uom'],
                 'avg_price': avg_price,

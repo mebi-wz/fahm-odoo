@@ -11,6 +11,8 @@
                 <field name="raw_water_qty" sum="Total"/>
                 <field name="treated_qty" sum="Total"/>
                 <field name="tank_id" optional="show"/>
+                <field name="cost_total" sum="Total" optional="show"/>
+                <field name="cost_per_litre" optional="show"/>
                 <field name="warehouse_id" optional="show" groups="stock.group_stock_multi_warehouses"/>
                 <field name="reject_qty" sum="Total" optional="show"/>
                 <field name="recovery_rate" avg="Average" optional="show"/>
@@ -90,6 +92,21 @@
                                            decoration-danger="state == 'failed'"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Costs" name="costs">
+                            <group>
+                                <group string="Treatment costs of this run">
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="cost_chemicals" readonly="state == 'done'"/>
+                                    <field name="cost_filters" readonly="state == 'done'"/>
+                                    <field name="cost_power" readonly="state == 'done'"/>
+                                    <field name="cost_other" readonly="state == 'done'"/>
+                                </group>
+                                <group string="Result">
+                                    <field name="cost_total"/>
+                                    <field name="cost_per_litre"/>
+                                </group>
+                            </group>
                         </page>
                         <page string="Notes" name="notes">
                             <field name="note"/>

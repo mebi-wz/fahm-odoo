@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- ========================================================= -->
-    <!-- Tree / List View for Location Transfers                   -->
+    <!-- Tree / List View for Internal Transfer Requests                   -->
     <!-- ========================================================= -->
     <record id="view_stock_location_transfer_tree" model="ir.ui.view">
         <field name="name">stock.location.transfer.list</field>
         <field name="model">stock.location.transfer</field>
         <field name="arch" type="xml">
-            <list string="Location Transfers" multi_edit="1" sample="1">
-                <field name="name" string="Transfer #" decoration-bf="1"/>
+            <list string="Internal Transfer Requests" multi_edit="1" sample="1">
+                <field name="name" string="Reference" decoration-bf="1"/>
                 <field name="date" string="Date" widget="date"/>
-                <field name="source_analytic_account_id" string="Source Analytic Account" optional="show"/>
+                <field name="source_analytic_account_id" string="Source Branch" optional="show"/>
                 <field name="source_warehouse_id" string="Source Warehouse"/>
-                <field name="dest_analytic_account_id" string="Destination Analytic Account" optional="show"/>
+                <field name="dest_analytic_account_id" string="Destination Branch" optional="show"/>
                 <field name="dest_warehouse_id" string="Destination Warehouse"/>
                 <field name="requested_by_id" string="Requested By" widget="many2one_avatar_user"/>
                 <field name="sent_by_id" string="Sent By" widget="many2one_avatar_user" optional="show"/>
@@ -30,20 +30,20 @@
     </record>
 
     <!-- ========================================================= -->
-    <!-- Form View for Location Transfers                          -->
+    <!-- Form View for Internal Transfer Requests                          -->
     <!-- ========================================================= -->
     <record id="view_stock_location_transfer_form" model="ir.ui.view">
         <field name="name">stock.location.transfer.form</field>
         <field name="model">stock.location.transfer</field>
         <field name="arch" type="xml">
-            <form string="Location Transfer">
+            <form string="Internal Transfer Request">
                 <header>
                     <!-- Step 0: Requester submits -->
                     <button name="action_submit" type="object" string="Submit"
                             class="btn-primary"
                             invisible="state != 'draft'"/>
 
-                    <!-- Step 1: Manager approves — creates Issue picking on WH1 -->
+                    <!-- Step 1: Manager approves — creates Issue picking -->
                     <button name="action_approve" type="object" string="Approve"
                             class="btn-success"
                             invisible="state != 'submitted'"/>
@@ -53,94 +53,81 @@
                             invisible="state in ('received', 'cancel')"/>
 
                     <!-- Print Official Transfer Slip / Waybill -->
-                    <button name="action_print_transfer_slip" type="object" string="Print Slip"
-                            class="btn-secondary" icon="fa-print"/>
+                    <button name="action_print_transfer_slip" type="object" string="Print"
+                            class="btn-secondary"/>
 
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,submitted,approved,in_transit,received"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_issue_picking"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-arrow-circle-up"
-                                invisible="not issue_picking_id">
+                        <button name="action_view_issue_picking" type="object" class="oe_stat_button"
+                                icon="fa-arrow-circle-up" invisible="not issue_picking_id">
                             <div class="o_stat_info">
-                                <span class="o_stat_text">Issue (WH1)</span>
+                                <span class="o_stat_text">Issue</span>
                             </div>
                         </button>
-                        <button name="action_view_receive_picking"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-arrow-circle-down"
-                                invisible="not receive_picking_id">
+                        <button name="action_view_receive_picking" type="object" class="oe_stat_button"
+                                icon="fa-arrow-circle-down" invisible="not receive_picking_id">
                             <div class="o_stat_info">
-                                <span class="o_stat_text">Receive (WH2)</span>
+                                <span class="o_stat_text">Receipt</span>
                             </div>
                         </button>
-                        <button name="action_view_picking"
-                                type="object"
-                                class="oe_stat_button"
-                                icon="fa-truck"
-                                invisible="picking_count &lt; 1">
-                            <field name="picking_count" widget="statinfo" string="Pickings"/>
+                        <button name="action_view_picking" type="object" class="oe_stat_button"
+                                icon="fa-truck" invisible="picking_count &lt; 1">
+                            <field name="picking_count" widget="statinfo" string="Transfers"/>
                         </button>
                     </div>
                     <div class="oe_title">
-                        <h1 class="d-flex">
-                            <field name="name" readonly="1"/>
-                        </h1>
+                        <h1><field name="name" readonly="1"/></h1>
                     </div>
-                    <group>
-                        <group string="From (Source)">
-                            <field name="source_analytic_account_id"
-                                   options="{'no_create': True}"
-                                   readonly="state != 'draft'"/>
-                            <field name="source_warehouse_id"
+                    <group name="main">
+                        <group name="source" string="From">
+                            <field name="source_analytic_account_id" string="Branch"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'" required="state == 'draft'"/>
+                            <field name="source_warehouse_id" string="Warehouse"
                                    domain="[('analytic_account_id', '=', source_analytic_account_id)]"
-                                   options="{'no_create': True}"
-                                   readonly="state != 'draft'"/>
-                            <field name="issue_picking_id" readonly="1" invisible="not issue_picking_id"/>
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'" required="state == 'draft'"/>
+                            <field name="issue_picking_id" string="Issue Transfer" readonly="1"
+                                   invisible="not issue_picking_id"/>
                         </group>
-                        <group string="To (Destination)">
-                            <field name="dest_analytic_account_id"
-                                   options="{'no_create': True}"
-                                   readonly="state != 'draft'"/>
-                            <field name="dest_warehouse_id"
+                        <group name="destination" string="To">
+                            <field name="dest_analytic_account_id" string="Branch"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'" required="state == 'draft'"/>
+                            <field name="dest_warehouse_id" string="Warehouse"
                                    domain="[('analytic_account_id', '=', dest_analytic_account_id)]"
-                                   options="{'no_create': True}"
-                                   readonly="state != 'draft'"/>
-                            <field name="receive_picking_id" readonly="1" invisible="not receive_picking_id"/>
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'" required="state == 'draft'"/>
+                            <field name="receive_picking_id" string="Receipt Transfer" readonly="1"
+                                   invisible="not receive_picking_id"/>
                         </group>
                     </group>
-                    <group>
-                        <group string="Details">
-                            <field name="date"/>
+                    <group name="details">
+                        <group name="request">
                             <field name="requested_by_id" widget="many2one_avatar_user"
                                    readonly="state != 'draft'"/>
+                            <field name="date"/>
                             <field name="company_id" invisible="1"/>
                         </group>
-                        <!-- Dispatch & Receipt tracking (visible once in transit) -->
-                        <group string="Dispatch &amp; Receipt" invisible="state not in ('in_transit', 'received')">
+                        <group name="dispatch" invisible="state not in ('in_transit', 'received')">
                             <field name="sent_by_id" widget="many2one_avatar_user" readonly="1"/>
                             <field name="sent_date" readonly="1"/>
                             <field name="received_by_id" widget="many2one_avatar_user" readonly="1"
                                    invisible="state != 'received'"/>
-                            <field name="received_date" readonly="1"
-                                   invisible="state != 'received'"/>
+                            <field name="received_date" readonly="1" invisible="state != 'received'"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Products to Transfer" name="products">
+                        <page string="Products" name="products">
                             <field name="line_ids"
                                    readonly="state not in ('draft',)">
                                 <list editable="bottom" string="Products">
                                     <field name="image_1920" string="Image" widget="image" options="{'zoom': true, 'preview_image': 'image_128', 'size': [40, 40]}" width="45" optional="show" readonly="1"/>
                                     <field name="product_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"/>
                                     <field name="default_code" string="Product Code" optional="show" readonly="1"/>
-                                    <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-                                    <field name="secondary_parts_display" string="Secondary Part Numbers" optional="hide" readonly="1"/>
                                     <field name="description" optional="show"/>
                                     <field name="product_uom_qty" string="Quantity"/>
                                     <field name="product_uom_id" groups="uom.group_uom"/>
@@ -148,7 +135,7 @@
                             </field>
                         </page>
                         <page string="Notes" name="note">
-                            <field name="note" placeholder="Add instructions or remarks for this transfer..."/>
+                            <field name="note" placeholder="Add instructions or remarks for this request..."/>
                         </page>
                     </notebook>
                 </sheet>
@@ -158,14 +145,14 @@
     </record>
 
     <!-- ========================================================= -->
-    <!-- Search View for Location Transfers                        -->
+    <!-- Search View for Internal Transfer Requests                        -->
     <!-- ========================================================= -->
     <record id="view_stock_location_transfer_search" model="ir.ui.view">
         <field name="name">stock.location.transfer.search</field>
         <field name="model">stock.location.transfer</field>
         <field name="arch" type="xml">
-            <search string="Search Location Transfers">
-                <field name="name" string="Transfer #"/>
+            <search string="Search Internal Transfer Requests">
+                <field name="name" string="Reference"/>
                 <field name="source_warehouse_id"/>
                 <field name="dest_warehouse_id"/>
                 <field name="requested_by_id"/>
@@ -190,16 +177,16 @@
     <!-- Window Action                                             -->
     <!-- ========================================================= -->
     <record id="action_stock_location_transfer" model="ir.actions.act_window">
-        <field name="name">Location Transfers</field>
+        <field name="name">Internal Transfer Requests</field>
         <field name="res_model">stock.location.transfer</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_stock_location_transfer_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Create a new Location Transfer
+                Create an internal transfer request
             </p>
             <p>
-                Request and execute stock transfers between central warehouse, shops, and branch locations.
+                Request stock from another branch, get it approved, then issue and receive it.
             </p>
         </field>
     </record>
@@ -208,7 +195,7 @@
     <!-- Top Header Navigation Menu Item                           -->
     <!-- ========================================================= -->
     <menuitem id="menu_stock_location_transfers"
-              name="Location Transfers"
+              name="Internal Transfer Requests"
               parent="stock.menu_stock_warehouse_mgmt"
               action="action_stock_location_transfer"
               sequence="2"/>

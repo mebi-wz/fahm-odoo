@@ -521,11 +521,6 @@ class StoreRequisitionLine(models.Model):
         domain="[('type', '=', 'consu'), ('is_active_product', '=', True)]",
         required=True
     )
-    part_number = fields.Char(
-        string='Part Number',
-        related='product_id.part_number',
-        readonly=True,
-    )
     categ_id = fields.Many2one(
         'product.category',
         string='Category',

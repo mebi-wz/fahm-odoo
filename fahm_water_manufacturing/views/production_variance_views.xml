@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Manufacturing > Reporting > Planned vs Actual: finished product planned vs produced -->
+    <record id="view_fahm_planned_vs_produced_list" model="ir.ui.view">
+        <field name="name">fahm.water.production.report.planned.vs.produced</field>
+        <field name="model">fahm.water.production.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0"
+                  decoration-danger="qty_diff &lt; 0"
+                  decoration-success="qty_diff &gt; 0">
+                <field name="date"/>
+                <field name="production_id"/>
+                <field name="product_id"/>
+                <field name="qty_planned" string="Planned" sum="Total"/>
+                <field name="qty_produced" string="Produced" sum="Total"/>
+                <field name="qty_diff" sum="Total"/>
+                <field name="efficiency" string="Achieved (%)" avg="Average"/>
+                <field name="reject_qty" string="Rejected" sum="Total" optional="show"/>
+                <field name="line_id" optional="hide"/>
+                <field name="shift_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fahm_production_variance" model="ir.actions.act_window">
+        <field name="name">Planned vs Actual</field>
+        <field name="res_model">fahm.water.production.report</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_fahm_planned_vs_produced_list"/>
+        <field name="search_view_id" ref="view_fahm_water_production_report_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No produced water orders yet</p>
+            <p>For each finished order: the quantity planned and the quantity actually produced.</p>
+        </field>
+    </record>
+
+    <!-- Manufacturing > Reporting > Components Planned vs Used -->
+    <record id="view_fahm_component_usage_list" model="ir.ui.view">
+        <field name="name">fahm.production.variance.component.usage</field>
+        <field name="model">fahm.production.variance</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0"
+                  decoration-danger="diff_qty &gt; 0"
+                  decoration-success="diff_qty &lt; 0">
+                <field name="date" optional="show"/>
+                <field name="production_id"/>
+                <field name="finished_product_id" string="Product Produced"/>
+                <field name="produced_qty"/>
+                <field name="product_id"/>
+                <field name="planned_qty" string="Component Planned" sum="Total"/>
+                <field name="actual_qty" string="Component Used" sum="Total"/>
+                <field name="diff_qty" sum="Total"/>
+                <field name="uom_id" string="Unit"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_component_usage_search" model="ir.ui.view">
+        <field name="name">fahm.production.variance.component.usage.search</field>
+        <field name="model">fahm.production.variance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="production_id"/>
+                <field name="finished_product_id"/>
+                <field name="product_id"/>
+                <filter string="Used More" name="over" domain="[('diff_qty', '&gt;', 0)]"/>
+                <filter string="Used Less" name="under" domain="[('diff_qty', '&lt;', 0)]"/>
+                <separator/>
+                <filter string="Produced On" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Order" name="groupby_production" context="{'group_by': 'production_id'}"/>
+                    <filter string="Product Produced" name="groupby_finished" context="{'group_by': 'finished_product_id'}"/>
+                    <filter string="Component" name="groupby_product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fahm_component_usage" model="ir.actions.act_window">
+        <field name="name">Components Planned vs Used</field>
+        <field name="res_model">fahm.production.variance</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_fahm_component_usage_list"/>
+        <field name="search_view_id" ref="view_fahm_component_usage_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No produced water orders yet</p>
+            <p>For each produced order: every component the bill of materials planned, what was
+               actually used, and the difference.</p>
+        </field>
+    </record>
+
+    <!-- On the order: Costs tab -->
+    <record id="mrp_production_form_view_fahm_variance" model="ir.ui.view">
+        <field name="name">mrp.production.form.fahm.variance</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="fahm_water_manufacturing.mrp_production_form_view_fahm_water"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fahm_cost_move_ids']" position="before">
+                <separator string="Components: Planned vs Actual" invisible="state != 'done'"/>
+                <field name="fahm_variance_ids" readonly="1" invisible="state != 'done'" nolabel="1">
+                    <list create="0" delete="0"
+                          decoration-danger="status in ('over', 'extra')"
+                          decoration-success="status == 'under'">
+                        <field name="product_id"/>
+                        <field name="planned_qty" string="Planned"/>
+                        <field name="actual_qty" string="Actual"/>
+                        <field name="diff_qty"/>
+                        <field name="uom_id" string="Unit"/>
+                        <field name="status" column_invisible="1"/>
+                    </list>
+                </field>
+                <separator string="Consumed materials" invisible="state != 'done'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Printable report per order -->
+    <record id="action_report_fahm_production_variance" model="ir.actions.report">
+        <field name="name">Planned vs Actual</field>
+        <field name="model">mrp.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fahm_water_manufacturing.report_fahm_production_variance</field>
+        <field name="report_file">fahm_water_manufacturing.report_fahm_production_variance</field>
+        <field name="print_report_name">'Planned vs Actual - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fahm_production_variance_document">
+        <t t-call="web.external_layout">
+            <t t-set="unit" t-value="o.product_uom_id.name"/>
+            <t t-set="diff" t-value="o.fahm_qty_produced - o.product_uom_qty"/>
+            <div class="page">
+                <h2 class="mb-1">Planned vs Actual Production</h2>
+                <p class="mb-4">
+                    <strong><span t-field="o.name"/></strong>
+                    <t t-if="o.date_finished"> · <span t-field="o.date_finished" t-options="{'widget': 'date'}"/></t>
+                    <t t-if="o.fahm_line_id"> · <span t-field="o.fahm_line_id"/></t>
+                    <t t-if="o.fahm_shift_id"> · <span t-field="o.fahm_shift_id"/></t>
+                </p>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Finished product</th>
+                            <th class="text-end">Planned</th>
+                            <th class="text-end">Produced</th>
+                            <th class="text-end">Difference</th>
+                            <th class="text-end">Achieved</th>
+                            <th class="text-end">Rejected</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span t-field="o.product_id"/></td>
+                            <td class="text-end"><span t-esc="'%g' % o.product_uom_qty"/> <t t-esc="unit"/></td>
+                            <td class="text-end"><span t-esc="'%g' % o.fahm_qty_produced"/> <t t-esc="unit"/></td>
+                            <td t-attf-class="text-end {{'text-danger' if diff &lt; 0 else ('text-success' if diff &gt; 0 else '')}}">
+                                <span t-esc="('%+g' % diff) if diff else '0'"/> <t t-esc="unit"/>
+                            </td>
+                            <td class="text-end">
+                                <span t-esc="str(round(100.0 * o.fahm_qty_produced / o.product_uom_qty)) + ' %' if o.product_uom_qty else '-'"/>
+                            </td>
+                            <td class="text-end"><span t-esc="'%g' % o.fahm_reject_qty"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="row mt-5">
+                    <div class="col-6"><p>Production supervisor: ______________________</p></div>
+                    <div class="col-6"><p>Production manager: ______________________</p></div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_fahm_production_variance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="fahm_water_manufacturing.report_fahm_production_variance_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

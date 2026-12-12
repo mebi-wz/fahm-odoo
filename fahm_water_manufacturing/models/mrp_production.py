@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from .water_roles import MANAGER, OPERATOR, STORE, SUPERVISOR, TREATMENT, check_role
+from .product_template import WATER_FLOW_TYPES
 
 
 class MrpProduction(models.Model):
@@ -15,6 +16,9 @@ class MrpProduction(models.Model):
     fahm_shift_id = fields.Many2one("fahm.production.shift", string="Shift", tracking=True)
     fahm_operator_ids = fields.Many2many("res.users", string="Operators")
     fahm_water_type = fields.Selection(related="product_id.fahm_water_type")
+    fahm_is_water_flow = fields.Boolean(
+        string="Water Plant Order", compute="_compute_fahm_is_water_flow",
+        help="Filled water or blown bottles: the order follows the step-by-step water flow.")
     fahm_qc_required = fields.Boolean(
         related="product_id.fahm_qc_required", string="QC Release Required"
     )
@@ -234,13 +238,13 @@ class MrpProduction(models.Model):
         super()._compute_picking_type_id()
         for production in self:
             if production.picking_type_id and \
-                    production.product_id.product_tmpl_id.fahm_water_type == "finished_water":
+                    production.product_id.product_tmpl_id.fahm_water_type in WATER_FLOW_TYPES:
                 production.picking_type_id = production.picking_type_id._fahm_water_variant()
 
     @api.onchange("picking_type_id", "product_id")
     def _onchange_fahm_water_operation(self):
         if self.state == "draft" and self.picking_type_id and \
-                self.product_id.product_tmpl_id.fahm_water_type == "finished_water":
+                self.product_id.product_tmpl_id.fahm_water_type in WATER_FLOW_TYPES:
             water = self.picking_type_id._fahm_water_variant()
             if water != self.picking_type_id:
                 self.picking_type_id = water
@@ -251,7 +255,7 @@ class MrpProduction(models.Model):
         Product = self.env["product.product"]
         for vals in vals_list:
             if vals.get("picking_type_id") and vals.get("product_id") and \
-                    Product.browse(vals["product_id"]).fahm_water_type == "finished_water":
+                    Product.browse(vals["product_id"]).fahm_water_type in WATER_FLOW_TYPES:
                 picking_type = PickingType.browse(vals["picking_type_id"])
                 water = picking_type._fahm_water_variant()
                 if water != picking_type:
@@ -274,9 +278,14 @@ class MrpProduction(models.Model):
     # ------------------------------------------------------------------
     # Step-by-step flow: materials -> approval -> store issue -> stages -> QC -> close
     # ------------------------------------------------------------------
+    @api.depends("product_id.fahm_water_type")
+    def _compute_fahm_is_water_flow(self):
+        for production in self:
+            production.fahm_is_water_flow = production.product_id.fahm_water_type in WATER_FLOW_TYPES
+
     def _fahm_is_water_order(self):
         self.ensure_one()
-        return self.product_id.fahm_water_type == "finished_water"
+        return self.product_id.fahm_water_type in WATER_FLOW_TYPES
 
     @api.depends("fahm_material_request_ids.state")
     def _compute_fahm_material_state(self):
@@ -299,8 +308,10 @@ class MrpProduction(models.Model):
         MoveLine = self.env["stock.move.line"]
         for move in self.move_raw_ids.filtered(lambda m: m.state not in ("done", "cancel")):
             product = move.product_id
-            # what this order needs: the planned quantity, or more if more is being produced
-            needed = max(move.product_uom_qty, move.should_consume_qty)
+            # what this order needs: the planned quantity, more if more is being produced,
+            # or what the operator entered as consumed (e.g. extra bottles wasted)
+            needed = max(move.product_uom_qty, move.should_consume_qty,
+                         move.quantity if move.picked else 0.0)
             # what is physically on the floor for this order: stock there minus what
             # other open orders have reserved
             on_hand = product.with_context(location=floor.id).qty_available
@@ -317,7 +328,7 @@ class MrpProduction(models.Model):
                 result.append((move, move.product_uom.round(missing)))
         return result
 
-    @api.depends("state", "fahm_material_state", "qty_producing", "move_raw_ids.quantity",
+    @api.depends("state", "fahm_material_state", "qty_producing", "move_raw_ids.quantity", "move_raw_ids.picked",
                  "move_raw_ids.product_uom_qty", "fahm_material_request_ids.state")
     def _compute_fahm_materials_short(self):
         for production in self:
@@ -391,7 +402,8 @@ class MrpProduction(models.Model):
                     fields.Command.create({
                         "product_id": move.product_id.id,
                         "uom_id": move.product_uom.id,
-                        "qty_required": max(move.product_uom_qty, move.should_consume_qty),
+                        "qty_required": max(move.product_uom_qty, move.should_consume_qty,
+                                         move.quantity if move.picked else 0.0),
                         "qty_requested": missing,
                         "sequence": index,
                     })
@@ -502,9 +514,12 @@ class MrpProduction(models.Model):
         for production in self:
             if not production._fahm_is_water_order() or production.fahm_stage_line_ids:
                 continue
-            line_type = production.fahm_line_id.fahm_line_type
-            if line_type not in ("bottle", "jar"):
-                line_type = "bottle"
+            if production.product_id.fahm_water_type == "bottle":
+                line_type = "blowing"
+            else:
+                line_type = production.fahm_line_id.fahm_line_type
+                if line_type not in ("bottle", "jar"):
+                    line_type = "bottle"
             stages = Stage.search([("line_type", "=", line_type)])
             production.fahm_stage_line_ids = [
                 fields.Command.create({"stage_id": stage.id, "sequence": stage.sequence})

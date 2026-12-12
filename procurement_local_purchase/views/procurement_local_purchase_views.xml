@@ -53,7 +53,7 @@
                         string="Create PO"
                         invisible="state != 'approved' or procurement_method != 'po' or po_count > 0"
                         class="oe_highlight"
-                        groups="procurement_local_purchase.group_local_purchase_dept_manager,procurement_local_purchase.group_local_purchase_ceo"/>
+                        groups="procurement_local_purchase.group_local_purchase_pr_manager"/>
 
                 <button name="action_draft" type="object"
                         string="Reset to Draft"
@@ -99,8 +99,6 @@
                                     <field name="image_1920" string="Image" widget="image" options="{'zoom': true, 'preview_image': 'image_128', 'size': [40, 40]}" width="45" optional="show"/>
                                     <field name="product_id" readonly="state != 'draft'"/>
                                     <field name="product_tmpl_id" column_invisible="True"/>
-                                    <field name="part_number_id" string="Part Number" domain="[('product_tmpl_id', '=', product_tmpl_id)]" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'" optional="show"/>
-                                    <field name="part_number" column_invisible="True"/>
                                     <field name="categ_id" optional="show"/>
                                     <field name="description" readonly="state != 'draft'"/>
                                     <field name="product_uom_id" readonly="state != 'draft'"/>

@@ -18,24 +18,9 @@
                        optional="show"
                        readonly="1"/>
             </xpath>
-            <xpath expr="//field[@name='display_name']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-            </xpath>
         </field>
     </record>
 
-    <!-- Search View for Stock Report -->
-    <record id="product_search_form_view_stock_report_inherit_ibms" model="ir.ui.view">
-        <field name="name">product.product.search.stock.form.stock.report.inherit.ibms</field>
-        <field name="model">product.product</field>
-        <field name="inherit_id" ref="stock.product_search_form_view_stock_report"/>
-        <field name="priority">25</field>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='name']" position="after">
-                <field name="part_number" string="Part Number" filter_domain="[('part_number', 'ilike', self)]"/>
-            </xpath>
-        </field>
-    </record>
 
     <!-- ======================================================== -->
     <!-- 2. Inventory > Reporting > Locations (stock.quant)       -->
@@ -56,9 +41,6 @@
                        optional="show"
                        readonly="1"/>
             </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-            </xpath>
         </field>
     </record>
 
@@ -77,9 +59,6 @@
                        width="45"
                        optional="show"
                        readonly="1"/>
-            </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
             </xpath>
         </field>
     </record>
@@ -100,9 +79,6 @@
                        optional="show"
                        readonly="1"/>
             </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-            </xpath>
         </field>
     </record>
 
@@ -114,12 +90,9 @@
         <field name="inherit_id" ref="stock.quant_search_view"/>
         <field name="priority">25</field>
         <field name="arch" type="xml">
-            <!-- Expand default Product search filter to also search Primary Part # and Secondary Part # -->
+            <!-- Product search filter -->
             <xpath expr="//field[@name='product_id']" position="attributes">
-                <attribute name="filter_domain">['|', '|', '|', '|', ('product_id.name', 'ilike', self), ('product_id.default_code', 'ilike', self), ('product_id.barcode', 'ilike', self), ('product_id.part_number', 'ilike', self), ('product_id.product_tmpl_id.secondary_part_number_ids.name', 'ilike', self)]</attribute>
-            </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number (Primary &amp; Secondary)" filter_domain="['|', ('product_id.part_number', 'ilike', self), ('product_id.product_tmpl_id.secondary_part_number_ids.name', 'ilike', self)]"/>
+                <attribute name="filter_domain">['|', '|', '|', ('product_id.name', 'ilike', self), ('product_id.default_code', 'ilike', self), ('product_id.barcode', 'ilike', self)]</attribute>
             </xpath>
         </field>
     </record>
@@ -142,9 +115,6 @@
                        optional="show"
                        readonly="1"/>
             </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-            </xpath>
         </field>
     </record>
 
@@ -163,9 +133,6 @@
                        optional="show"
                        readonly="1"/>
             </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1"/>
-            </xpath>
         </field>
     </record>
 
@@ -176,12 +143,9 @@
         <field name="inherit_id" ref="stock.stock_move_line_view_search"/>
         <field name="priority">25</field>
         <field name="arch" type="xml">
-            <!-- Expand default Product search filter to also search Primary Part # and Secondary Part # -->
+            <!-- Product search filter -->
             <xpath expr="//field[@name='product_id']" position="attributes">
-                <attribute name="filter_domain">['|', '|', '|', '|', ('product_id.name', 'ilike', self), ('product_id.default_code', 'ilike', self), ('product_id.barcode', 'ilike', self), ('product_id.part_number', 'ilike', self), ('product_id.product_tmpl_id.secondary_part_number_ids.name', 'ilike', self)]</attribute>
-            </xpath>
-            <xpath expr="//field[@name='product_id']" position="after">
-                <field name="part_number" string="Part Number (Primary &amp; Secondary)" filter_domain="['|', ('product_id.part_number', 'ilike', self), ('product_id.product_tmpl_id.secondary_part_number_ids.name', 'ilike', self)]"/>
+                <attribute name="filter_domain">['|', '|', '|', ('product_id.name', 'ilike', self), ('product_id.default_code', 'ilike', self), ('product_id.barcode', 'ilike', self)]</attribute>
             </xpath>
         </field>
     </record>

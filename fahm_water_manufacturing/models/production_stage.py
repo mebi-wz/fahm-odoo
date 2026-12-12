@@ -5,6 +5,7 @@ from .water_roles import MANAGER, OPERATOR, STORE, SUPERVISOR, TREATMENT, check_
 LINE_TYPES = [
     ("bottle", "Small Bottle Line (PET)"),
     ("jar", "20 L Jar Line"),
+    ("blowing", "Bottle Blowing"),
 ]
 
 

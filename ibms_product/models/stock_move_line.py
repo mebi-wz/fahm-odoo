@@ -5,11 +5,6 @@ from odoo import fields, models
 class StockMoveLine(models.Model):
     _inherit = 'stock.move.line'
 
-    part_number = fields.Char(
-        string='Part Number',
-        related='product_id.part_number',
-        readonly=True,
-    )
     image_128 = fields.Image(
         string='Image',
         related='product_id.image_128',

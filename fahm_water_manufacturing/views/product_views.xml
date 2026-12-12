@@ -18,6 +18,9 @@
                             <field name="fahm_volume_per_unit"/>
                             <field name="fahm_units_per_pack"/>
                         </group>
+                        <group string="Cost" invisible="fahm_water_type not in ('treated_water', 'bottle')">
+                            <field name="fahm_unit_cost"/>
+                        </group>
                     </group>
                 </page>
             </xpath>

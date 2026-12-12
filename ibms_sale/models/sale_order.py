@@ -306,7 +306,7 @@ class SaleOrder(models.Model):
                     'name': 'Discount',
                     'type': 'service',
                     'default_code': 'DISC',
-                    'part_number': 'DISC',
+                    'categ_id': self.env['product.template']._fahm_default_category_id(),
                     'invoice_policy': 'order',
                     'list_price': 0.0,
                     'company_id': company.id,
@@ -652,13 +652,6 @@ class SaleOrderLine(models.Model):
         default=False,
         copy=False,
     )
-    part_number = fields.Char(
-        string='Part Number',
-        compute='_compute_part_number',
-        store=True,
-        readonly=True,
-        copy=False,
-    )
     image_128 = fields.Image(
         string='Image',
         compute='_compute_product_images',
@@ -678,22 +671,8 @@ class SaleOrderLine(models.Model):
             line.image_1920 = (line.product_id and line.product_id.image_1920) or (line.product_template_id and line.product_template_id.image_1920) or False
             line.image_128 = (line.product_id and line.product_id.image_128) or (line.product_template_id and line.product_template_id.image_128) or False
 
-    @api.depends('product_id', 'product_template_id')
-    def _compute_part_number(self):
-        for line in self:
-            line.part_number = (
-                (line.product_id and line.product_id.part_number)
-                or (line.product_template_id and line.product_template_id.part_number)
-                or False
-            )
-
     @api.onchange('product_id', 'product_template_id')
-    def _onchange_product_part_number(self):
-        self.part_number = (
-            (self.product_id and self.product_id.part_number)
-            or (self.product_template_id and self.product_template_id.part_number)
-            or False
-        )
+    def _onchange_product_images(self):
         self.image_1920 = (self.product_id and self.product_id.image_1920) or (self.product_template_id and self.product_template_id.image_1920) or False
         self.image_128 = (self.product_id and self.product_id.image_128) or (self.product_template_id and self.product_template_id.image_128) or False
 

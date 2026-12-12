@@ -146,5 +146,41 @@ Create a manufacturing order for a product that is **not** finished water. ✅ A
 
 ---
 
+## Part E – Bottles, costs and work-in-process accounting
+
+### E1. Set up the accounts (accountant, once)
+1. **Accounting → Configuration → Chart of Accounts**: create a **Work in Process** account (type *Current Assets*) and a **Water Treatment Cost Absorbed** account (type *Expenses*, or a contra-expense).
+2. **Accounting → Configuration → Journals**: create a *Miscellaneous* journal, e.g. **Water Plant (WPJ)**.
+3. **Manufacturing → Configuration → Settings → Water Plant Accounting**: select the WIP account, the journal and the absorbed account. Save.
+4. Check that the product categories (Water Plant / Raw Materials, Packaging, Finished Goods) have a **Stock Valuation Account**.
+
+### E2. Treated water cost
+| # | What to do | ✅ Expected |
+|---|---|---|
+| E2.1 | On a water treatment batch, open the **Costs** tab and enter chemicals 150, filters 30, electricity 20 for 1,000 L. | Treatment Cost 200, **Cost per Litre 0.20**. |
+| E2.2 | Pass QC and **Move to Tank**. | Journal entry *Dr Treated water stock 200 / Cr Water Treatment Cost Absorbed 200*. Product *Treated Water* → Water Plant tab → **Water Plant Average Cost 0.20**. |
+| E2.3 | A second batch: 1,000 L costing 400. | Average cost becomes **0.30** per litre. |
+
+### E3. Blown bottles (in-house)
+| # | What to do | ✅ Expected |
+|---|---|---|
+| E3.1 | **Manufacturing → Bottle Blowing → New**: *Empty PET Bottle 0.5 L*, quantity 1,000, line *Blow Moulding Machine 1*. Confirm → Request Materials → approve → issue. | The store issues 1,000 preforms. Entry *Dr WIP / Cr Preform stock* at the preform cost. Only one stage: **Blow Moulding**. |
+| E3.2 | Start and finish Blow Moulding (1,000 good), **Produce**. | No QC step for bottles: the step bar goes to **Hand Over**. **Costs** tab: cost per bottle = preform cost. |
+| E3.3 | **Hand Over to Store** and validate the transfer. | Entry *Dr Bottle stock / Cr WIP*. Bottle **Water Plant Average Cost** = cost per blown bottle. |
+
+### E4. Purchased bottles
+| # | What to do | ✅ Expected |
+|---|---|---|
+| E4.1 | Buy *Empty PET Bottle 0.5 L* from a supplier (purchase order → receive). | The bottles join the same stock. **Water Plant Average Cost** becomes the weighted average of the blown and bought bottles. |
+
+### E5. Filling cost and WIP
+| # | What to do | ✅ Expected |
+|---|---|---|
+| E5.1 | Create a water order (0.5 L × 24), confirm. **Costs** tab. | **Estimated Cost** from today's bottle, cap, label, film and water costs. |
+| E5.2 | Request, approve and issue the materials. | Entries *Dr WIP / Cr stock* for packaging and for treated water. |
+| E5.3 | Run the stages and **Produce**. | **Costs** tab: Materials, Treated Water, **Production Cost**, cost **per pack, per bottle and per litre**, and a line for each consumed material. |
+| E5.4 | QC → **Hand Over** → the store validates. | Entry *Dr Finished goods stock / Cr WIP* at the production cost. The WIP account is back to zero (except materials still left on the production floor). |
+| E5.5 | **Manufacturing → Reporting → Water Production Analysis**. | Materials, water and total cost, and cost per unit and per litre, by day, line and product. |
+
 ## Reporting a problem
 Send the step number (e.g. "C11"), the user you were logged in as, a screenshot, and any error text.

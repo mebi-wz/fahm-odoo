@@ -1,6 +1,9 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+# products made with the step-by-step water flow: filled water and blown bottles
+WATER_FLOW_TYPES = ("finished_water", "bottle")
+
 WATER_TYPES = [
     ("finished_water", "Finished Water"),
     ("treated_water", "Treated Water"),
@@ -35,6 +38,11 @@ class ProductTemplate(models.Model):
         default=1,
         help="Number of bottles or jars contained in one unit of this product.",
     )
+    fahm_unit_cost = fields.Float(
+        string="Water Plant Average Cost", digits="Product Price", copy=False,
+        help="Running average cost per unit, kept by the water plant: treated water from "
+             "treatment batches, empty bottles from blowing orders and purchase receipts. "
+             "Used for production cost reports. 0 means the product cost is used.")
     fahm_qc_required = fields.Boolean(
         string="QC Release Required",
         help="Manufacturing orders for this product can only be marked as done "
@@ -58,7 +66,7 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if vals.get("fahm_water_type") == "finished_water":
+        if vals.get("fahm_water_type") in WATER_FLOW_TYPES:
             self.bom_ids._fahm_set_water_operation()
         return res
 
@@ -66,3 +74,27 @@ class ProductTemplate(models.Model):
     def _onchange_fahm_water_type(self):
         if self.fahm_water_type == "finished_water":
             self.fahm_qc_required = True
+
+
+class ProductProduct(models.Model):
+    _inherit = "product.product"
+
+    def _fahm_unit_cost(self):
+        """Cost per unit (product unit of measure) used by the water plant cost reports."""
+        self.ensure_one()
+        return self.product_tmpl_id.fahm_unit_cost or self.standard_price
+
+    def _fahm_add_to_average(self, qty_added, unit_cost):
+        """Blend new units into the running average cost.
+        Call after the stock move is done: on hand already includes qty_added."""
+        for product in self:
+            if qty_added <= 0 or unit_cost < 0:
+                continue
+            quants = self.env["stock.quant"].sudo().search([
+                ("product_id", "=", product.id), ("location_id.usage", "=", "internal")])
+            on_hand_after = sum(quants.mapped("quantity"))
+            before = max(on_hand_after - qty_added, 0.0)
+            old_cost = product._fahm_unit_cost()
+            total = before + qty_added
+            new_cost = ((before * old_cost) + (qty_added * unit_cost)) / total if total else unit_cost
+            product.product_tmpl_id.sudo().fahm_unit_cost = new_cost

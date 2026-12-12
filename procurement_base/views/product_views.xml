@@ -28,11 +28,10 @@
         <field name="priority">20</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="replace">
-                <field name="name" string="Product" filter_domain="['|', '|', '|', '|', ('default_code', 'ilike', self), ('part_number', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('categ_id', 'ilike', self)]"/>
+                <field name="name" string="Product" filter_domain="['|', '|', '|', ('default_code', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('categ_id', 'ilike', self)]"/>
             </xpath>
             <xpath expr="//field[@name='name']" position="after">
                 <field name="default_code" string="Product Code" filter_domain="[('default_code', 'ilike', self)]"/>
-                <field name="part_number" string="Part Number" filter_domain="[('part_number', 'ilike', self)]"/>
                 <field name="categ_id" string="Category" filter_domain="[('categ_id', 'child_of', self)]"/>
             </xpath>
         </field>
@@ -46,11 +45,10 @@
         <field name="priority">25</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="replace">
-                <field name="name" string="Product" filter_domain="['|', '|', '|', '|', ('default_code', 'ilike', self), ('part_number', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('categ_id', 'ilike', self)]"/>
+                <field name="name" string="Product" filter_domain="['|', '|', '|', ('default_code', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('categ_id', 'ilike', self)]"/>
             </xpath>
             <xpath expr="//field[@name='name']" position="after">
                 <field name="default_code" string="Product Code" filter_domain="[('default_code', 'ilike', self)]"/>
-                <field name="part_number" string="Part Number" filter_domain="[('part_number', 'ilike', self)]"/>
                 <field name="avg_monthly_consumption"/>
             </xpath>
             <xpath expr="//filter[@name='filter_to_purchase']" position="after">
@@ -73,9 +71,6 @@
                 <attribute name="string">Product Code</attribute>
                 <attribute name="optional">show</attribute>
             </xpath>
-            <xpath expr="//field[@name='default_code']" position="after">
-                <field name="part_number" string="Part Number" optional="show"/>
-            </xpath>
             <xpath expr="//field[@name='categ_id']" position="attributes">
                 <attribute name="optional">show</attribute>
             </xpath>
@@ -95,9 +90,6 @@
             <xpath expr="//field[@name='default_code']" position="attributes">
                 <attribute name="string">Product Code</attribute>
                 <attribute name="optional">show</attribute>
-            </xpath>
-            <xpath expr="//field[@name='default_code']" position="after">
-                <field name="part_number" string="Part Number" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='uom_id']" position="after">
                 <field name="avg_monthly_consumption" optional="show"/>

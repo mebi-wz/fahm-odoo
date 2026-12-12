@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from odoo import models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -9,7 +9,30 @@ class StockMove(models.Model):
 
     def _action_done(self, cancel_backorder=False):
         self._fahm_check_water_location_stock()
-        return super()._action_done(cancel_backorder=cancel_backorder)
+        receipts = self.filtered(
+            lambda m: m.state not in ("done", "cancel")
+            and m.location_id.usage == "supplier"
+            and m.product_id.fahm_water_type == "bottle")
+        res = super()._action_done(cancel_backorder=cancel_backorder)
+        receipts.filtered(lambda m: m.state == "done")._fahm_average_purchased_bottles()
+        return res
+
+    def _fahm_average_purchased_bottles(self):
+        """Purchased empty bottles join the running average at their purchase price."""
+        for move in self:
+            product = move.product_id
+            qty = move.product_uom._compute_quantity(move.quantity, product.uom_id)
+            line = getattr(move, "purchase_line_id", False)
+            if line:
+                price = line.price_unit * (1 - (line.discount or 0.0) / 100.0)
+                price = line.product_uom_id._compute_price(price, product.uom_id) \
+                    if line.product_uom_id else price
+                price = line.currency_id._convert(
+                    price, move.company_id.currency_id, move.company_id, move.date or fields.Date.today())
+            else:
+                price = move.price_unit
+            if qty and price:
+                product._fahm_add_to_average(qty, price)
 
     def _fahm_check_water_location_stock(self):
         """Never let the treated water tank or the production floor go negative.

@@ -1,5 +1,7 @@
 from odoo import fields, models
 
+from .product_template import WATER_FLOW_TYPES
+
 
 class StockPickingType(models.Model):
     _inherit = "stock.picking.type"
@@ -27,7 +29,7 @@ class MrpBom(models.Model):
         warehouse instead (see mrp.production). Kept for older install/upgrade steps."""
         water_types = self.env["stock.picking.type"].search([("fahm_is_water_production", "=", True)])
         self.filtered(
-            lambda b: b.product_tmpl_id.fahm_water_type == "finished_water"
+            lambda b: b.product_tmpl_id.fahm_water_type in WATER_FLOW_TYPES
             and b.picking_type_id in water_types
         ).write({"picking_type_id": False})
         return True

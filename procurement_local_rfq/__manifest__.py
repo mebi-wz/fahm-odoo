@@ -1,6 +1,6 @@
 {
     "name": "Local RFQ",
-    "version": "19.0.1.3",
+    "version": "19.0.1.4",
     "category": "Inventory/Procurement",
     "summary": "Local Request for Quotation for procurement process",
     "author": "Consulting",

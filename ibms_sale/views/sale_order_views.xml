@@ -109,9 +109,6 @@
             <xpath expr="//field[@name='order_line']/list//field[@name='product_template_id']" position="before">
                 <field name="image_1920" string="Image" widget="image" options="{'zoom': true, 'preview_image': 'image_128', 'size': [40, 40]}" width="45" optional="show" readonly="1"/>
             </xpath>
-            <xpath expr="//field[@name='order_line']/list//field[@name='product_template_id']" position="after">
-                <field name="part_number" string="Part Number" optional="show" readonly="1" force_save="1"/>
-            </xpath>
 
             <!-- Place Payment Proof and Payment Note right after Payment Terms -->
             <xpath expr="//field[@name='payment_term_id']" position="after">

@@ -10,6 +10,7 @@
                 <field name="liters_produced" type="measure"/>
                 <field name="qty_produced" type="measure"/>
                 <field name="reject_qty" type="measure"/>
+                <field name="total_cost" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -42,6 +43,12 @@
                 <field name="reject_qty" sum="Total"/>
                 <field name="efficiency" avg="Average"/>
                 <field name="reject_rate" avg="Average"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="material_cost" sum="Total" optional="show"/>
+                <field name="water_cost" sum="Total" optional="show"/>
+                <field name="total_cost" sum="Total"/>
+                <field name="cost_per_unit" avg="Average"/>
+                <field name="cost_per_litre" avg="Average" optional="show"/>
                 <field name="qc_state" widget="badge"
                        decoration-success="qc_state == 'passed'"
                        decoration-danger="qc_state == 'failed'"/>

@@ -70,11 +70,30 @@ The order cannot start before the materials are issued, and it cannot be closed 
 
 **Menus in Manufacturing:** *Manufacturing Orders* is Odoo's list of all orders. *Water Production* is the same orders filtered to finished water products. *Water Treatment* is not an order: it is the treatment batch that fills the treated water tank.
 
+### Bottles, costs and work in process (built)
+
+**Bottles:** empty bottles are products of their own. They are either **blown in-house** with a *Bottle Blowing* order (preforms → bottles, same steps as water orders, one *Blow Moulding* stage, no QC) or **bought** from suppliers. Both go into the same stock. Filling recipes use empty bottles.
+
+**Costs (materials + treated water):**
+- Treatment batches record chemicals, filters, power and other costs → cost per litre. The treated water in the tanks carries a running average cost.
+- Empty bottles carry a running average of blown bottles (preform cost) and purchased bottles (purchase price).
+- When an order is produced, its cost is fixed: each consumed component × its cost → materials, water, total, per pack, per bottle, per litre. Shown on the order's **Costs** tab and in *Water Production Analysis*.
+
+**Work-in-process accounting** (once the WIP account and journal are set in Manufacturing settings):
+
+| Event | Entry |
+|---|---|
+| Store issues materials or treated water to the production floor | Dr Work in Process / Cr stock (category valuation account) |
+| Treated water moved into a tank (batch with costs) | Dr treated water stock / Cr Water Treatment Cost Absorbed |
+| Finished goods or blown bottles received into the store | Dr stock / Cr Work in Process (production cost) |
+
+Entries are only posted for products valued periodically (the current set-up). With automated (real-time) valuation, Odoo posts its own stock entries.
+
 ### Phase 2 (next)
 
 - **20 L jar returns / deposits**: track jars issued to and returned by customers, deposit amounts and jar wash cycles.
 - **Maintenance**: preventive maintenance for blow-moulders, fillers, RO membranes and ozone generators, using the standard `maintenance` app linked to the lines.
-- **Costing**: enable `mrp_account` and set work-centre hourly costs so each pack carries its true cost (water, power, labour, packaging).
+- **Costing extras**: line running costs (machine, power, labour per hour) and overheads on top of materials and water.
 - **Packaging UoM**: sell in packs (6 / 12 / 24) using UoM categories, with pallet configuration.
 - **Dashboard**: add production KPIs (litres per day, efficiency, QC pass rate, wastage %) to `fahm_dashboard`.
 - **Regulatory**: align parameter limits with the applicable national standard for packaged drinking water and the regulator's audit format.

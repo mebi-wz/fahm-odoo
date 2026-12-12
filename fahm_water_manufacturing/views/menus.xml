@@ -6,6 +6,11 @@
               parent="mrp.menu_mrp_manufacturing"
               action="action_fahm_water_production"
               sequence="5"/>
+    <menuitem id="menu_fahm_bottle_blowing"
+              name="Bottle Blowing"
+              parent="mrp.menu_mrp_manufacturing"
+              action="action_fahm_bottle_blowing"
+              sequence="5"/>
     <menuitem id="menu_fahm_material_request"
               name="Material Requests"
               parent="mrp.menu_mrp_manufacturing"
@@ -33,6 +38,11 @@
               action="action_fahm_fg_handover_to_receive"
               groups="fahm_water_manufacturing.group_water_store"
               sequence="31"/>
+    <menuitem id="menu_fahm_production_downtime"
+              name="Line Downtime"
+              parent="mrp.menu_mrp_manufacturing"
+              action="action_fahm_production_downtime"
+              sequence="9"/>
     <menuitem id="menu_fahm_treated_water_stock"
               name="Treated Water Stock"
               parent="mrp.menu_mrp_manufacturing"
@@ -53,11 +63,27 @@
               sequence="30"/>
 
     <!-- Reporting -->
+    <menuitem id="menu_fahm_production_variance"
+              name="Planned vs Actual"
+              parent="mrp.menu_mrp_reporting"
+              action="action_fahm_production_variance"
+              sequence="6"/>
+    <menuitem id="menu_fahm_component_usage"
+              name="Components Planned vs Used"
+              parent="mrp.menu_mrp_reporting"
+              action="action_fahm_component_usage"
+              sequence="7"/>
     <menuitem id="menu_fahm_water_production_report"
               name="Water Production Analysis"
               parent="mrp.menu_mrp_reporting"
               action="action_fahm_water_production_report"
               sequence="5"/>
+
+    <menuitem id="menu_fahm_downtime_report"
+              name="Downtime Analysis"
+              parent="mrp.menu_mrp_reporting"
+              action="action_fahm_downtime_report"
+              sequence="8"/>
 
     <!-- Configuration -->
     <menuitem id="menu_fahm_water_config"
@@ -86,6 +112,12 @@
               action="action_fahm_production_stage"
               groups="fahm_water_manufacturing.group_water_manager"
               sequence="25"/>
+    <menuitem id="menu_fahm_downtime_reason"
+              name="Downtime Reasons"
+              parent="menu_fahm_water_config"
+              action="action_fahm_downtime_reason"
+              groups="fahm_water_manufacturing.group_water_manager"
+              sequence="35"/>
     <menuitem id="menu_fahm_production_shift"
               name="Shifts"
               parent="menu_fahm_water_config"

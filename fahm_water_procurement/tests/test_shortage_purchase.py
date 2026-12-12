@@ -7,9 +7,7 @@ def _create_product(env, vals):
     """Create a test product with a unique code (some installed modules require
     a product code and part number on every product)."""
     code = "T-" + vals["name"].upper().replace(" ", "-")
-    vals = dict(vals, default_code=code)
-    if "part_number" in env["product.product"]._fields:
-        vals["part_number"] = code
+    vals = {"categ_id": (env["product.category"].search([("parent_id", "=", False)], limit=1) or env["product.category"].create({"name": "All"})).id, **vals, "default_code": code}
     return env["product.product"].create(vals)
 
 
@@ -19,6 +17,8 @@ class TestShortagePurchase(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # flow tests, not accounting: no work-in-process entries (see test_costing)
+        cls.env.company.write({"fahm_wip_account_id": False, "fahm_wip_journal_id": False})
         cls.warehouse = cls.env["stock.warehouse"].search(
             [("company_id", "=", cls.env.company.id)], limit=1)
         cls.warehouse._fahm_ensure_water_setup()

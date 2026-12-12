@@ -34,6 +34,7 @@
         <field name="categ_id" ref="categ_water_raw"/>
         <field name="uom_id" ref="uom.product_uom_litre"/>
         <field name="fahm_water_type">treated_water</field>
+        <field name="standard_price">0.002</field>
         <field name="fahm_volume_per_unit">1</field>
     </record>
     <record id="sample_preform_10" model="product.product">
@@ -45,6 +46,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">preform</field>
+        <field name="standard_price">0.03</field>
     </record>
     <record id="sample_preform_12" model="product.product">
         <field name="name">PET Preform 12.5 g – 28 mm (0.5 L)</field>
@@ -55,6 +57,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">preform</field>
+        <field name="standard_price">0.035</field>
     </record>
     <record id="sample_preform_23" model="product.product">
         <field name="name">PET Preform 23 g – 28 mm (1 L)</field>
@@ -65,6 +68,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">preform</field>
+        <field name="standard_price">0.06</field>
     </record>
     <record id="sample_preform_28" model="product.product">
         <field name="name">PET Preform 28 g – 28 mm (1.5 L)</field>
@@ -75,6 +79,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">preform</field>
+        <field name="standard_price">0.07</field>
     </record>
     <record id="sample_preform_80" model="product.product">
         <field name="name">PET Preform 80 g – 48 mm (5 L)</field>
@@ -85,6 +90,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">preform</field>
+        <field name="standard_price">0.2</field>
     </record>
     <record id="sample_cap_28" model="product.product">
         <field name="name">Cap 28 mm</field>
@@ -95,6 +101,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">cap</field>
+        <field name="standard_price">0.02</field>
     </record>
     <record id="sample_cap_48" model="product.product">
         <field name="name">Cap 48 mm with Handle (5 L)</field>
@@ -105,6 +112,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">cap</field>
+        <field name="standard_price">0.05</field>
     </record>
     <record id="sample_cap_55" model="product.product">
         <field name="name">Cap 55 mm Non-Spill (20 L Jar)</field>
@@ -115,6 +123,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">cap</field>
+        <field name="standard_price">0.1</field>
     </record>
     <record id="sample_label_033" model="product.product">
         <field name="name">Label Fahm 0.33 L</field>
@@ -125,6 +134,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.01</field>
     </record>
     <record id="sample_label_05" model="product.product">
         <field name="name">Label Fahm 0.5 L</field>
@@ -135,6 +145,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.012</field>
     </record>
     <record id="sample_label_1" model="product.product">
         <field name="name">Label Fahm 1 L</field>
@@ -145,6 +156,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.015</field>
     </record>
     <record id="sample_label_15" model="product.product">
         <field name="name">Label Fahm 1.5 L</field>
@@ -155,6 +167,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.018</field>
     </record>
     <record id="sample_label_5" model="product.product">
         <field name="name">Label Fahm 5 L</field>
@@ -165,6 +178,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.03</field>
     </record>
     <record id="sample_label_20" model="product.product">
         <field name="name">Label Fahm 20 L Jar</field>
@@ -175,6 +189,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.05</field>
     </record>
     <record id="sample_neck_seal_20" model="product.product">
         <field name="name">Neck Shrink Seal 20 L Jar</field>
@@ -185,6 +200,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">label</field>
+        <field name="standard_price">0.02</field>
     </record>
     <record id="sample_shrink_film" model="product.product">
         <field name="name">Shrink Film LDPE</field>
@@ -195,6 +211,7 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="fahm_water_type">shrink_film</field>
+        <field name="standard_price">2.5</field>
     </record>
     <record id="sample_jar_20" model="product.product">
         <field name="name">20 L Jar (Returnable)</field>
@@ -205,6 +222,62 @@
         <field name="categ_id" ref="categ_water_pack"/>
         <field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="fahm_water_type">jar</field>
+        <field name="standard_price">3.0</field>
+    </record>
+    <record id="sample_bottle_033" model="product.product">
+        <field name="name">Empty PET Bottle 0.33 L</field>
+        <field name="default_code">FW-EB-033</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_water_pack"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">bottle</field>
+        <field name="standard_price">0.05</field>
+    </record>
+    <record id="sample_bottle_05" model="product.product">
+        <field name="name">Empty PET Bottle 0.5 L</field>
+        <field name="default_code">FW-EB-050</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_water_pack"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">bottle</field>
+        <field name="standard_price">0.06</field>
+    </record>
+    <record id="sample_bottle_1" model="product.product">
+        <field name="name">Empty PET Bottle 1 L</field>
+        <field name="default_code">FW-EB-100</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_water_pack"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">bottle</field>
+        <field name="standard_price">0.09</field>
+    </record>
+    <record id="sample_bottle_15" model="product.product">
+        <field name="name">Empty PET Bottle 1.5 L</field>
+        <field name="default_code">FW-EB-150</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_water_pack"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">bottle</field>
+        <field name="standard_price">0.11</field>
+    </record>
+    <record id="sample_bottle_5" model="product.product">
+        <field name="name">Empty PET Bottle 5 L</field>
+        <field name="default_code">FW-EB-500</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_water_pack"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">bottle</field>
+        <field name="standard_price">0.3</field>
     </record>
 
     <!-- Finished products: lot tracked with best-before date, QC release required -->
@@ -318,7 +391,7 @@
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
             Command.create({'product_id': ref('sample_treated_water'), 'product_qty': 8.05, 'product_uom_id': ref('uom.product_uom_litre')}),
-            Command.create({'product_id': ref('sample_preform_10'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('sample_bottle_033'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_cap_28'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_label_033'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_shrink_film'), 'product_qty': 0.045, 'product_uom_id': ref('uom.product_uom_kgm')}),
@@ -330,7 +403,7 @@
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
             Command.create({'product_id': ref('sample_treated_water'), 'product_qty': 12.2, 'product_uom_id': ref('uom.product_uom_litre')}),
-            Command.create({'product_id': ref('sample_preform_12'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('sample_bottle_05'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_cap_28'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_label_05'), 'product_qty': 24, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_shrink_film'), 'product_qty': 0.055, 'product_uom_id': ref('uom.product_uom_kgm')}),
@@ -342,7 +415,7 @@
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
             Command.create({'product_id': ref('sample_treated_water'), 'product_qty': 12.2, 'product_uom_id': ref('uom.product_uom_litre')}),
-            Command.create({'product_id': ref('sample_preform_23'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('sample_bottle_1'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_cap_28'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_label_1'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_shrink_film'), 'product_qty': 0.045, 'product_uom_id': ref('uom.product_uom_kgm')}),
@@ -354,7 +427,7 @@
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
             Command.create({'product_id': ref('sample_treated_water'), 'product_qty': 9.15, 'product_uom_id': ref('uom.product_uom_litre')}),
-            Command.create({'product_id': ref('sample_preform_28'), 'product_qty': 6, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('sample_bottle_15'), 'product_qty': 6, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_cap_28'), 'product_qty': 6, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_label_15'), 'product_qty': 6, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_shrink_film'), 'product_qty': 0.035, 'product_uom_id': ref('uom.product_uom_kgm')}),
@@ -366,7 +439,7 @@
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
             Command.create({'product_id': ref('sample_treated_water'), 'product_qty': 10.1, 'product_uom_id': ref('uom.product_uom_litre')}),
-            Command.create({'product_id': ref('sample_preform_80'), 'product_qty': 2, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('sample_bottle_5'), 'product_qty': 2, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_cap_48'), 'product_qty': 2, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_label_5'), 'product_qty': 2, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('sample_shrink_film'), 'product_qty': 0.03, 'product_uom_id': ref('uom.product_uom_kgm')}),
@@ -384,7 +457,56 @@
         ]"/>
     </record>
 
+    <!-- Bottle blowing recipes (1 preform -> 1 empty bottle) -->
+    <record id="sample_bom_blow_bottle_033" model="mrp.bom">
+        <field name="product_tmpl_id" ref="sample_bottle_033_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('sample_preform_10'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+        ]"/>
+    </record>
+    <record id="sample_bom_blow_bottle_05" model="mrp.bom">
+        <field name="product_tmpl_id" ref="sample_bottle_05_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('sample_preform_12'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+        ]"/>
+    </record>
+    <record id="sample_bom_blow_bottle_1" model="mrp.bom">
+        <field name="product_tmpl_id" ref="sample_bottle_1_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('sample_preform_23'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+        ]"/>
+    </record>
+    <record id="sample_bom_blow_bottle_15" model="mrp.bom">
+        <field name="product_tmpl_id" ref="sample_bottle_15_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('sample_preform_28'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+        ]"/>
+    </record>
+    <record id="sample_bom_blow_bottle_5" model="mrp.bom">
+        <field name="product_tmpl_id" ref="sample_bottle_5_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('sample_preform_80'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+        ]"/>
+    </record>
+
     <!-- Production lines -->
+    <record id="sample_line_blowing" model="mrp.workcenter">
+        <field name="name">Blow Moulding Machine 1</field>
+        <field name="code">BM1</field>
+        <field name="fahm_is_water_line" eval="True"/>
+        <field name="fahm_line_type">blow_moulding</field>
+        <field name="fahm_rated_capacity">4000</field>
+    </record>
     <record id="sample_line_bottle" model="mrp.workcenter">
         <field name="name">Bottle Line 1</field>
         <field name="code">BL1</field>

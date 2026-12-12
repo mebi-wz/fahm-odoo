@@ -26,3 +26,9 @@ access_water_tank_manager,water.tank.manager,model_fahm_water_tank,group_water_m
 access_water_source_qc_user,water.source.qc.user,model_fahm_water_source,quality_control_oca.group_quality_control_user,1,0,0,0
 access_water_source_qc_manager,water.source.qc.manager,model_fahm_water_source,quality_control_oca.group_quality_control_manager,1,1,1,1
 access_water_source_water_qc_manager,water.source.water.qc.manager,model_fahm_water_source,group_water_qc_manager,1,1,1,1
+access_production_variance_user,production.variance.user,model_fahm_production_variance,mrp.group_mrp_user,1,0,0,0
+access_production_variance_manager,production.variance.manager,model_fahm_production_variance,group_water_manager,1,1,1,1
+access_downtime_reason_user,downtime.reason.user,model_fahm_downtime_reason,mrp.group_mrp_user,1,0,0,0
+access_downtime_reason_manager,downtime.reason.manager,model_fahm_downtime_reason,group_water_manager,1,1,1,1
+access_production_downtime_user,production.downtime.user,model_fahm_production_downtime,mrp.group_mrp_user,1,1,1,0
+access_production_downtime_manager,production.downtime.manager,model_fahm_production_downtime,group_water_manager,1,1,1,1

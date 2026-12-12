@@ -12,7 +12,7 @@ class FahmWaterProductionReport(models.Model):
         "mrp.production": [
             "state", "date_finished", "product_id", "product_qty", "product_uom_id",
             "fahm_line_id", "fahm_shift_id", "fahm_qty_produced", "fahm_liters_produced",
-            "fahm_qc_state", "company_id",
+            "fahm_qc_state", "company_id", "fahm_material_cost", "fahm_water_cost", "fahm_total_cost",
         ],
         "stock.scrap": ["production_id", "product_id", "scrap_qty", "state"],
     }
@@ -31,6 +31,9 @@ class FahmWaterProductionReport(models.Model):
     )
     qty_planned = fields.Float(string="Planned Qty", readonly=True)
     qty_produced = fields.Float(string="Produced Qty", readonly=True)
+    qty_diff = fields.Float(
+        string="Difference", readonly=True,
+        help="Produced minus planned: negative = produced less than planned.")
     liters_produced = fields.Float(string="Litres Produced", readonly=True)
     reject_qty = fields.Float(string="Rejected Qty", readonly=True)
     efficiency = fields.Float(
@@ -38,6 +41,12 @@ class FahmWaterProductionReport(models.Model):
         help="Produced quantity as a percentage of the planned quantity.",
     )
     reject_rate = fields.Float(string="Reject Rate (%)", readonly=True, aggregator="avg")
+    currency_id = fields.Many2one("res.currency", readonly=True)
+    material_cost = fields.Monetary(string="Materials Cost", readonly=True)
+    water_cost = fields.Monetary(string="Treated Water Cost", readonly=True)
+    total_cost = fields.Monetary(string="Production Cost", readonly=True)
+    cost_per_unit = fields.Float(string="Cost per Unit", readonly=True, aggregator="avg", digits="Product Price")
+    cost_per_litre = fields.Float(string="Cost per Litre", readonly=True, aggregator="avg", digits=(16, 4))
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -59,8 +68,15 @@ class FahmWaterProductionReport(models.Model):
                     mo.fahm_shift_id AS shift_id,
                     mo.company_id,
                     mo.fahm_qc_state AS qc_state,
+                    company.currency_id AS currency_id,
+                    mo.fahm_material_cost AS material_cost,
+                    mo.fahm_water_cost AS water_cost,
+                    mo.fahm_total_cost AS total_cost,
+                    mo.fahm_cost_per_unit AS cost_per_unit,
+                    mo.fahm_cost_per_litre AS cost_per_litre,
                     mo.product_uom_qty AS qty_planned,
                     mo.fahm_qty_produced AS qty_produced,
+                    mo.fahm_qty_produced - mo.product_uom_qty AS qty_diff,
                     mo.fahm_liters_produced AS liters_produced,
                     COALESCE(scrap.qty, 0) AS reject_qty,
                     CASE WHEN mo.product_uom_qty > 0
@@ -73,6 +89,7 @@ class FahmWaterProductionReport(models.Model):
                   FROM mrp_production mo
                   JOIN product_product pp ON pp.id = mo.product_id
                   JOIN product_template pt ON pt.id = pp.product_tmpl_id
+                  JOIN res_company company ON company.id = mo.company_id
              LEFT JOIN scrap ON scrap.production_id = mo.id AND scrap.product_id = mo.product_id
                  WHERE mo.state = 'done'
                    AND pt.fahm_water_type = 'finished_water'

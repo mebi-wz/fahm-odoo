@@ -1,6 +1,6 @@
 {
     "name": "Foreign RFQ",
-    "version": "19.0.1.6",
+    "version": "19.0.1.7",
     "category": "Inventory/Procurement",
     "summary": "Foreign RFQ / Proforma for procurement process",
     "author": "Consulting",

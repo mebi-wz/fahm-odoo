@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError
 
 class StockLocationTransfer(models.Model):
     _name = 'stock.location.transfer'
-    _description = 'Location Stock Transfer'
+    _description = 'Internal Transfer Request'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
@@ -75,7 +75,7 @@ class StockLocationTransfer(models.Model):
     # -------------------------------------------------------------
     source_analytic_account_id = fields.Many2one(
         'account.analytic.account',
-        string='Source Analytic Account',
+        string='Source Branch',
         required=True,
         check_company=True,
         tracking=True,
@@ -102,7 +102,7 @@ class StockLocationTransfer(models.Model):
     # -------------------------------------------------------------
     dest_analytic_account_id = fields.Many2one(
         'account.analytic.account',
-        string='Destination Analytic Account',
+        string='Destination Branch',
         required=True,
         check_company=True,
         tracking=True,
@@ -133,14 +133,14 @@ class StockLocationTransfer(models.Model):
 
     issue_picking_id = fields.Many2one(
         'stock.picking',
-        string='Issue Picking (WH1)',
+        string='Issue Picking',
         readonly=True,
         copy=False
     )
 
     receive_picking_id = fields.Many2one(
         'stock.picking',
-        string='Receive Picking (WH2)',
+        string='Receive Picking',
         readonly=True,
         copy=False
     )
@@ -516,7 +516,7 @@ class StockLocationTransfer(models.Model):
         pickings = self.picking_ids
         if len(pickings) == 1:
             return {
-                'name': _('Stock Transfer'),
+                'name': _('Transfers'),
                 'view_mode': 'form',
                 'res_model': 'stock.picking',
                 'res_id': pickings.id,
@@ -531,7 +531,7 @@ class StockLocationTransfer(models.Model):
         }
 
     def action_print_transfer_slip(self):
-        """Prints official PDF Location Stock Transfer Slip / Waybill."""
+        """Prints the official Internal Transfer Slip / Waybill."""
         self.ensure_one()
         return self.env.ref('ibms_product.action_report_stock_location_transfer').report_action(self)
 
@@ -539,7 +539,7 @@ class StockLocationTransfer(models.Model):
 
 class StockLocationTransferLine(models.Model):
     _name = 'stock.location.transfer.line'
-    _description = 'Location Stock Transfer Line'
+    _description = 'Internal Transfer Request Line'
 
     transfer_id = fields.Many2one(
         'stock.location.transfer',
@@ -570,18 +570,6 @@ class StockLocationTransferLine(models.Model):
     default_code = fields.Char(
         string='Product Code',
         related='product_id.default_code',
-        readonly=True,
-    )
-
-    part_number = fields.Char(
-        string='Part Number',
-        related='product_id.part_number',
-        readonly=True,
-    )
-
-    secondary_parts_display = fields.Char(
-        string='Secondary Part Numbers',
-        related='product_id.secondary_parts_display',
         readonly=True,
     )
 

@@ -60,7 +60,6 @@
                         <table class="table table-sm o_main_table table-borderless">
                             <thead style="display: table-row-group">
                                 <tr>
-                                    <th name="th_part_number" class="text-start"><strong>Part Number</strong></th>
                                     <th name="th_description" class="text-start"><strong>Description</strong></th>
                                     <th name="th_hs_code" class="text-center"><strong>HS Code</strong></th>
                                     <th name="th_quantity" class="text-end"><strong>Qty</strong></th>
@@ -71,11 +70,6 @@
                             <tbody>
                                 <t t-foreach="doc.line_ids" t-as="line">
                                     <tr>
-                                        <!-- Part Number (used instead of internal product code) -->
-                                        <td class="text-start">
-                                            <t t-set="part_no" t-value="line.part_number or (line.product_id and line.product_id.part_number) or ''"/>
-                                            <span t-out="part_no or '-'"/>
-                                        </td>
                                         <!-- Description (with internal product code stripped if present) -->
                                         <td class="text-start">
                                             <t t-set="prod_code" t-value="line.product_id and line.product_id.default_code or ''"/>

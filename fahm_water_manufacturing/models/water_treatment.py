@@ -41,6 +41,15 @@ class FahmWaterTreatment(models.Model):
     raw_water_qty = fields.Float(
         string="Raw Water Drawn (L)", compute="_compute_quantities", store=True, digits=(16, 2))
     treated_qty = fields.Float(string="Treated Water Produced (L)", digits=(16, 2), tracking=True)
+    currency_id = fields.Many2one(related="company_id.currency_id")
+    cost_chemicals = fields.Monetary(string="Chemicals & Minerals", currency_field="currency_id")
+    cost_filters = fields.Monetary(string="Filters & Membranes", currency_field="currency_id")
+    cost_power = fields.Monetary(string="Electricity", currency_field="currency_id")
+    cost_other = fields.Monetary(string="Other Costs", currency_field="currency_id")
+    cost_total = fields.Monetary(
+        string="Treatment Cost", compute="_compute_cost", store=True, currency_field="currency_id")
+    cost_per_litre = fields.Float(
+        string="Cost per Litre", compute="_compute_cost", store=True, digits=(16, 4))
     reject_qty = fields.Float(
         string="Reject / Waste Water (L)", compute="_compute_quantities", store=True, digits=(16, 2))
     recovery_rate = fields.Float(
@@ -89,6 +98,13 @@ class FahmWaterTreatment(models.Model):
         for batch in self:
             batch.qc_inspection_count = self.env["qc.inspection"].sudo().search_count(
                 [("treatment_id", "=", batch.id)]) if batch.id else 0
+
+    @api.depends("cost_chemicals", "cost_filters", "cost_power", "cost_other", "treated_qty")
+    def _compute_cost(self):
+        for batch in self:
+            total = batch.cost_chemicals + batch.cost_filters + batch.cost_power + batch.cost_other
+            batch.cost_total = total
+            batch.cost_per_litre = total / batch.treated_qty if batch.treated_qty else 0.0
 
     @api.constrains("meter_start", "meter_end", "treated_qty")
     def _check_quantities(self):
@@ -174,6 +190,11 @@ class FahmWaterTreatment(models.Model):
                     qty=round(batch.treated_qty, 2)))
             batch.warehouse_id._fahm_ensure_water_setup()
             batch.move_id = batch._create_tank_move()
+            # treated water cost: running average of the batches in the tanks
+            litre = self.env.ref("uom.product_uom_litre")
+            qty = litre._compute_quantity(batch.treated_qty, batch.product_id.uom_id)
+            unit_cost = batch.cost_total / qty if qty else 0.0
+            batch.product_id._fahm_add_to_average(qty, unit_cost)
             tank.invalidate_recordset(["qty_on_hand", "fill_rate"])
             batch.state = "done"
         return True

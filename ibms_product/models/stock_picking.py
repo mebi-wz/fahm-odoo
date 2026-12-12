@@ -7,7 +7,7 @@ class StockPicking(models.Model):
 
     location_transfer_id = fields.Many2one(
         'stock.location.transfer',
-        string='Location Transfer Reference',
+        string='Internal Transfer Request',
         readonly=True,
         copy=False,
         index=True

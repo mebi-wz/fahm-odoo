@@ -13,3 +13,7 @@ from . import fg_handover
 from . import stock_move
 from . import mrp_production
 from . import production_report
+from . import production_cost
+from . import production_variance
+from . import wip_accounting
+from . import production_downtime

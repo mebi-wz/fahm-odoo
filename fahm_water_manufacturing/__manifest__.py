@@ -1,6 +1,6 @@
 {
     "name": "Fahm Water Manufacturing",
-    "version": "19.0.1.9.0",
+    "version": "19.0.1.13.0",
     "category": "Supply Chain/Manufacturing",
     "summary": "Packaged drinking water production: lines, shifts, material requests, stages and batch release",
     "description": """
@@ -15,6 +15,7 @@ Extends Odoo Manufacturing for a packaged drinking water plant:
 * Production lines and shifts on manufacturing orders
 * Batch release: orders for QC-required products cannot be closed before QC passes
 * Finished goods staging and handover to the store
+* Line downtime recording: stops, reasons, duration and downtime analysis
 * Production analysis: litres, efficiency, rejects by line and shift
 
 Quality control runs on the OCA community quality engine through Fahm Water
@@ -24,6 +25,7 @@ Quality (water tests, inspections, certificates).
     "license": "AGPL-3",
     "depends": [
         "mrp",
+        "stock_account",
         "product_expiry",
         "quality_control_oca",
         "quality_control_stock_oca",
@@ -34,6 +36,7 @@ Quality (water tests, inspections, certificates).
         "data/sequence_data.xml",
         "data/shift_data.xml",
         "data/scrap_reason_data.xml",
+        "data/downtime_reason_data.xml",
         "data/qc_test_data.xml",
         "data/production_stage_data.xml",
         "data/sample_products_data.xml",
@@ -51,6 +54,9 @@ Quality (water tests, inspections, certificates).
         "views/fg_release_views.xml",
         "views/mrp_production_views.xml",
         "views/production_report_views.xml",
+        "views/production_downtime_views.xml",
+        "views/wip_accounting_views.xml",
+        "views/production_variance_views.xml",
         "views/menus.xml",
     ],
     "post_init_hook": "post_init_hook",
