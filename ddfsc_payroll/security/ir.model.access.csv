@@ -1,0 +1,50 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_component_type_user,Payroll component type user,model_ddfsc_payroll_component_type,payroll.group_payroll_user,1,0,0,0
+access_component_type_manager,Payroll component type manager,model_ddfsc_payroll_component_type,payroll.group_payroll_manager,1,1,1,1
+access_employee_component_user,Employee payroll component user,model_ddfsc_employee_payroll_component,payroll.group_payroll_user,1,0,0,0
+access_employee_component_manager,Employee payroll component manager,model_ddfsc_employee_payroll_component,payroll.group_payroll_manager,1,1,1,1
+access_tax_band_manager,Income tax band manager,model_ddfsc_ethiopian_tax_band,payroll.group_payroll_manager,1,1,1,1
+access_pension_config_manager,Pension configuration manager,model_ddfsc_ethiopian_pension_config,payroll.group_payroll_manager,1,1,1,1
+access_overtime_pay_rate_manager,Overtime pay rate manager,model_ddfsc_overtime_pay_rate,payroll.group_payroll_manager,1,1,1,1
+access_allowance_policy_hr_user,Allowance policy HR user,model_ddfsc_allowance_policy,hr.group_hr_user,1,0,0,0
+access_allowance_policy_payroll_manager,Allowance policy payroll manager,model_ddfsc_allowance_policy,payroll.group_payroll_manager,1,1,1,1
+access_employee_allowance_hr_user,Employee allowance HR user,model_ddfsc_employee_allowance,hr.group_hr_user,1,1,1,0
+access_employee_allowance_hr_manager,Employee allowance HR manager,model_ddfsc_employee_allowance,hr.group_hr_manager,1,1,1,1
+access_employee_allowance_payroll_manager,Employee allowance payroll manager,model_ddfsc_employee_allowance,payroll.group_payroll_manager,1,1,1,1
+access_job_grade_hr_manager,Job grade HR manager,model_ddfsc_job_grade,hr.group_hr_manager,1,1,1,1
+access_salary_band_hr_manager,Salary band HR manager,model_ddfsc_salary_band,hr.group_hr_manager,1,1,1,1
+access_employee_change_hr_user,Employee change HR user,model_ddfsc_employee_change_request,hr.group_hr_user,1,1,1,0
+access_employee_change_hr_manager,Employee change HR manager,model_ddfsc_employee_change_request,hr.group_hr_manager,1,1,1,1
+access_comp_history_hr_manager,Compensation history HR manager,model_ddfsc_compensation_history,hr.group_hr_manager,1,1,1,0
+access_loan_type_manager,Loan type manager,model_ddfsc_loan_type,payroll.group_payroll_manager,1,1,1,1
+access_loan_hr,Loan HR,model_ddfsc_employee_loan,hr.group_hr_user,1,1,1,0
+access_loan_manager,Loan manager,model_ddfsc_employee_loan,payroll.group_payroll_manager,1,1,1,1
+access_loan_repayment_manager,Loan repayment manager,model_ddfsc_loan_repayment,payroll.group_payroll_manager,1,1,1,1
+access_loan_type_user,Loan type employee,model_ddfsc_loan_type,base.group_user,1,0,0,0
+access_loan_employee,Loan employee read-only,model_ddfsc_employee_loan,base.group_user,1,1,0,0
+access_loan_payroll_user,Loan payroll user,model_ddfsc_employee_loan,payroll.group_payroll_user,1,1,1,0
+access_loan_repayment_employee,Loan installment employee,model_ddfsc_loan_repayment,base.group_user,1,0,0,0
+access_loan_repayment_hr,Loan installment HR,model_ddfsc_loan_repayment,hr.group_hr_user,1,1,1,0
+access_loan_transaction_employee,Loan transaction employee,model_ddfsc_loan_transaction,base.group_user,1,0,0,0
+access_advance_expense_employee,Advance receipt employee,model_ddfsc_advance_expense,base.group_user,1,1,1,1
+access_loan_settlement_employee,Loan settlement employee,model_ddfsc_loan_settlement,base.group_user,1,0,0,0
+access_loan_settlement_hr,Loan settlement HR,model_ddfsc_loan_settlement,hr.group_hr_user,1,1,1,0
+access_loan_settlement_payroll,Loan settlement payroll,model_ddfsc_loan_settlement,payroll.group_payroll_user,1,1,1,0
+access_loan_settlement_manager,Loan settlement finance,model_ddfsc_loan_settlement,payroll.group_payroll_manager,1,1,1,1
+access_loan_extension_employee,Deadline extension employee,model_ddfsc_loan_deadline_extension,base.group_user,1,0,0,0
+access_loan_extension_hr,Deadline extension HR,model_ddfsc_loan_deadline_extension,hr.group_hr_user,1,1,1,0
+access_loan_extension_payroll,Deadline extension payroll,model_ddfsc_loan_deadline_extension,payroll.group_payroll_user,1,1,1,0
+access_loan_revision_employee,Schedule change employee,model_ddfsc_loan_schedule_revision,base.group_user,1,0,0,0
+access_loan_revision_hr,Schedule change HR,model_ddfsc_loan_schedule_revision,hr.group_hr_user,1,1,1,0
+access_loan_revision_payroll,Schedule change payroll,model_ddfsc_loan_schedule_revision,payroll.group_payroll_user,1,1,1,0
+access_loan_revision_line_employee,Schedule change line employee,model_ddfsc_loan_schedule_revision_line,base.group_user,1,0,0,0
+access_loan_revision_line_hr,Schedule change line HR,model_ddfsc_loan_schedule_revision_line,hr.group_hr_user,1,1,1,1
+access_loan_revision_line_payroll,Schedule change line payroll,model_ddfsc_loan_schedule_revision_line,payroll.group_payroll_user,1,1,1,1
+access_loan_exit_hr,Exit settlement HR,model_ddfsc_loan_exit_settlement,hr.group_hr_user,1,1,1,0
+access_loan_exit_payroll,Exit settlement payroll,model_ddfsc_loan_exit_settlement,payroll.group_payroll_user,1,1,1,0
+access_loan_exit_manager,Exit settlement finance,model_ddfsc_loan_exit_settlement,payroll.group_payroll_manager,1,1,1,1
+access_loan_exit_line_hr,Exit settlement line HR,model_ddfsc_loan_exit_settlement_line,hr.group_hr_user,1,1,1,1
+access_loan_exit_line_payroll,Exit settlement line payroll,model_ddfsc_loan_exit_settlement_line,payroll.group_payroll_user,1,1,1,1
+
+access_nontaxable_limit_manager,Tax-exempt allowance limit manager,model_ddfsc_nontaxable_allowance_limit,payroll.group_payroll_manager,1,1,1,1
+access_nontaxable_limit_user,Tax-exempt allowance limit user,model_ddfsc_nontaxable_allowance_limit,payroll.group_payroll_user,1,0,0,0

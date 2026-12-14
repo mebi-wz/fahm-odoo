@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_payroll_accounting" model="ir.ui.view">
+        <field name="name">res.config.settings.ddfsc.payroll.accounting</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="payroll.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='payroll']" position="inside">
+                <block title="Payroll Accounting" id="ddfsc_payroll_accounting">
+                    <setting string="Salary journal" help="Journal of the entry posted when a payslip is confirmed.">
+                        <field name="ddfsc_payroll_journal_id" options="{'no_create': True}"/>
+                    </setting>
+                    <setting string="Expense accounts" help="Earnings (basic, allowances, overtime, shift) and the employer pension contribution.">
+                        <div class="content-group">
+                            <div class="row mt8"><label for="ddfsc_salary_expense_account_id" class="col-lg-5 o_light_label"/><field name="ddfsc_salary_expense_account_id" options="{'no_create': True}"/></div>
+                            <div class="row"><label for="ddfsc_employer_pension_expense_account_id" class="col-lg-5 o_light_label"/><field name="ddfsc_employer_pension_expense_account_id" options="{'no_create': True}"/></div>
+                        </div>
+                    </setting>
+                    <setting string="Liability accounts" help="Net pay owed to employees, PAYE owed to the tax office, pension owed to the social security agency, and other deductions. Loans and advances use the receivable of their category.">
+                        <div class="content-group">
+                            <div class="row mt8"><label for="ddfsc_salary_payable_account_id" class="col-lg-5 o_light_label"/><field name="ddfsc_salary_payable_account_id" options="{'no_create': True}"/></div>
+                            <div class="row"><label for="ddfsc_income_tax_payable_account_id" class="col-lg-5 o_light_label"/><field name="ddfsc_income_tax_payable_account_id" options="{'no_create': True}"/></div>
+                            <div class="row"><label for="ddfsc_pension_payable_account_id" class="col-lg-5 o_light_label"/><field name="ddfsc_pension_payable_account_id" options="{'no_create': True}"/></div>
+                            <div class="row"><label for="ddfsc_other_deduction_account_id" class="col-lg-5 o_light_label"/><field name="ddfsc_other_deduction_account_id" options="{'no_create': True}"/></div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_payslip_post_accounting" model="ir.actions.server">
+        <field name="name">Post to Accounting</field>
+        <field name="model_id" ref="payroll.model_hr_payslip"/>
+        <field name="binding_model_id" ref="payroll.model_hr_payslip"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('payroll.group_payroll_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_ddfsc_post_accounting()</field>
+    </record>
+
+    <function model="hr.payslip" name="_ddfsc_init_payroll_accounting"/>
+</odoo>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menus that only show records made elsewhere get screens without a New button:
+     loans are requested from Loans & Advances, settlements from the loan's Record Settlement
+     button, and receipts on the advance's Receipts tab. The main screens are unchanged. -->
+<odoo>
+    <record id="loan_list_no_create" model="ir.ui.view">
+        <field name="name">ddfsc.employee.loan.list.no.create</field>
+        <field name="model">ddfsc.employee.loan</field>
+        <field name="inherit_id" ref="loan_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml"><xpath expr="/list" position="attributes"><attribute name="create">0</attribute></xpath></field>
+    </record>
+    <record id="loan_form_no_create" model="ir.ui.view">
+        <field name="name">ddfsc.employee.loan.form.no.create</field>
+        <field name="model">ddfsc.employee.loan</field>
+        <field name="inherit_id" ref="loan_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml"><xpath expr="/form" position="attributes"><attribute name="create">0</attribute></xpath></field>
+    </record>
+    <record id="advance_expense_list_no_create" model="ir.ui.view">
+        <field name="name">ddfsc.advance.expense.list.no.create</field>
+        <field name="model">ddfsc.advance.expense</field>
+        <field name="inherit_id" ref="advance_expense_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml"><xpath expr="/list" position="attributes"><attribute name="create">0</attribute></xpath></field>
+    </record>
+    <record id="advance_expense_form_no_create" model="ir.ui.view">
+        <field name="name">ddfsc.advance.expense.form.no.create</field>
+        <field name="model">ddfsc.advance.expense</field>
+        <field name="inherit_id" ref="advance_expense_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml"><xpath expr="/form" position="attributes"><attribute name="create">0</attribute></xpath></field>
+    </record>
+    <record id="loan_settlement_list_no_create" model="ir.ui.view">
+        <field name="name">ddfsc.loan.settlement.list.no.create</field>
+        <field name="model">ddfsc.loan.settlement</field>
+        <field name="inherit_id" ref="loan_settlement_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml"><xpath expr="/list" position="attributes"><attribute name="create">0</attribute></xpath></field>
+    </record>
+    <record id="loan_settlement_form_no_create" model="ir.ui.view">
+        <field name="name">ddfsc.loan.settlement.form.no.create</field>
+        <field name="model">ddfsc.loan.settlement</field>
+        <field name="inherit_id" ref="loan_settlement_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml"><xpath expr="/form" position="attributes"><attribute name="create">0</attribute></xpath></field>
+    </record>
+
+    <!-- Employees view their own loans; HR or Payroll records them. -->
+    <record id="loan_list_my" model="ir.ui.view">
+        <field name="name">ddfsc.employee.loan.list.my</field>
+        <field name="model">ddfsc.employee.loan</field>
+        <field name="inherit_id" ref="loan_list"/>
+        <field name="mode">primary</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml"><xpath expr="/list" position="attributes">
+            <attribute name="create">0</attribute><attribute name="delete">0</attribute></xpath></field>
+    </record>
+    <record id="loan_form_my" model="ir.ui.view">
+        <field name="name">ddfsc.employee.loan.form.my</field>
+        <field name="model">ddfsc.employee.loan</field>
+        <field name="inherit_id" ref="loan_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml"><xpath expr="/form" position="attributes">
+            <attribute name="create">0</attribute><attribute name="edit">0</attribute><attribute name="delete">0</attribute></xpath></field>
+    </record>
+    <record id="loan_my_action" model="ir.actions.act_window">
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No loans or advances yet</p>
+            <p>To ask for a loan or purchase advance, contact HR. HR records it here and you can follow its approval and repayments.</p></field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('loan_list_my')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'form', 'view_id': ref('loan_form_my')})]"/>
+    </record>
+
+    <record id="loan_overdue_action" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('loan_list_no_create')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'pivot', 'view_id': ref('loan_pivot')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'graph', 'view_id': ref('loan_graph')}),
+            (0, 0, {'sequence': 4, 'view_mode': 'form', 'view_id': ref('loan_form_no_create')})]"/>
+    </record>
+    <record id="loan_reporting_action" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'pivot', 'view_id': ref('loan_pivot')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'graph', 'view_id': ref('loan_graph')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'list', 'view_id': ref('loan_list_no_create')}),
+            (0, 0, {'sequence': 4, 'view_mode': 'form', 'view_id': ref('loan_form_no_create')})]"/>
+    </record>
+    <record id="advance_expense_action" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('advance_expense_list_no_create')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'form', 'view_id': ref('advance_expense_form_no_create')})]"/>
+    </record>
+    <record id="loan_settlement_action" model="ir.actions.act_window">
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('loan_settlement_list_no_create')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'form', 'view_id': ref('loan_settlement_form_no_create')})]"/>
+    </record>
+</odoo>
