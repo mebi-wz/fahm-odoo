@@ -9,6 +9,7 @@
                 <field name="date"/>
                 <field name="production_id"/>
                 <field name="product_id"/>
+                <field name="issue_warehouse_id" groups="stock.group_stock_multi_warehouses" optional="show"/>
                 <field name="requested_by_id" widget="many2one_avatar_user"/>
                 <field name="approved_by_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -28,16 +29,16 @@
             <form string="Material Request">
                 <header>
                     <button name="action_submit" type="object" string="Submit for Approval" class="oe_highlight"
-                            invisible="state != 'draft'"/>
+                            invisible="state != 'draft'" groups="fahm_water_manufacturing.group_water_supervisor"/>
                     <button name="action_approve" type="object" string="Approve" class="oe_highlight"
-                            invisible="state != 'submitted'" groups="mrp.group_mrp_manager"/>
+                            invisible="state != 'submitted'" groups="fahm_water_manufacturing.group_water_manager"/>
                     <button name="action_reject" type="object" string="Reject"
-                            invisible="state not in ('submitted', 'approved')" groups="mrp.group_mrp_manager"
+                            invisible="state not in ('submitted', 'approved')" groups="fahm_water_manufacturing.group_water_manager"
                             confirm="Reject this material request?"/>
                     <button name="action_issue" type="object" string="Issue Materials" class="oe_highlight"
-                            invisible="state != 'approved'" groups="stock.group_stock_user"/>
+                            invisible="state != 'approved'" groups="fahm_water_manufacturing.group_water_store"/>
                     <button name="action_cancel" type="object" string="Cancel"
-                            invisible="state not in ('draft', 'submitted', 'approved', 'rejected')"/>
+                            invisible="state not in ('draft', 'submitted', 'approved', 'rejected')" groups="fahm_water_manufacturing.group_water_supervisor"/>
                     <button name="action_draft" type="object" string="Reset to Draft"
                             invisible="state not in ('rejected', 'cancel')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,issuing,issued"/>
@@ -64,6 +65,8 @@
                             <field name="production_id" readonly="1"/>
                             <field name="product_id"/>
                             <field name="warehouse_id" groups="stock.group_stock_multi_warehouses"/>
+                            <field name="issue_warehouse_id" readonly="state != 'draft'" required="1"
+                                   options="{'no_create': True}" groups="stock.group_stock_multi_warehouses"/>
                         </group>
                         <group>
                             <field name="date" readonly="state != 'draft'"/>

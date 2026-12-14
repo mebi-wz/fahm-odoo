@@ -1,6 +1,6 @@
 {
     "name": "Store Requisitions",
-    "version": "19.0.1.4",
+    "version": "19.0.1.5",
     "category": "Inventory/Procurement",
     "summary": "Internal store requisition for procurement",
     "author": "Consulting",

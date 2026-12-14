@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'IBMS Sales Return',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Sales/Sales',
     'summary': 'Sales Return Workflow: Return Orders with Approval, Return Invoices (Credit Notes), and Dedicated "Returned from Sales" Receipts',
     'description': """

@@ -199,11 +199,6 @@ class SaleOrderReturnWizardLine(models.TransientModel):
         string='Product',
         required=False,
     )
-    part_number = fields.Char(
-        string='Part Number',
-        related='product_id.part_number',
-        readonly=True,
-    )
     qty_ordered = fields.Float(
         string='Ordered Qty',
         readonly=True,

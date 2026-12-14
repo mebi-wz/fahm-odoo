@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tests: water stage -->
+    <record id="qc_test_form_view_fahm_water" model="ir.ui.view">
+        <field name="name">qc.test.form.fahm.water</field>
+        <field name="model">qc.test</field>
+        <field name="inherit_id" ref="quality_control_oca.qc_test_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category']" position="after">
+                <field name="fahm_stage"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inspections: water details, production links and certificate -->
+    <record id="qc_inspection_form_view_fahm_water" model="ir.ui.view">
+        <field name="name">qc.inspection.form.fahm.water</field>
+        <field name="model">qc.inspection</field>
+        <field name="inherit_id" ref="quality_control_oca.qc_inspection_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+                <button name="%(fahm_water_manufacturing.action_report_fahm_qc_certificate)d" type="action"
+                        string="Print Certificate" invisible="state not in ('success', 'failed')"/>
+            </xpath>
+            <xpath expr="//field[@name='test']" position="before">
+                <field name="fahm_stage" readonly="state not in ('draft', 'ready')"/>
+                <field name="source_id" invisible="fahm_stage not in ('raw_water', 'treated_water')"
+                       readonly="state not in ('draft', 'ready')"/>
+                <field name="sampling_point" invisible="not fahm_stage"
+                       readonly="state not in ('draft', 'ready')"/>
+                <field name="production_id" invisible="not production_id"/>
+                <field name="treatment_id" invisible="not treatment_id"/>
+            </xpath>
+            <xpath expr="//field[@name='success']" position="after">
+                <field name="fahm_result" invisible="not fahm_stage" widget="badge"
+                       decoration-success="fahm_result == 'passed'"
+                       decoration-danger="fahm_result == 'failed'"
+                       decoration-warning="fahm_result == 'pending'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="qc_inspection_tree_view_fahm_water" model="ir.ui.view">
+        <field name="name">qc.inspection.list.fahm.water</field>
+        <field name="model">qc.inspection</field>
+        <field name="inherit_id" ref="quality_control_oca.qc_inspection_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="fahm_stage" optional="show"/>
+                <field name="production_id" optional="show"/>
+                <field name="treatment_id" optional="hide"/>
+                <field name="source_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="qc_inspection_search_view_fahm_water" model="ir.ui.view">
+        <field name="name">qc.inspection.search.fahm.water</field>
+        <field name="model">qc.inspection</field>
+        <field name="inherit_id" ref="quality_control_oca.qc_inspection_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="source_id"/>
+                <field name="production_id"/>
+                <field name="treatment_id"/>
+                <separator/>
+                <filter string="Raw Water" name="fahm_raw" domain="[('fahm_stage', '=', 'raw_water')]"/>
+                <filter string="Treated Water" name="fahm_treated" domain="[('fahm_stage', '=', 'treated_water')]"/>
+                <filter string="Finished Product" name="fahm_finished" domain="[('fahm_stage', '=', 'finished_product')]"/>
+                <group>
+                    <filter string="Water Stage" name="groupby_fahm_stage" context="{'group_by': 'fahm_stage'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_fahm_water_inspection" model="ir.actions.act_window">
+        <field name="name">Water Inspections</field>
+        <field name="res_model">qc.inspection</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('fahm_stage', '!=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No water inspections yet</p>
+            <p>Raw water inspections are started from a water source, treated water inspections from
+               a water treatment batch, and release inspections from a production order.</p>
+        </field>
+    </record>
+
+    <record id="action_fahm_water_inspection_water" model="ir.actions.act_window">
+        <field name="name">Raw / Treated Water</field>
+        <field name="res_model">qc.inspection</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('fahm_stage', 'in', ('raw_water', 'treated_water'))]</field>
+        <field name="context">{'default_fahm_stage': 'treated_water'}</field>
+    </record>
+
+    <record id="action_fahm_water_inspection_release" model="ir.actions.act_window">
+        <field name="name">Batch Release</field>
+        <field name="res_model">qc.inspection</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('fahm_stage', '=', 'finished_product')]</field>
+        <field name="context">{'default_fahm_stage': 'finished_product'}</field>
+    </record>
+</odoo>

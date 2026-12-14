@@ -1,6 +1,6 @@
 {
     "name": "Procurement Base",
-    "version": "19.0.1.5",
+    "version": "19.0.1.6",
     "category": "Hidden",
     "summary": "Base module for shared procurement menus and resources",
     "author": "Consulting",

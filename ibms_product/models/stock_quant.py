@@ -20,11 +20,6 @@ class StockQuant(models.Model):
             vals = {**vals, 'user_id': self.env.user.id}
         return super().write(vals)
 
-    part_number = fields.Char(
-        string='Part Number',
-        related='product_id.part_number',
-        readonly=True,
-    )
     image_128 = fields.Image(
         string='Image',
         related='product_id.image_128',

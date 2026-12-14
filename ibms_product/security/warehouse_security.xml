@@ -11,7 +11,7 @@
             <field name="groups" eval="[Command.link(ref('stock.group_stock_user'))]"/>
         </record>
 
-        <!-- Record Rule for Location Transfer Requests (stock.location.transfer) -->
+        <!-- Record Rule for Internal Transfer Requests (stock.location.transfer) -->
         <record id="rule_stock_location_transfer_warehouse_restriction" model="ir.rule">
             <field name="name">Warehouse User Location Transfer Restriction</field>
             <field name="model_id" search="[('model', '=', 'stock.location.transfer')]" model="ir.model"/>

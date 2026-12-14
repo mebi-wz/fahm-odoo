@@ -3,6 +3,7 @@ from collections import defaultdict
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.float_utils import float_compare
+from .water_roles import MANAGER, OPERATOR, STORE, SUPERVISOR, TREATMENT, check_role
 
 
 class FahmMaterialRequest(models.Model):
@@ -27,7 +28,15 @@ class FahmMaterialRequest(models.Model):
     )
     product_id = fields.Many2one(related="production_id.product_id", string="Product to Produce")
     warehouse_id = fields.Many2one(
-        "stock.warehouse", compute="_compute_warehouse_id", store=True, check_company=True)
+        "stock.warehouse", string="Production Warehouse", compute="_compute_warehouse_id",
+        store=True, check_company=True,
+        help="Warehouse of the production order: its production floor receives the materials "
+             "and its treated water tanks supply the water.")
+    issue_warehouse_id = fields.Many2one(
+        "stock.warehouse", string="Issue From", check_company=True,
+        compute="_compute_issue_warehouse_id", store=True, readonly=False,
+        help="Warehouse whose store issues the packaging materials (e.g. a central store). "
+             "Treated water always comes from the production warehouse's tanks.")
     requested_by_id = fields.Many2one(
         "res.users", string="Requested By", default=lambda self: self.env.user, tracking=True)
     approved_by_id = fields.Many2one("res.users", string="Approved By", readonly=True, copy=False)
@@ -57,6 +66,20 @@ class FahmMaterialRequest(models.Model):
         for request in self:
             request.warehouse_id = request.production_id.picking_type_id.warehouse_id
 
+    @api.depends("warehouse_id")
+    def _compute_issue_warehouse_id(self):
+        for request in self:
+            if not request.issue_warehouse_id:
+                request.issue_warehouse_id = request.warehouse_id
+
+    def _fahm_source_location(self, product):
+        """Where the store issues a product from: treated water from the production
+        warehouse's tanks, everything else from the issuing warehouse's stock."""
+        self.ensure_one()
+        if product.fahm_water_type == "treated_water":
+            return self.warehouse_id.fahm_tank_location_id
+        return (self.issue_warehouse_id or self.warehouse_id).lot_stock_id
+
     @api.depends("picking_ids")
     def _compute_picking_count(self):
         for request in self:
@@ -81,18 +104,57 @@ class FahmMaterialRequest(models.Model):
                     state=dict(self._fields["state"]._description_selection(self.env))[request.state],
                 ))
 
+    def _fahm_shortages(self):
+        """[(line, available, missing)] for requested materials the store (or the tanks)
+        cannot supply right now. Uses free stock: on hand minus what is already reserved."""
+        self.ensure_one()
+        result = []
+        for line in self.line_ids.filtered(lambda l: l.qty_requested > 0):
+            source = self._fahm_source_location(line.product_id)
+            free = line.product_id.with_context(location=source.id).free_qty if source else 0.0
+            if line.uom_id and line.uom_id != line.product_id.uom_id:
+                free = line.product_id.uom_id._compute_quantity(free, line.uom_id)
+            if float_compare(free, line.qty_requested, precision_digits=4) < 0:
+                result.append((line, max(free, 0.0), line.qty_requested - max(free, 0.0)))
+        return result
+
+    def _fahm_raise_shortages(self, action_label):
+        for request in self:
+            shortages = request._fahm_shortages()
+            if not shortages:
+                continue
+            water = [s for s in shortages if s[0].product_id.fahm_water_type == "treated_water"]
+            others = [s for s in shortages if s not in water]
+            lines = "\n".join(
+                f"- {line.product_id.display_name}: need {line.qty_requested:g}, "
+                f"available {available:g}, missing {missing:g} {line.uom_id.name}"
+                for line, available, missing in shortages)
+            advice = []
+            if others:
+                advice.append(self.env._(
+                    "Create a purchase request for the missing materials, and %s once they "
+                    "have been received.", action_label))
+            if water:
+                advice.append(self.env._(
+                    "Record a water treatment batch and move it to a tank for the missing treated water."))
+            raise UserError(self.env._(
+                "%(req)s cannot be %(action)s: some materials are not available.\n\n%(lines)s\n\n%(advice)s",
+                req=request.name, action=action_label, lines=lines, advice="\n".join(advice)))
+
     def action_submit(self):
+        check_role(self.env, SUPERVISOR, self.env._("submit material requests"))
         self._check_state(["draft"])
         for request in self:
             lines = request.line_ids.filtered(lambda l: l.qty_requested > 0)
             if not lines:
                 raise UserError(self.env._("Add at least one material with a quantity to %s.", request.name))
+        self._fahm_raise_shortages(self.env._("submitted"))
         self.write({"state": "submitted", "date": fields.Datetime.now()})
         self._notify_approvers()
         return True
 
     def _notify_approvers(self):
-        group = self.env.ref("mrp.group_mrp_manager")
+        group = self.env.ref(MANAGER)
         for request in self:
             for user in group.user_ids.filtered(lambda u: request.company_id in u.company_ids)[:5]:
                 request.activity_schedule(
@@ -102,8 +164,7 @@ class FahmMaterialRequest(models.Model):
                 )
 
     def action_approve(self):
-        if not self.env.user.has_group("mrp.group_mrp_manager"):
-            raise UserError(self.env._("Only a Manufacturing Administrator can approve material requests."))
+        check_role(self.env, MANAGER, self.env._("approve material requests"))
         self._check_state(["submitted"])
         self.write({
             "state": "approved",
@@ -114,8 +175,7 @@ class FahmMaterialRequest(models.Model):
         return True
 
     def action_reject(self):
-        if not self.env.user.has_group("mrp.group_mrp_manager"):
-            raise UserError(self.env._("Only a Manufacturing Administrator can reject material requests."))
+        check_role(self.env, MANAGER, self.env._("reject material requests"))
         self._check_state(["submitted", "approved"])
         reason = self.env.context.get("reject_reason")
         self.write({"state": "rejected", "reject_reason": reason or False})
@@ -124,9 +184,10 @@ class FahmMaterialRequest(models.Model):
 
     def action_issue(self):
         """Store: create the internal transfer(s) to the production floor."""
-        if not self.env.user.has_group("stock.group_stock_user"):
-            raise UserError(self.env._("Only inventory users (store keepers) can issue materials."))
+        check_role(self.env, STORE, self.env._("issue materials to production"))
         self._check_state(["approved"])
+        # all or nothing: no transfer is created while anything is missing
+        self._fahm_raise_shortages(self.env._("issued"))
         for request in self:
             request._create_issue_pickings()
             request.write({"state": "issuing", "issued_by_id": self.env.user.id})
@@ -147,12 +208,13 @@ class FahmMaterialRequest(models.Model):
             raise UserError(self.env._("The manufacturing order of %s has no warehouse.", self.name))
         warehouse._fahm_ensure_water_setup()
         floor = warehouse.fahm_floor_location_id
-        picking_type = warehouse.int_type_id
         by_source = defaultdict(lambda: self.env["fahm.material.request.line"])
         for line in self.line_ids.filtered(lambda l: l.qty_requested > 0):
-            by_source[warehouse._fahm_issue_source_location(line.product_id)] |= line
+            by_source[self._fahm_source_location(line.product_id)] |= line
         pickings = self.env["stock.picking"]
         for source, lines in by_source.items():
+            # the issuing warehouse's internal transfer type (inter-warehouse when needed)
+            picking_type = (source.warehouse_id or warehouse).int_type_id
             picking = self.env["stock.picking"].create({
                 "picking_type_id": picking_type.id,
                 "location_id": source.id,
@@ -191,6 +253,7 @@ class FahmMaterialRequest(models.Model):
                     "Materials issued by the store (%s). Production can start.", request.name))
 
     def action_cancel(self):
+        check_role(self.env, SUPERVISOR, self.env._("cancel material requests"))
         self._check_state(["draft", "submitted", "approved", "rejected"])
         self.picking_ids.filtered(lambda p: p.state not in ("done", "cancel")).action_cancel()
         self.write({"state": "cancel"})
@@ -241,15 +304,17 @@ class FahmMaterialRequestLine(models.Model):
         if self.product_id and not self.uom_id:
             self.uom_id = self.product_id.uom_id
 
-    @api.depends("product_id", "uom_id", "qty_requested", "request_id.warehouse_id")
+    @api.depends("product_id", "uom_id", "qty_requested", "request_id.warehouse_id",
+                 "request_id.issue_warehouse_id")
     def _compute_qty_available(self):
         for line in self:
             warehouse = line.request_id.warehouse_id
+            request = line.request_id
             if not (line.product_id and warehouse):
                 line.qty_available = 0.0
                 line.is_short = False
                 continue
-            source = warehouse._fahm_issue_source_location(line.product_id)
+            source = request._fahm_source_location(line.product_id)
             qty = line.product_id.with_context(location=source.id).qty_available if source else 0.0
             if line.uom_id and line.uom_id != line.product_id.uom_id:
                 qty = line.product_id.uom_id._compute_quantity(qty, line.uom_id)

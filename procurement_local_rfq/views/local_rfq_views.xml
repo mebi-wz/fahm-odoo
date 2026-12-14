@@ -61,7 +61,7 @@
 
                     <button name="action_create_po" type="object"
                             string="Create PO" invisible="state != 'approved' or po_count > 0" class="oe_highlight"
-                            groups="procurement_local_purchase.group_local_purchase_pr_manager,procurement_local_purchase.group_local_purchase_ceo"/>
+                            groups="procurement_local_purchase.group_local_purchase_pr_manager"/>
 
                     <button name="action_cancel" type="object"
                             string="Cancel" invisible="state in ['approved', 'cancel','po_created']"
@@ -108,7 +108,6 @@
                                     <field name="pr_line_id" readonly="1" force_save="1" column_invisible="True"/>
                                     <field name="image_1920" string="Image" widget="image" options="{'zoom': true, 'preview_image': 'image_128', 'size': [40, 40]}" width="45" optional="show"/>
                                     <field name="product_id" readonly="1" force_save="1"/>
-                                    <field name="part_number" optional="show"/>
                                     <field name="categ_id" optional="show"/>
                                     <field name="partner_id" readonly="1" force_save="1"/>
                                     <field name="cost_center_id" readonly="1" force_save="1" optional="show"/>

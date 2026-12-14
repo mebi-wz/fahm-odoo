@@ -8,8 +8,6 @@
             <list string="Main Warehouse Stock" create="false" edit="false" delete="false">
                 <field name="image_128" widget="image" options="{'zoom': true, 'preview_image': 'image_128', 'size': [40, 40]}" width="45" string="Image"/>
                 <field name="default_code" string="Product Code"/>
-                <field name="part_number" string="Primary Part #"/>
-                <field name="secondary_parts_display" string="Secondary Part Numbers" optional="show"/>
                 <field name="product_id" string="Product Name"/>
                 <field name="categ_id" string="Category" optional="show"/>
                 <field name="location_id" string="Location / Rack"/>
@@ -41,8 +39,7 @@
                         <h1><field name="product_id" readonly="1"/></h1>
                         <h3>
                             <span class="text-muted">Code: </span><field name="default_code" readonly="1" class="oe_inline"/>
-                            <span class="text-muted ms-3">Primary Part #: </span><field name="part_number" readonly="1" class="oe_inline"/>
-                        </h3>
+                                                    </h3>
                     </div>
                     <group>
                         <group string="Inventory in Main Warehouse">
@@ -55,7 +52,6 @@
                         </group>
                         <group string="Product Classification">
                             <field name="categ_id" readonly="1"/>
-                            <field name="secondary_parts_display" readonly="1" invisible="not secondary_parts_display"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
                     </group>
@@ -70,10 +66,8 @@
         <field name="model">main.warehouse.stock</field>
         <field name="arch" type="xml">
             <search string="Search Main Warehouse Stock">
-                <field name="product_id" string="Product / Code / Part #" filter_domain="['|', '|', '|', ('default_code', 'ilike', self), ('product_id', 'ilike', self), ('part_number', 'ilike', self), ('secondary_parts_display', 'ilike', self)]"/>
+                <field name="product_id" string="Product / Code" filter_domain="['|', ('default_code', 'ilike', self), ('product_id', 'ilike', self)]"/>
                 <field name="default_code" string="Product Code"/>
-                <field name="part_number" string="Part Number (Primary &amp; Secondary)" filter_domain="['|', ('part_number', 'ilike', self), ('secondary_parts_display', 'ilike', self)]"/>
-                <field name="secondary_parts_display" string="Secondary Part Numbers"/>
                 <field name="location_id" string="Location / Rack"/>
                 <group>
                     <filter string="In Stock Only" name="filter_available" domain="[('available_quantity', '&gt;', 0)]"/>

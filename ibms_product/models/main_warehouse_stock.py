@@ -28,15 +28,6 @@ class MainWarehouseStock(models.Model):
         string='Product Code',
         readonly=True,
     )
-    part_number = fields.Char(
-        string='Primary Part #',
-        readonly=True,
-    )
-    secondary_parts_display = fields.Char(
-        string='Secondary Part Numbers',
-        readonly=True,
-        help="Cross-reference and alternative OEM part numbers.",
-    )
     categ_id = fields.Many2one(
         'product.category',
         string='Category',
@@ -100,8 +91,6 @@ class MainWarehouseStock(models.Model):
                     pp.id AS product_id,
                     pp.product_tmpl_id AS product_tmpl_id,
                     pp.default_code AS default_code,
-                    pt.part_number AS part_number,
-                    pt.secondary_parts_display AS secondary_parts_display,
                     pt.categ_id AS categ_id,
                     sw.id AS warehouse_id,
                     COALESCE(MAX(sq.location_id), sw.lot_stock_id) AS location_id,
@@ -128,7 +117,7 @@ class MainWarehouseStock(models.Model):
                 WHERE pt.active = TRUE AND pp.active = TRUE
                 GROUP BY 
                     pp.id, pp.product_tmpl_id, pp.default_code, 
-                    pt.part_number, pt.secondary_parts_display, pt.categ_id, 
+                    pt.categ_id, 
                     sw.id, sw.lot_stock_id, pt.uom_id, pt.company_id, sw.company_id, 
                     pt.create_uid, pt.create_date, pt.write_uid, pt.write_date
             )

@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Small bottle (PET) line -->
+    <!-- Bottle blowing orders (preforms -> empty bottles) -->
     <record id="stage_bottle_blow" model="fahm.production.stage">
         <field name="name">Blow Moulding</field>
-        <field name="line_type">bottle</field>
+        <field name="line_type">blowing</field>
         <field name="sequence">10</field>
         <field name="unit_label">bottles</field>
+        <field name="is_final" eval="True"/>
         <field name="description">Heat preforms and blow them into bottles. Count good bottles and rejected bottles.</field>
     </record>
+
+    <!-- Small bottle (PET) filling line: empty bottles come from the store -->
     <record id="stage_bottle_fill" model="fahm.production.stage">
         <field name="name">Filling &amp; Capping</field>
         <field name="line_type">bottle</field>

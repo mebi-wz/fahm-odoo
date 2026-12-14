@@ -69,9 +69,7 @@
                                 <th style="width: 3%;">#</th>
                                 <th style="width: 6%;">Image</th>
                                 <th style="width: 11%;">Code</th>
-                                <th style="width: 14%;">Part Number</th>
                                 <th>Product Name</th>
-                                <th style="width: 14%;">Secondary Part #s</th>
                                 <th style="width: 11%;">Location / Rack</th>
                                 <th style="width: 9%;">On Hand</th>
                                 <th style="width: 8%;">Reserved</th>
@@ -98,22 +96,11 @@
                                         </t>
                                     </td>
                                     <td class="fw-bold text-primary"><t t-esc="doc.default_code or '-'"/></td>
-                                    <td class="fw-bold text-dark"><t t-esc="doc.part_number or '-'"/></td>
                                     <td>
                                         <span class="fw-bold"><t t-esc="doc.product_id.name"/></span>
                                         <div t-if="doc.categ_id" class="text-muted small" style="font-size: 10px;">
                                             <t t-esc="doc.categ_id.complete_name"/>
                                         </div>
-                                    </td>
-                                    <td>
-                                        <t t-if="doc.secondary_parts_display">
-                                            <span class="badge bg-secondary p-1" style="font-size: 9px; white-space: normal; text-align: left;">
-                                                <t t-esc="doc.secondary_parts_display"/>
-                                            </span>
-                                        </t>
-                                        <t t-else="">
-                                            <span class="text-muted">-</span>
-                                        </t>
                                     </td>
                                     <td class="text-center">
                                         <span class="badge bg-light text-dark border p-1" style="font-size: 10px;">
@@ -129,7 +116,7 @@
                                 </tr>
                             </t>
                             <tr class="table-secondary fw-bold">
-                                <td colspan="7" class="text-end">Grand Totals:</td>
+                                <td colspan="5" class="text-end">Grand Totals:</td>
                                 <td class="text-end text-dark fs-6"><t t-esc="'%.2f' % total_on_hand"/></td>
                                 <td class="text-end text-muted fs-6"><t t-esc="'%.2f' % total_reserved"/></td>
                                 <td class="text-end text-success fs-6"><t t-esc="'%.2f' % total_available"/></td>

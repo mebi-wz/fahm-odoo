@@ -419,7 +419,6 @@ class LocalRFQQuote(models.Model):
         ondelete='restrict'
     )
     product_id = fields.Many2one('product.product', string='Product', related='pr_line_id.product_id')
-    part_number = fields.Char(string='Part Number', related='product_id.part_number', readonly=True)
     categ_id = fields.Many2one('product.category', string='Category', related='product_id.categ_id', readonly=True)
     image_128 = fields.Image(string='Image', related='product_id.image_128', readonly=True)
     image_1920 = fields.Image(string='Full Image', related='product_id.image_1920', readonly=True)

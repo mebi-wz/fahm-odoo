@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from .water_roles import MANAGER, OPERATOR, STORE, SUPERVISOR, TREATMENT, check_role
+from .product_template import WATER_FLOW_TYPES
 
 
 class MrpProduction(models.Model):
@@ -14,11 +16,19 @@ class MrpProduction(models.Model):
     fahm_shift_id = fields.Many2one("fahm.production.shift", string="Shift", tracking=True)
     fahm_operator_ids = fields.Many2many("res.users", string="Operators")
     fahm_water_type = fields.Selection(related="product_id.fahm_water_type")
+    fahm_is_water_flow = fields.Boolean(
+        string="Water Plant Order", compute="_compute_fahm_is_water_flow",
+        help="Filled water or blown bottles: the order follows the step-by-step water flow.")
     fahm_qc_required = fields.Boolean(
         related="product_id.fahm_qc_required", string="QC Release Required"
     )
-    fahm_qc_check_ids = fields.One2many("fahm.water.qc.check", "production_id", string="QC Checks")
+    fahm_qc_check_ids = fields.One2many(
+        "qc.inspection", "production_id", string="QC Inspections",
+        groups="quality_control_oca.group_quality_control_user")
     fahm_qc_check_count = fields.Integer(compute="_compute_fahm_qc_check_count")
+    fahm_qc_has_open = fields.Boolean(
+        string="QC Inspection Open", compute="_compute_fahm_qc_check_count",
+        help="A release inspection exists and is still waiting for results or approval.")
     fahm_qc_state = fields.Selection(
         [
             ("not_required", "Not Required"),
@@ -65,6 +75,7 @@ class MrpProduction(models.Model):
     fahm_handover_state = fields.Selection(
         [
             ("none_needed", "Not Needed"),
+            ("qc_hold", "On Hold for QC"),
             ("to_hand_over", "To Hand Over"),
             ("submitted", "Waiting Store Receipt"),
             ("received", "Received by Store"),
@@ -80,14 +91,27 @@ class MrpProduction(models.Model):
             ("approval", "3. Approval"),
             ("issue", "4. Store Issue"),
             ("production", "5. Production"),
-            ("qc", "6. Quality Check"),
-            ("close", "7. Close"),
+            ("close", "6. Produce"),
+            ("qc", "7. Quality Check"),
             ("handover", "8. Hand Over to Store"),
             ("done", "Done"),
             ("cancel", "Cancelled"),
         ],
         string="Step", compute="_compute_fahm_step",
     )
+    fahm_best_before = fields.Datetime(
+        string="Best Before", compute="_compute_fahm_best_before",
+        help="Expiration date of the lot produced by this order.")
+    fahm_release_state = fields.Selection(
+        [
+            ("on_hold", "On Hold – QC Pending"),
+            ("failed", "On Hold – QC Failed"),
+            ("released", "Released – To Hand Over"),
+            ("handover", "Waiting Store Receipt"),
+            ("in_store", "In Store"),
+        ],
+        string="Release Status", compute="_compute_fahm_release_state", store=True,
+        help="Where the finished goods of a produced water batch stand after production.")
     fahm_reject_qty = fields.Float(
         string="Rejected Units",
         compute="_compute_fahm_reject_qty",
@@ -95,23 +119,37 @@ class MrpProduction(models.Model):
         help="Quantity of the finished product scrapped on this order.",
     )
 
-    @api.depends("fahm_qc_check_ids")
+    def _fahm_inspections(self):
+        """Finished-product inspections of this order (read as superuser: production
+        users see the status without needing quality rights)."""
+        self.ensure_one()
+        return self.env["qc.inspection"].sudo().search([
+            ("production_id", "=", self.id),
+            ("fahm_stage", "=", "finished_product"),
+            ("state", "!=", "canceled"),
+        ], order="date desc, id desc")
+
+    @api.depends("fahm_qc_check_ids", "fahm_qc_state")
     def _compute_fahm_qc_check_count(self):
         for production in self:
-            production.fahm_qc_check_count = len(production.fahm_qc_check_ids)
+            if not production.id:
+                production.fahm_qc_check_count = 0
+                production.fahm_qc_has_open = False
+                continue
+            production.fahm_qc_check_count = self.env["qc.inspection"].sudo().search_count(
+                [("production_id", "=", production.id)])
+            production.fahm_qc_has_open = bool(production._fahm_inspections().filtered(
+                lambda i: i.fahm_result == "pending"))
 
-    @api.depends("fahm_qc_check_ids.state", "fahm_qc_check_ids.date",
-                 "fahm_qc_check_ids.check_type", "product_id.fahm_qc_required")
+    @api.depends("fahm_qc_check_ids.fahm_result", "fahm_qc_check_ids.date",
+                 "fahm_qc_check_ids.fahm_stage", "product_id.fahm_qc_required")
     def _compute_fahm_qc_state(self):
         for production in self:
-            checks = production.fahm_qc_check_ids.filtered(
-                lambda c: c.check_type == "finished_product"
-            )
-            # The most recent evaluation decides the release.
-            latest = checks.sorted(lambda c: (c.date, c.id), reverse=True)[:1]
-            if latest.state in ("passed", "failed"):
-                production.fahm_qc_state = latest.state
-            elif production.product_id.fahm_qc_required or checks:
+            # the most recent inspection decides the release
+            latest = production._fahm_inspections()[:1] if production.id else False
+            if latest and latest.fahm_result in ("passed", "failed"):
+                production.fahm_qc_state = latest.fahm_result
+            elif production.product_id.fahm_qc_required or latest:
                 production.fahm_qc_state = "pending"
             else:
                 production.fahm_qc_state = "not_required"
@@ -140,17 +178,41 @@ class MrpProduction(models.Model):
             )
 
     def action_fahm_create_qc_check(self):
+        """Create the batch release inspection (OCA quality control) for this order."""
         self.ensure_one()
+        check_role(self.env, SUPERVISOR, self.env._("request quality inspections"))
+        if self._fahm_is_water_order() and self.state != "done":
+            raise UserError(self.env._(
+                "Produce %s first: quality control inspects the produced batch.", self.name))
         if self.state in ("draft", "cancel"):
             raise UserError(self.env._("Confirm the manufacturing order before creating a QC check."))
-        check = self.env["fahm.water.qc.check"].create({
-            "check_type": "finished_product",
-            "production_id": self.id,
-        })
+        open_inspection = self._fahm_inspections().filtered(lambda i: i.fahm_result == "pending")[:1]
+        inspection = open_inspection or self.env["qc.inspection"].sudo()._fahm_create(
+            "finished_product",
+            test=self.product_id.sudo().fahm_qc_test_id,
+            obj=self.lot_producing_ids[:1] or self.product_id,
+            production_id=self.id,
+            company_id=self.company_id.id,
+            qty=self.qty_produced or self.qty_producing or self.product_qty,
+            sampling_point=self.env._("Finished goods, line %s", self.fahm_line_id.name or "-"),
+        )
+        if not open_inspection:
+            inspection._fahm_notify_inspectors()
+        if not self.env.user.has_group("quality_control_oca.group_quality_control_user"):
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "type": "success",
+                    "message": self.env._(
+                        "Inspection %s was sent to quality control.", inspection.name),
+                    "next": {"type": "ir.actions.act_window_close"},
+                },
+            }
         return {
             "type": "ir.actions.act_window",
-            "res_model": "fahm.water.qc.check",
-            "res_id": check.id,
+            "res_model": "qc.inspection",
+            "res_id": inspection.id,
             "view_mode": "form",
             "target": "current",
         }
@@ -158,24 +220,72 @@ class MrpProduction(models.Model):
     def action_fahm_view_qc_checks(self):
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
-            "fahm_water_manufacturing.action_fahm_water_qc_check"
-        )
+            "fahm_water_manufacturing.action_fahm_water_inspection")
         action["domain"] = [("production_id", "=", self.id)]
-        action["context"] = {
-            "default_production_id": self.id,
-            "default_check_type": "finished_product",
-        }
-        if self.fahm_qc_check_count == 1:
+        action["context"] = {"create": False}
+        inspections = self.env["qc.inspection"].search([("production_id", "=", self.id)])
+        if len(inspections) == 1:
             action["views"] = [(False, "form")]
-            action["res_id"] = self.fahm_qc_check_ids.id
+            action["res_id"] = inspections.id
         return action
+
+    # ------------------------------------------------------------------
+    # Warehouse: a water order uses its warehouse's Water Production operation
+    # (components from that warehouse's production floor, goods to its staging)
+    # ------------------------------------------------------------------
+    @api.depends("company_id", "bom_id")
+    def _compute_picking_type_id(self):
+        super()._compute_picking_type_id()
+        for production in self:
+            if production.picking_type_id and \
+                    production.product_id.product_tmpl_id.fahm_water_type in WATER_FLOW_TYPES:
+                production.picking_type_id = production.picking_type_id._fahm_water_variant()
+
+    @api.onchange("picking_type_id", "product_id")
+    def _onchange_fahm_water_operation(self):
+        if self.state == "draft" and self.picking_type_id and \
+                self.product_id.product_tmpl_id.fahm_water_type in WATER_FLOW_TYPES:
+            water = self.picking_type_id._fahm_water_variant()
+            if water != self.picking_type_id:
+                self.picking_type_id = water
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        PickingType = self.env["stock.picking.type"]
+        Product = self.env["product.product"]
+        for vals in vals_list:
+            if vals.get("picking_type_id") and vals.get("product_id") and \
+                    Product.browse(vals["product_id"]).fahm_water_type in WATER_FLOW_TYPES:
+                picking_type = PickingType.browse(vals["picking_type_id"])
+                water = picking_type._fahm_water_variant()
+                if water != picking_type:
+                    vals["picking_type_id"] = water.id
+                    # let the locations follow the water operation
+                    vals.pop("location_src_id", None)
+                    vals.pop("location_dest_id", None)
+        productions = super().create(vals_list)
+        # draft component / finished moves follow the order's (water) locations
+        for production in productions.filtered(
+                lambda p: p.state == "draft" and p._fahm_is_water_order()):
+            production.move_raw_ids.filtered(
+                lambda m: m.location_id != production.location_src_id
+            ).write({"location_id": production.location_src_id.id})
+            production.move_finished_ids.filtered(
+                lambda m: m.location_dest_id != production.location_dest_id
+            ).write({"location_dest_id": production.location_dest_id.id})
+        return productions
 
     # ------------------------------------------------------------------
     # Step-by-step flow: materials -> approval -> store issue -> stages -> QC -> close
     # ------------------------------------------------------------------
+    @api.depends("product_id.fahm_water_type")
+    def _compute_fahm_is_water_flow(self):
+        for production in self:
+            production.fahm_is_water_flow = production.product_id.fahm_water_type in WATER_FLOW_TYPES
+
     def _fahm_is_water_order(self):
         self.ensure_one()
-        return self.product_id.fahm_water_type == "finished_water"
+        return self.product_id.fahm_water_type in WATER_FLOW_TYPES
 
     @api.depends("fahm_material_request_ids.state")
     def _compute_fahm_material_state(self):
@@ -198,8 +308,10 @@ class MrpProduction(models.Model):
         MoveLine = self.env["stock.move.line"]
         for move in self.move_raw_ids.filtered(lambda m: m.state not in ("done", "cancel")):
             product = move.product_id
-            # what this order needs: the planned quantity, or more if more is being produced
-            needed = max(move.product_uom_qty, move.should_consume_qty)
+            # what this order needs: the planned quantity, more if more is being produced,
+            # or what the operator entered as consumed (e.g. extra bottles wasted)
+            needed = max(move.product_uom_qty, move.should_consume_qty,
+                         move.quantity if move.picked else 0.0)
             # what is physically on the floor for this order: stock there minus what
             # other open orders have reserved
             on_hand = product.with_context(location=floor.id).qty_available
@@ -216,7 +328,7 @@ class MrpProduction(models.Model):
                 result.append((move, move.product_uom.round(missing)))
         return result
 
-    @api.depends("state", "fahm_material_state", "qty_producing", "move_raw_ids.quantity",
+    @api.depends("state", "fahm_material_state", "qty_producing", "move_raw_ids.quantity", "move_raw_ids.picked",
                  "move_raw_ids.product_uom_qty", "fahm_material_request_ids.state")
     def _compute_fahm_materials_short(self):
         for production in self:
@@ -244,8 +356,13 @@ class MrpProduction(models.Model):
             elif production.state == "cancel":
                 step = "cancel"
             elif production.state == "done":
-                step = "done" if production.fahm_handover_state in ("received", "none_needed") \
-                    or not production._fahm_is_water_order() else "handover"
+                if not production._fahm_is_water_order() \
+                        or production.fahm_handover_state in ("received", "none_needed"):
+                    step = "done"
+                elif production.fahm_handover_state == "qc_hold":
+                    step = "qc"
+                else:
+                    step = "handover"
             elif not production._fahm_is_water_order():
                 step = False
             elif production.fahm_material_state in ("none", "draft"):
@@ -257,8 +374,6 @@ class MrpProduction(models.Model):
             elif production.fahm_stage_line_ids.filtered(lambda l: l.state != "done") \
                     or not production.fahm_stage_line_ids:
                 step = "production"
-            elif production.fahm_qc_required and production.fahm_qc_state != "passed":
-                step = "qc"
             else:
                 step = "close"
             production.fahm_step = step
@@ -268,6 +383,7 @@ class MrpProduction(models.Model):
         asks for everything; later ones (e.g. after producing more than planned) only for
         the shortfall."""
         self.ensure_one()
+        check_role(self.env, SUPERVISOR, self.env._("request materials"))
         if self.state not in ("confirmed", "progress", "to_close"):
             raise UserError(self.env._("Confirm the manufacturing order before requesting materials."))
         open_request = self.fahm_material_request_ids.filtered(
@@ -286,7 +402,8 @@ class MrpProduction(models.Model):
                     fields.Command.create({
                         "product_id": move.product_id.id,
                         "uom_id": move.product_uom.id,
-                        "qty_required": max(move.product_uom_qty, move.should_consume_qty),
+                        "qty_required": max(move.product_uom_qty, move.should_consume_qty,
+                                         move.quantity if move.picked else 0.0),
                         "qty_requested": missing,
                         "sequence": index,
                     })
@@ -305,7 +422,8 @@ class MrpProduction(models.Model):
     # ------------------------------------------------------------------
     # Finished goods: staging -> handover to the store
     # ------------------------------------------------------------------
-    @api.depends("state", "location_dest_id", "fahm_handover_ids.state", "product_id.fahm_water_type")
+    @api.depends("state", "location_dest_id", "fahm_handover_ids.state", "product_id.fahm_water_type",
+                 "fahm_qc_state")
     def _compute_fahm_handover_state(self):
         for production in self:
             handovers = production.fahm_handover_ids.filtered(lambda h: h.state != "cancel")
@@ -317,8 +435,33 @@ class MrpProduction(models.Model):
                 production.fahm_handover_state = "submitted"
             elif handovers.filtered(lambda h: h.state == "received"):
                 production.fahm_handover_state = "received"
+            elif production.fahm_qc_required and production.fahm_qc_state != "passed":
+                # the batch stays in Finished Goods Staging (quarantine) until QC releases it
+                production.fahm_handover_state = "qc_hold"
             else:
                 production.fahm_handover_state = "to_hand_over"
+
+    @api.depends("lot_producing_ids.expiration_date")
+    def _compute_fahm_best_before(self):
+        for production in self:
+            dates = production.lot_producing_ids.filtered("expiration_date").mapped("expiration_date")
+            production.fahm_best_before = min(dates) if dates else False
+
+    @api.depends("state", "fahm_handover_state", "fahm_qc_state")
+    def _compute_fahm_release_state(self):
+        for production in self:
+            handover = production.fahm_handover_state
+            if production.state != "done" or handover == "none_needed":
+                production.fahm_release_state = False
+            elif handover == "received":
+                production.fahm_release_state = "in_store"
+            elif handover == "submitted":
+                production.fahm_release_state = "handover"
+            elif handover == "qc_hold":
+                production.fahm_release_state = (
+                    "failed" if production.fahm_qc_state == "failed" else "on_hold")
+            else:
+                production.fahm_release_state = "released"
 
     @api.depends("fahm_handover_ids")
     def _compute_fahm_handover_count(self):
@@ -328,8 +471,13 @@ class MrpProduction(models.Model):
     def action_fahm_handover(self):
         """Create the finished goods handover (staging -> store) for a done order."""
         self.ensure_one()
+        check_role(self.env, SUPERVISOR, self.env._("hand over finished goods"))
         if self.state != "done":
             raise UserError(self.env._("Finish the production order before handing over the goods."))
+        if self.fahm_qc_required and self.fahm_qc_state != "passed":
+            raise UserError(self.env._(
+                "%s is on hold in Finished Goods Staging until its quality inspection has passed.",
+                self.name))
         open_handover = self.fahm_handover_ids.filtered(lambda h: h.state in ("draft", "submitted"))[:1]
         handover = open_handover or self.env["fahm.fg.handover"]._create_from_production(self)
         return {
@@ -366,9 +514,12 @@ class MrpProduction(models.Model):
         for production in self:
             if not production._fahm_is_water_order() or production.fahm_stage_line_ids:
                 continue
-            line_type = production.fahm_line_id.fahm_line_type
-            if line_type not in ("bottle", "jar"):
-                line_type = "bottle"
+            if production.product_id.fahm_water_type == "bottle":
+                line_type = "blowing"
+            else:
+                line_type = production.fahm_line_id.fahm_line_type
+                if line_type not in ("bottle", "jar"):
+                    line_type = "bottle"
             stages = Stage.search([("line_type", "=", line_type)])
             production.fahm_stage_line_ids = [
                 fields.Command.create({"stage_id": stage.id, "sequence": stage.sequence})
@@ -377,6 +528,7 @@ class MrpProduction(models.Model):
         return True
 
     def action_fahm_load_stages(self):
+        check_role(self.env, OPERATOR, self.env._("load production stages"))
         self._fahm_check_can_produce()
         return self._fahm_load_stages()
 
@@ -395,22 +547,61 @@ class MrpProduction(models.Model):
         self._fahm_check_can_produce()
         return super().action_start()
 
+    def _fahm_treated_water_needed(self):
+        """Litres of treated water this order needs (from its components)."""
+        self.ensure_one()
+        litre = self.env.ref("uom.product_uom_litre")
+        return sum(
+            move.product_uom._compute_quantity(move.product_uom_qty, litre)
+            for move in self.move_raw_ids
+            if move.product_id.fahm_water_type == "treated_water" and move.state != "cancel"
+        )
+
+    def action_confirm(self):
+        """Water production starts from treated water: an order can only be confirmed
+        when the tanks hold enough free treated water for it."""
+        if any(p._fahm_is_water_order() for p in self):
+            check_role(self.env, SUPERVISOR, self.env._("confirm water production orders"))
+        for production in self.filtered(
+                lambda p: p.state == "draft" and p._fahm_is_water_order()):
+            needed = production._fahm_treated_water_needed()
+            if not needed:
+                continue
+            warehouse = production.picking_type_id.warehouse_id
+            status = warehouse._fahm_treated_water_status(exclude_productions=production)
+            if needed > status["free"] + 0.001:
+                raise UserError(self.env._(
+                    "Not enough treated water to confirm %(mo)s.\n\n"
+                    "Needed: %(needed)s L\n"
+                    "In the tanks: %(on_hand)s L\n"
+                    "Already planned for other confirmed orders: %(committed)s L\n"
+                    "Free: %(free)s L\n\n"
+                    "Record a water treatment batch and move it to a tank first.",
+                    mo=production.display_name, needed=round(needed, 2),
+                    on_hand=round(status["on_hand"], 2), committed=round(status["committed"], 2),
+                    free=round(max(status["free"], 0.0), 2),
+                ))
+        return super().action_confirm()
+
     def pre_button_mark_done(self):
+        if any(p._fahm_is_water_order() for p in self):
+            check_role(self.env, SUPERVISOR, self.env._("produce water batches"))
         self._fahm_check_can_produce()
+        short = self.filtered(lambda p: p._fahm_is_water_order() and p._fahm_material_shortfalls())
+        for production in short:
+            missing = "\n".join(
+                f"- {move.product_id.display_name}: {qty:g} {move.product_uom.name}"
+                for move, qty in production._fahm_material_shortfalls())
+            raise UserError(self.env._(
+                "%(mo)s cannot be produced yet: the production floor does not have all the "
+                "materials for the quantity produced.\n\n%(missing)s\n\n"
+                "Click \"Request More Materials\" so the store issues them, or ask a manager to "
+                "reopen the final stage if the produced quantity is wrong.",
+                mo=production.name, missing=missing))
         unfinished = self.filtered(
             lambda p: p.fahm_stage_line_ids.filtered(lambda l: l.state != "done"))
         if unfinished:
             raise UserError(self.env._(
                 "Finish all production stages before closing: %s",
                 ", ".join(unfinished.mapped("name"))))
-        blocked = self.filtered(lambda p: p.fahm_qc_required and p.fahm_qc_state != "passed")
-        if blocked:
-            raise UserError(self.env._(
-                "These manufacturing orders need a passed finished-product QC check "
-                "before they can be marked as done:\n%s",
-                "\n".join(
-                    f"- {p.name} (QC: {dict(p._fields['fahm_qc_state']._description_selection(self.env)).get(p.fahm_qc_state)})"
-                    for p in blocked
-                ),
-            ))
         return super().pre_button_mark_done()

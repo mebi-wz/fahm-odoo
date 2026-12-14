@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Finished goods after production: on hold for QC, released, waiting for the store -->
+    <record id="view_fahm_fg_release_list" model="ir.ui.view">
+        <field name="name">mrp.production.fg.release.list</field>
+        <field name="model">mrp.production</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0"
+                  decoration-danger="fahm_release_state == 'failed'"
+                  decoration-warning="fahm_release_state == 'on_hold'"
+                  decoration-success="fahm_release_state == 'released'"
+                  decoration-muted="fahm_release_state == 'in_store'">
+                <field name="name" string="Order"/>
+                <field name="date_finished" string="Produced On"/>
+                <field name="product_id"/>
+                <field name="lot_producing_ids" widget="many2many_tags" string="Lot / Batch"/>
+                <field name="fahm_qty_produced" string="Quantity" sum="Total"/>
+                <field name="product_uom_id" string="Unit" optional="hide"/>
+                <field name="fahm_liters_produced" string="Litres" sum="Total" optional="show"/>
+                <field name="fahm_best_before" widget="date"/>
+                <field name="fahm_line_id" optional="show"/>
+                <field name="fahm_shift_id" optional="hide"/>
+                <field name="fahm_qc_state" string="QC" widget="badge"
+                       decoration-success="fahm_qc_state == 'passed'"
+                       decoration-danger="fahm_qc_state == 'failed'"
+                       decoration-warning="fahm_qc_state == 'pending'"/>
+                <field name="fahm_release_state" widget="badge"
+                       decoration-warning="fahm_release_state == 'on_hold'"
+                       decoration-danger="fahm_release_state == 'failed'"
+                       decoration-success="fahm_release_state in ('released', 'in_store')"
+                       decoration-info="fahm_release_state == 'handover'"/>
+                <field name="fahm_handover_state" column_invisible="1"/>
+                <field name="fahm_qc_has_open" column_invisible="1"/>
+                <field name="fahm_qc_check_count" column_invisible="1"/>
+                <button name="action_fahm_create_qc_check" type="object" string="Request QC" icon="fa-flask"
+                        groups="fahm_water_manufacturing.group_water_supervisor"
+                        invisible="fahm_release_state not in ('on_hold', 'failed') or fahm_qc_has_open"/>
+                <button name="action_fahm_view_qc_checks" type="object" string="Open QC" icon="fa-search"
+                        groups="quality_control_oca.group_quality_control_user"
+                        invisible="fahm_qc_check_count == 0"/>
+                <button name="action_fahm_handover" type="object" string="Hand Over" icon="fa-sign-in"
+                        groups="fahm_water_manufacturing.group_water_supervisor"
+                        class="btn-primary" invisible="fahm_release_state != 'released'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_fg_release_search" model="ir.ui.view">
+        <field name="name">mrp.production.fg.release.search</field>
+        <field name="model">mrp.production</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="Finished Goods Release">
+                <field name="name" string="Order"/>
+                <field name="product_id"/>
+                <field name="lot_producing_ids" string="Lot / Batch"/>
+                <filter string="In Finished Goods Staging" name="in_staging"
+                        domain="[('fahm_release_state', 'in', ('on_hold', 'failed', 'released', 'handover'))]"/>
+                <separator/>
+                <filter string="On Hold – QC Pending" name="on_hold" domain="[('fahm_release_state', '=', 'on_hold')]"/>
+                <filter string="On Hold – QC Failed" name="failed" domain="[('fahm_release_state', '=', 'failed')]"/>
+                <filter string="Released – To Hand Over" name="released" domain="[('fahm_release_state', '=', 'released')]"/>
+                <filter string="Waiting Store Receipt" name="handover" domain="[('fahm_release_state', '=', 'handover')]"/>
+                <filter string="In Store" name="in_store" domain="[('fahm_release_state', '=', 'in_store')]"/>
+                <separator/>
+                <filter string="Produced On" name="filter_date_finished" date="date_finished"/>
+                <group>
+                    <filter string="Release Status" name="groupby_release" context="{'group_by': 'fahm_release_state'}"/>
+                    <filter string="Product" name="groupby_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Production Line" name="groupby_line" context="{'group_by': 'fahm_line_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fahm_fg_release" model="ir.actions.act_window">
+        <field name="name">Finished Goods Release</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('fahm_release_state', '!=', False)]</field>
+        <field name="context">{'search_default_in_staging': 1, 'search_default_groupby_release': 1, 'create': False}</field>
+        <field name="search_view_id" ref="view_fahm_fg_release_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_fahm_fg_release_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('mrp.mrp_production_form_view')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No finished goods waiting</p>
+            <p>Produced water batches appear here while they are in Finished Goods Staging:
+               on hold until quality control releases them, then handed over to the store.</p>
+        </field>
+    </record>
+</odoo>

@@ -30,28 +30,41 @@ class FahmWaterSource(models.Model):
     licence_number = fields.Char(string="Abstraction Licence No.", tracking=True)
     licence_expiry = fields.Date(string="Licence Expiry", tracking=True)
     note = fields.Html()
-    qc_check_ids = fields.One2many("fahm.water.qc.check", "source_id", string="QC Checks")
-    qc_check_count = fields.Integer(compute="_compute_qc_check_count")
+    inspection_ids = fields.One2many("qc.inspection", "source_id", string="Inspections")
+    inspection_count = fields.Integer(compute="_compute_inspection_count")
 
     _code_company_uniq = models.Constraint(
         "unique(code, company_id)",
         "The water source code must be unique per company.",
     )
 
-    def _compute_qc_check_count(self):
+    def _compute_inspection_count(self):
         counts = dict(
-            self.env["fahm.water.qc.check"]._read_group(
+            self.env["qc.inspection"].sudo()._read_group(
                 [("source_id", "in", self.ids)], ["source_id"], ["__count"]
             )
         )
         for source in self:
-            source.qc_check_count = counts.get(source, 0)
+            source.inspection_count = counts.get(source, 0)
 
-    def action_view_qc_checks(self):
+    def action_new_raw_water_inspection(self):
+        """Create a raw water inspection for this source and open it."""
+        self.ensure_one()
+        inspection = self.env["qc.inspection"]._fahm_create(
+            "raw_water", source_id=self.id, company_id=self.company_id.id,
+            sampling_point=self.env._("Raw water inlet"))
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "qc.inspection",
+            "res_id": inspection.id,
+            "view_mode": "form",
+            "target": "current",
+        }
+
+    def action_view_inspections(self):
         self.ensure_one()
         action = self.env["ir.actions.act_window"]._for_xml_id(
-            "fahm_water_manufacturing.action_fahm_water_qc_check"
-        )
+            "fahm_water_manufacturing.action_fahm_water_inspection")
         action["domain"] = [("source_id", "=", self.id)]
-        action["context"] = {"default_source_id": self.id, "default_check_type": "raw_water"}
+        action["context"] = {"default_source_id": self.id, "default_fahm_stage": "raw_water"}
         return action

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Manufacturing settings: water plant accounting -->
+    <record id="res_config_settings_view_form_fahm_wip" model="ir.ui.view">
+        <field name="name">res.config.settings.form.fahm.wip</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mrp.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='mrp']" position="inside">
+                <block title="Water Plant Accounting" name="fahm_wip_accounting">
+                    <setting string="Work in Process"
+                             help="Materials issued to production move from inventory to Work in Process; finished goods received into the store move back from Work in Process to inventory. Leave empty to post nothing.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="fahm_wip_account_id" class="col-lg-4 o_light_label"/>
+                                <field name="fahm_wip_account_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="row">
+                                <label for="fahm_wip_journal_id" class="col-lg-4 o_light_label"/>
+                                <field name="fahm_wip_journal_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="row">
+                                <label for="fahm_water_absorb_account_id" class="col-lg-4 o_light_label"/>
+                                <field name="fahm_water_absorb_account_id" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Journal entry links -->
+    <record id="view_picking_form_fahm_wip" model="ir.ui.view">
+        <field name="name">stock.picking.form.fahm.wip</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="fahm_wip_move_id" invisible="not fahm_wip_move_id"
+                       groups="account.group_account_readonly"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_fahm_water_treatment_form_wip" model="ir.ui.view">
+        <field name="name">fahm.water.treatment.form.wip</field>
+        <field name="model">fahm.water.treatment</field>
+        <field name="inherit_id" ref="fahm_water_manufacturing.view_fahm_water_treatment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='cost_per_litre']" position="after">
+                <field name="fahm_account_move_id" invisible="not fahm_account_move_id"
+                       groups="account.group_account_readonly"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -9,7 +9,9 @@
             <field name="priority">30</field>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='category_id']" position="after">
-                    <field name="vendor_type"/>
+                    <field name="supplier_rank" invisible="1"/>
+                    <field name="vendor_type"
+                           required="supplier_rank &gt; 0 or context.get('res_partner_search_mode') == 'supplier' or context.get('default_supplier_rank')"/>
                 </xpath>
                 <xpath expr="//field[@name='customer_type']" position="attributes">
                     <attribute name="invisible">vendor_type or supplier_rank > 0</attribute>

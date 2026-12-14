@@ -6,11 +6,14 @@
         <field name="inherit_id" ref="procurement_local_purchase.view_local_purchase_requisition_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='store_requisition_id']" position="after">
-                <field name="fahm_source_reference" invisible="not fahm_source_reference"/>
-                <field name="fahm_material_request_id" invisible="not fahm_material_request_id"
-                       groups="mrp.group_mrp_user,stock.group_stock_user"/>
+                <!-- manufacturing users: a link to the order -->
                 <field name="fahm_production_id" invisible="not fahm_production_id"
                        groups="mrp.group_mrp_user"/>
+                <field name="fahm_warehouse_id" invisible="not fahm_warehouse_id"
+                       groups="stock.group_stock_multi_warehouses"/>
+                <!-- everyone else: the order number as text -->
+                <field name="fahm_source_reference" string="Manufacturing Order"
+                       invisible="not fahm_source_reference" groups="!mrp.group_mrp_user"/>
             </xpath>
         </field>
     </record>

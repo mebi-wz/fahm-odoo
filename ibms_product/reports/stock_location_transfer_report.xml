@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Report Action for Location Stock Transfer -->
+    <!-- Report Action for Internal Transfer Request -->
     <record id="action_report_stock_location_transfer" model="ir.actions.report">
-        <field name="name">Location Transfer Slip</field>
+        <field name="name">Internal Transfer Slip</field>
         <field name="model">stock.location.transfer</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">ibms_product.report_stock_location_transfer_template</field>
@@ -12,7 +12,7 @@
         <field name="binding_type">report</field>
     </record>
 
-    <!-- QWeb Template for Location Stock Transfer Slip -->
+    <!-- QWeb Template for Internal Transfer Request Slip -->
     <template id="report_stock_location_transfer_template">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
@@ -22,7 +22,7 @@
                         <div class="row pb-2 mb-3 border-bottom border-2 border-dark align-items-center">
                             <div class="col-7">
                                 <h3 class="fw-bold m-0" style="color: #1d3557; text-transform: uppercase;">
-                                    Location Stock Transfer Slip
+                                    Internal Transfer Request Slip
                                 </h3>
                                 <div class="text-muted small mt-1">Internal Warehouse Goods Movement Document</div>
                             </div>
@@ -51,7 +51,7 @@
                                             <td class="fw-bold p-0"><t t-esc="doc.source_warehouse_id.name"/></td>
                                         </tr>
                                         <tr>
-                                            <td class="text-muted p-0">Cost Center:</td>
+                                            <td class="text-muted p-0">Branch:</td>
                                             <td class="p-0"><t t-esc="doc.source_analytic_account_id.name or '-'"/></td>
                                         </tr>
                                         <tr>
@@ -78,7 +78,7 @@
                                             <td class="fw-bold p-0"><t t-esc="doc.dest_warehouse_id.name"/></td>
                                         </tr>
                                         <tr>
-                                            <td class="text-muted p-0">Cost Center:</td>
+                                            <td class="text-muted p-0">Branch:</td>
                                             <td class="p-0"><t t-esc="doc.dest_analytic_account_id.name or '-'"/></td>
                                         </tr>
                                         <tr>
@@ -131,9 +131,7 @@
                                     <th style="width: 4%;">#</th>
                                     <th style="width: 7%;">Image</th>
                                     <th style="width: 14%;">Product Code</th>
-                                    <th style="width: 16%;">Part Number</th>
                                     <th>Description / Name</th>
-                                    <th style="width: 18%;">Secondary Part #s</th>
                                     <th style="width: 10%;">Qty</th>
                                     <th style="width: 8%;">UoM</th>
                                 </tr>
@@ -153,29 +151,18 @@
                                             </t>
                                         </td>
                                         <td class="fw-bold text-primary"><t t-esc="line.default_code or '-'"/></td>
-                                        <td class="fw-bold text-dark"><t t-esc="line.part_number or '-'"/></td>
                                         <td>
                                             <span class="fw-bold"><t t-esc="line.product_id.name"/></span>
                                             <div t-if="line.description and line.description != line.product_id.name" class="text-muted small">
                                                 <t t-esc="line.description"/>
                                             </div>
                                         </td>
-                                        <td>
-                                            <t t-if="line.secondary_parts_display">
-                                                <span class="badge bg-secondary p-1" style="font-size: 9px; white-space: normal; text-align: left;">
-                                                    <t t-esc="line.secondary_parts_display"/>
-                                                </span>
-                                            </t>
-                                            <t t-else="">
-                                                <span class="text-muted">-</span>
-                                            </t>
-                                        </td>
                                         <td class="text-end fw-bold fs-6"><t t-esc="'%.2f' % line.product_uom_qty"/></td>
                                         <td class="text-center text-muted"><t t-esc="line.product_uom_id.name"/></td>
                                     </tr>
                                 </t>
                                 <tr class="table-secondary fw-bold">
-                                    <td colspan="6" class="text-end">Total Demand Quantity:</td>
+                                    <td colspan="4" class="text-end">Total Demand Quantity:</td>
                                     <td class="text-end text-primary fs-6"><t t-esc="'%.2f' % total_qty"/></td>
                                     <td class="text-center">Items</td>
                                 </tr>

@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from .water_roles import MANAGER, OPERATOR, STORE, SUPERVISOR, TREATMENT, check_role
 
 
 class FahmFgHandover(models.Model):
@@ -22,7 +23,14 @@ class FahmFgHandover(models.Model):
     production_id = fields.Many2one(
         "mrp.production", string="Manufacturing Order", required=True, check_company=True,
         index=True, ondelete="restrict")
-    warehouse_id = fields.Many2one("stock.warehouse", required=True, check_company=True)
+    warehouse_id = fields.Many2one(
+        "stock.warehouse", string="Produced In", required=True, check_company=True,
+        help="Warehouse whose Finished Goods Staging holds the batch.")
+    dest_warehouse_id = fields.Many2one(
+        "stock.warehouse", string="Receive Into", check_company=True,
+        compute="_compute_dest_warehouse_id", store=True, readonly=False, precompute=True,
+        help="Warehouse whose store receives the finished goods. Defaults to the warehouse "
+             "where they were produced.")
     handed_over_by_id = fields.Many2one(
         "res.users", string="Handed Over By", default=lambda self: self.env.user, tracking=True)
     received_by_id = fields.Many2one("res.users", string="Received By", readonly=True, copy=False)
@@ -40,6 +48,12 @@ class FahmFgHandover(models.Model):
         default="draft", required=True, tracking=True, copy=False,
     )
     note = fields.Text()
+
+    @api.depends("warehouse_id")
+    def _compute_dest_warehouse_id(self):
+        for handover in self:
+            if not handover.dest_warehouse_id:
+                handover.dest_warehouse_id = handover.warehouse_id
 
     @api.depends("picking_ids")
     def _compute_picking_count(self):
@@ -79,11 +93,16 @@ class FahmFgHandover(models.Model):
         })
 
     def action_submit(self):
+        check_role(self.env, SUPERVISOR, self.env._("submit finished goods handovers"))
         for handover in self:
             if handover.state != "draft":
                 raise UserError(self.env._("%s has already been submitted.", handover.name))
             if not handover.line_ids.filtered(lambda l: l.quantity > 0):
                 raise UserError(self.env._("Add the finished goods to hand over."))
+            production = handover.production_id
+            if production.fahm_qc_required and production.fahm_qc_state != "passed":
+                raise UserError(self.env._(
+                    "%s cannot be handed over: its quality inspection has not passed.", production.name))
             handover._create_picking()
             handover.state = "submitted"
             handover._notify_store()
@@ -93,7 +112,7 @@ class FahmFgHandover(models.Model):
         self.ensure_one()
         warehouse = self.warehouse_id
         staging = warehouse.fahm_fg_location_id
-        stock = warehouse.lot_stock_id
+        stock = (self.dest_warehouse_id or warehouse).lot_stock_id
         picking = self.env["stock.picking"].create({
             "picking_type_id": warehouse.int_type_id.id,
             "location_id": staging.id,
@@ -133,7 +152,7 @@ class FahmFgHandover(models.Model):
         return picking
 
     def _notify_store(self):
-        group = self.env.ref("stock.group_stock_manager", raise_if_not_found=False)
+        group = self.env.ref(STORE, raise_if_not_found=False)
         if not group:
             return
         for handover in self:
@@ -156,6 +175,7 @@ class FahmFgHandover(models.Model):
                     "Finished goods received by the store (%s).", handover.name))
 
     def action_cancel(self):
+        check_role(self.env, SUPERVISOR, self.env._("cancel finished goods handovers"))
         for handover in self:
             if handover.state == "received":
                 raise UserError(self.env._("A received handover cannot be cancelled."))

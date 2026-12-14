@@ -1,9 +1,11 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from .water_roles import MANAGER, OPERATOR, STORE, SUPERVISOR, TREATMENT, check_role
 
 LINE_TYPES = [
     ("bottle", "Small Bottle Line (PET)"),
     ("jar", "20 L Jar Line"),
+    ("blowing", "Bottle Blowing"),
 ]
 
 
@@ -47,6 +49,10 @@ class FahmProductionStageLine(models.Model):
     date_start = fields.Datetime(string="Started", readonly=True)
     date_end = fields.Datetime(string="Finished", readonly=True)
     duration = fields.Float(string="Duration (h)", compute="_compute_duration", store=True)
+    can_start = fields.Boolean(
+        compute="_compute_can_start",
+        help="This is the next stage to run: all earlier stages are finished and the "
+             "materials have been issued.")
     operator_id = fields.Many2one("res.users", string="Operator")
     qty_good = fields.Float(string="Good Qty", digits="Product Unit")
     qty_rejected = fields.Float(string="Rejected Qty", digits="Product Unit")
@@ -61,12 +67,25 @@ class FahmProductionStageLine(models.Model):
             else:
                 line.duration = 0.0
 
+    @api.depends("state", "production_id.fahm_stage_line_ids.state",
+                 "production_id.fahm_material_state", "production_id.state")
+    def _compute_can_start(self):
+        for line in self:
+            production = line.production_id
+            line.can_start = (
+                line.state == "waiting"
+                and production.state in ("confirmed", "progress", "to_close")
+                and production.fahm_material_state == "issued"
+                and not line._previous_lines().filtered(lambda l: l.state != "done")
+            )
+
     def _previous_lines(self):
         self.ensure_one()
         return self.production_id.fahm_stage_line_ids.filtered(
             lambda l: (l.sequence, l.id) < (self.sequence, self.id))
 
     def action_start(self):
+        check_role(self.env, OPERATOR, self.env._("start production stages"))
         for line in self:
             production = line.production_id
             production._fahm_check_can_produce()
@@ -87,6 +106,7 @@ class FahmProductionStageLine(models.Model):
         return True
 
     def action_finish(self):
+        check_role(self.env, OPERATOR, self.env._("finish production stages"))
         for line in self:
             if line.state != "progress":
                 raise UserError(self.env._("Start '%s' before finishing it.", line.name))
@@ -102,8 +122,7 @@ class FahmProductionStageLine(models.Model):
         return True
 
     def action_reopen(self):
-        if not self.env.user.has_group("mrp.group_mrp_manager"):
-            raise UserError(self.env._("Only a Manufacturing Administrator can reopen a stage."))
+        check_role(self.env, MANAGER, self.env._("reopen production stages"))
         for line in self:
             if line.production_id.state in ("done", "cancel"):
                 raise UserError(self.env._("The order is closed."))

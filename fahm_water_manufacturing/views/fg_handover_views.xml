@@ -8,6 +8,7 @@
                 <field name="name"/>
                 <field name="date"/>
                 <field name="production_id"/>
+                <field name="dest_warehouse_id" groups="stock.group_stock_multi_warehouses" optional="show"/>
                 <field name="handed_over_by_id" widget="many2one_avatar_user"/>
                 <field name="received_by_id" widget="many2one_avatar_user" optional="show"/>
                 <field name="date_received" optional="show"/>
@@ -26,9 +27,7 @@
             <form string="Finished Goods Handover">
                 <header>
                     <button name="action_submit" type="object" string="Submit to Store" class="oe_highlight"
-                            invisible="state != 'draft'"/>
-                    <button name="action_view_pickings" type="object" string="Receive in Store" class="oe_highlight"
-                            invisible="state != 'submitted'" groups="stock.group_stock_user"/>
+                            invisible="state != 'draft'" groups="fahm_water_manufacturing.group_water_supervisor"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             invisible="state in ('received', 'cancel')"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,received"/>
@@ -41,7 +40,7 @@
                         </button>
                     </div>
                     <div class="alert alert-info mb-3" role="alert" invisible="state != 'submitted'">
-                        Waiting for the store: open the transfer and <b>Validate</b> it once the goods are received.
+                        Waiting for the store: open <b>Transfers</b> and <b>Validate</b> it once the goods are received.
                     </div>
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
@@ -50,6 +49,8 @@
                         <group>
                             <field name="production_id" readonly="1"/>
                             <field name="warehouse_id" readonly="1" groups="stock.group_stock_multi_warehouses"/>
+                            <field name="dest_warehouse_id" readonly="state != 'draft'" required="1"
+                                   options="{'no_create': True}" groups="stock.group_stock_multi_warehouses"/>
                             <field name="date" readonly="state != 'draft'"/>
                         </group>
                         <group>

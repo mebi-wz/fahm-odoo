@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'IBMS Product & Inventory Customizations',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Inventory/Inventory',
-    'summary': 'Product Code, Part Number, Wholesale Price, Warehouse Analytics, Location Transfers, and Warehouse User Access',
+    'summary': 'Product Code, Wholesale Price, Warehouse Analytics, Internal Transfer Requests, and Warehouse User Access',
     'description': """
 IBMS Product & Inventory Customizations:
 - Relabels Internal Reference to "Product Code"

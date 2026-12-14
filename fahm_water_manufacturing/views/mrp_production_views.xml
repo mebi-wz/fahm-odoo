@@ -1,38 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!--
+        Water production orders show one action at a time, following the steps:
+        1 Plan > 2 Request materials > 3 Approval > 4 Store issue > 5 Production stages
+        > 6 Produce > 7 Quality check (batch on hold in staging) > 8 Hand over to store.
+        Standard Odoo buttons are unchanged for all other products.
+    -->
     <record id="mrp_production_form_view_fahm_water" model="ir.ui.view">
         <field name="name">mrp.production.form.fahm.water</field>
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
-            <xpath expr="//header/button[@name='action_confirm']" position="after">
-                <button name="action_fahm_request_materials" type="object" string="Request Materials"
-                        class="oe_highlight"
-                        invisible="fahm_step != 'materials'"/>
-                <button name="action_fahm_view_material_requests" type="object" string="Approve Materials"
-                        class="oe_highlight" groups="mrp.group_mrp_manager"
-                        invisible="fahm_step != 'approval'"/>
-                <button name="action_fahm_view_material_requests" type="object" string="Issue Materials"
-                        class="oe_highlight" groups="stock.group_stock_user"
-                        invisible="fahm_step != 'issue'"/>
+            <!-- standard buttons: hidden on water orders until their step -->
+            <xpath expr="//header/button[@name='button_mark_done'][1]" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow and (fahm_step != 'close' or fahm_materials_short)" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][2]" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow and (fahm_step != 'close' or fahm_materials_short)" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][3]" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow and (fahm_step != 'close' or fahm_materials_short)" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='button_mark_done'][4]" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow and (fahm_step != 'close' or fahm_materials_short)" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='button_plan']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='button_unplan']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_start']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_assign']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='do_unreserve']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow and fahm_step in ('close', 'qc', 'handover')" separator=" or "/>
+            </xpath>
+
+            <!-- water orders: the step bar replaces the state bar -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="after">
+                <field name="fahm_water_type" invisible="1"/>
+                <field name="fahm_is_water_flow" invisible="1"/>
+                <field name="fahm_material_state" invisible="1"/>
                 <field name="fahm_materials_short" invisible="1"/>
                 <field name="fahm_handover_state" invisible="1"/>
-                <button name="action_fahm_request_materials" type="object" string="Request More Materials"
-                        class="btn-warning" invisible="not fahm_materials_short"/>
-                <button name="action_fahm_handover" type="object" string="Hand Over to Store"
-                        class="oe_highlight" invisible="fahm_handover_state != 'to_hand_over'"/>
-                <button name="action_fahm_load_stages" type="object" string="Load Stages"
-                        invisible="fahm_step != 'production' or fahm_stage_line_ids"/>
-                <button name="action_fahm_create_qc_check" type="object" string="Create QC Check"
-                        class="oe_highlight"
-                        invisible="not fahm_qc_required or state in ('draft', 'done', 'cancel') or fahm_qc_state == 'passed' or fahm_step not in ('qc', False)"/>
+                <field name="fahm_qc_state" invisible="1"/>
+                <field name="fahm_qc_required" invisible="1"/>
+                <field name="fahm_qc_has_open" invisible="1"/>
+                <field name="fahm_step" widget="statusbar" invisible="not fahm_is_water_flow"
+                       statusbar_visible="plan,materials,approval,issue,production,close,qc,handover,done"/>
             </xpath>
+
+            <!-- the one action of the current step -->
+            <xpath expr="//header/button[@name='action_confirm']" position="after">
+                <button name="action_fahm_request_materials" type="object" string="Request Materials"
+                        class="oe_highlight" invisible="fahm_step != 'materials'" groups="fahm_water_manufacturing.group_water_supervisor"/>
+                <button name="action_fahm_view_material_requests" type="object" string="Approve Materials"
+                        class="oe_highlight" groups="fahm_water_manufacturing.group_water_manager"
+                        invisible="fahm_step != 'approval'"/>
+                <button name="action_fahm_view_material_requests" type="object" string="Issue Materials"
+                        class="oe_highlight" groups="fahm_water_manufacturing.group_water_store"
+                        invisible="fahm_step != 'issue'"/>
+                <button name="action_fahm_load_stages" type="object" string="Load Stages"
+                        class="oe_highlight" groups="fahm_water_manufacturing.group_water_operator"
+                        invisible="fahm_step != 'production' or fahm_stage_line_ids"/>
+                <button name="action_fahm_create_qc_check" type="object" string="Request QC Inspection"
+                        class="oe_highlight" groups="fahm_water_manufacturing.group_water_supervisor"
+                        invisible="fahm_step != 'qc' or fahm_qc_has_open"/>
+                <button name="action_fahm_view_qc_checks" type="object" string="Open QC Inspection"
+                        class="oe_highlight" groups="quality_control_oca.group_quality_control_user"
+                        invisible="fahm_step != 'qc' or not fahm_qc_has_open"/>
+                <button name="action_fahm_handover" type="object" string="Hand Over to Store"
+                        class="oe_highlight" invisible="fahm_handover_state != 'to_hand_over'" groups="fahm_water_manufacturing.group_water_supervisor"/>
+                <button name="action_fahm_request_materials" type="object" string="Request More Materials"
+                        class="btn-warning" invisible="not fahm_materials_short" groups="fahm_water_manufacturing.group_water_supervisor"/>
+            </xpath>
+
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_fahm_view_material_requests" type="object" class="oe_stat_button" icon="fa-dropbox"
                         invisible="fahm_material_request_count == 0">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_value"><field name="fahm_material_request_count"/></span>
                         <span class="o_stat_text">Material Requests</span>
+                    </div>
+                </button>
+                <button name="action_fahm_view_qc_checks" type="object" class="oe_stat_button" icon="fa-flask"
+                        invisible="fahm_qc_check_count == 0" groups="quality_control_oca.group_quality_control_user">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="fahm_qc_check_count"/></span>
+                        <span class="o_stat_text">QC Inspections</span>
                     </div>
                 </button>
                 <button name="action_fahm_view_handovers" type="object" class="oe_stat_button" icon="fa-sign-in"
@@ -42,81 +107,129 @@
                         <span class="o_stat_text">FG Handovers</span>
                     </div>
                 </button>
-                <button name="action_fahm_view_qc_checks" type="object" class="oe_stat_button" icon="fa-flask"
-                        invisible="fahm_qc_check_count == 0">
-                    <div class="o_field_widget o_stat_info">
-                        <span class="o_stat_value"><field name="fahm_qc_check_count"/></span>
-                        <span class="o_stat_text">QC Checks</span>
-                    </div>
-                </button>
             </xpath>
+
+            <!-- one "what to do next" banner -->
             <xpath expr="//sheet" position="before">
-                <div class="px-3 pt-2" invisible="not fahm_step">
-                    <field name="fahm_step" widget="statusbar"
-                           statusbar_visible="plan,materials,approval,issue,production,qc,close,handover,done"/>
+                <div class="alert alert-info mb-0 rounded-0" role="status"
+                     invisible="not fahm_is_water_flow or fahm_step in ('done', 'cancel')">
+                    <span invisible="fahm_step != 'plan'"><b>Step 1 – Plan:</b> choose the quantity, production line and shift, then click <b>Confirm</b>.</span>
+                    <span invisible="fahm_step != 'materials'"><b>Step 2 – Request materials:</b> click <b>Request Materials</b>, check the quantities and submit the request for approval.</span>
+                    <span invisible="fahm_step != 'approval'"><b>Step 3 – Approval:</b> the production manager approves the material request.</span>
+                    <span invisible="fahm_step != 'issue'"><b>Step 4 – Store issue:</b> the store issues the materials to the production floor and validates the transfer.</span>
+                    <span invisible="fahm_step != 'production'"><b>Step 5 – Production:</b> in <b>Production Stages</b>, click <b>Start</b> and then <b>Finish</b> on each stage in turn, entering good and rejected quantities.</span>
+                    <span invisible="fahm_step != 'close' or fahm_materials_short"><b>Step 6 – Produce:</b> click <b>Produce</b> to consume the materials and put the finished packs into Finished Goods Staging (on hold until quality control releases them).</span>
+                    <span invisible="fahm_step != 'qc' or fahm_qc_state == 'failed'"><b>Step 7 – Quality check:</b> the produced batch is on hold in Finished Goods Staging. Request the QC inspection; the batch is released once it is a <b>Quality success</b>.</span>
+                    <span invisible="fahm_step != 'qc' or fahm_qc_state != 'failed'" class="text-danger"><b>Step 7 – Quality check failed:</b> the batch stays on hold in Finished Goods Staging. Request a new inspection after corrective action, or scrap the batch.</span>
+                    <span invisible="fahm_step != 'handover' or fahm_handover_state != 'to_hand_over'"><b>Step 8 – Hand over:</b> click <b>Hand Over to Store</b> and submit the handover.</span>
+                    <span invisible="fahm_step != 'handover' or fahm_handover_state != 'submitted'"><b>Step 8 – Hand over:</b> waiting for the store to receive the finished goods.</span>
                 </div>
-                <div class="alert alert-warning mb-0" role="alert" invisible="not fahm_materials_short">
-                    This order needs more materials than were issued (for example, more was produced than planned).
-                    Click <b>Request More Materials</b> to ask the store for the missing quantity.
+                <div class="alert alert-warning mb-0 rounded-0" role="alert" invisible="not fahm_materials_short">
+                    More materials are needed than were issued (for example, more was produced than planned).
+                    Click <b>Request More Materials</b>. <b>Produce</b> is available again once the store has issued them.
                 </div>
-                <div class="alert alert-info mb-0" role="alert" invisible="fahm_step != 'handover'">
-                    Step 8: the finished goods are in <b>Finished Goods Staging</b>.
-                    <span invisible="fahm_handover_state != 'to_hand_over'">Click <b>Hand Over to Store</b>.</span>
-                    <span invisible="fahm_handover_state != 'submitted'">Waiting for the store to receive them.</span>
-                </div>
-                <div class="alert alert-info mb-0" role="alert" invisible="fahm_step not in ('materials', 'approval', 'issue')">
-                    <field name="fahm_material_state" invisible="1"/>
-                    <span invisible="fahm_step != 'materials'">Step 2: request the materials (treated water, preforms, caps, labels, film) from the store.</span>
-                    <span invisible="fahm_step != 'approval'">Step 3: waiting for the production manager to approve the material request.</span>
-                    <span invisible="fahm_step != 'issue'">Step 4: waiting for the store to issue the materials to the production floor.</span>
-                </div>
-                <div class="alert alert-warning mb-0" role="alert"
-                     invisible="not fahm_qc_required or fahm_qc_state in ('passed', 'not_required') or state in ('draft', 'done', 'cancel')">
-                    <field name="fahm_qc_state" invisible="1"/>
-                    <field name="fahm_qc_required" invisible="1"/>
-                    <span invisible="fahm_qc_state != 'pending'">This batch needs a passed QC check before it can be produced.</span>
-                    <span invisible="fahm_qc_state != 'failed'">The last QC check of this batch failed. Production cannot be closed.</span>
-                </div>
+            </xpath>
+
+            <!-- water orders take components from the production floor only: Odoo's
+                 availability is meaningless until the store has issued the materials -->
+            <xpath expr="//group[@name='group_extra_info']/field[@name='components_availability']" position="attributes">
+                <attribute name="invisible" add="fahm_is_water_flow and fahm_material_state != 'issued'" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='move_raw_ids']/list/field[@name='forecast_availability']" position="attributes">
+                <attribute name="column_invisible" add="parent.fahm_is_water_flow and parent.fahm_material_state != 'issued'" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='group_extra_info']/field[@name='components_availability']" position="after">
+                <field name="fahm_material_state" string="Materials" widget="badge"
+                       invisible="not fahm_is_water_flow or state in ('draft', 'done', 'cancel')"
+                       decoration-success="fahm_material_state == 'issued'"
+                       decoration-warning="fahm_material_state in ('submitted', 'approved', 'issuing')"
+                       decoration-muted="fahm_material_state in ('none', 'draft')"/>
             </xpath>
             <xpath expr="//group[@name='group_extra_info']/field[@name='user_id']" position="after">
-                <field name="fahm_line_id" readonly="state in ('done', 'cancel')"
-                       options="{'no_create': True}"/>
-                <field name="fahm_shift_id" readonly="state in ('done', 'cancel')"
-                       options="{'no_create': True}"/>
-                <field name="fahm_operator_ids" widget="many2many_avatar_user"
-                       readonly="state in ('done', 'cancel')"/>
-                <field name="fahm_qc_state" widget="badge" invisible="fahm_qc_state == 'not_required'"
+                <field name="picking_type_id" string="Water Production"
+                       domain="[('fahm_is_water_production', '=', True)]"
+                       invisible="not fahm_is_water_flow"
+                       readonly="state != 'draft'" options="{'no_create': True}"
+                       groups="stock.group_stock_multi_warehouses"
+                       help="Warehouse where this batch is produced: its tanks, store, production floor and finished goods staging are used."/>
+                <field name="fahm_line_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"
+                       required="fahm_is_water_flow and state == 'draft'"/>
+                <field name="fahm_shift_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                <field name="fahm_operator_ids" widget="many2many_avatar_user" readonly="state in ('done', 'cancel')"/>
+                <field name="fahm_qc_state" string="QC Status" widget="badge" invisible="fahm_qc_state == 'not_required'"
                        decoration-success="fahm_qc_state == 'passed'"
                        decoration-danger="fahm_qc_state == 'failed'"
                        decoration-warning="fahm_qc_state == 'pending'"/>
                 <field name="fahm_liters_produced" invisible="state != 'done' or not fahm_liters_produced"/>
                 <field name="fahm_reject_qty" invisible="not fahm_reject_qty"/>
             </xpath>
+
+            <xpath expr="//notebook/page[@name='miscellaneous']" position="before">
+                <page string="Costs" name="fahm_costs" invisible="not fahm_is_water_flow or state == 'draft'"
+                      groups="fahm_water_manufacturing.group_water_supervisor">
+                    <field name="fahm_currency_id" invisible="1"/>
+                    <group invisible="state == 'done'">
+                        <group string="Estimate">
+                            <field name="fahm_estimated_cost"/>
+                            <div class="text-muted" colspan="2">
+                                Planned materials and treated water at today's costs. The actual cost is fixed when the order is produced.
+                            </div>
+                        </group>
+                    </group>
+                    <group invisible="state != 'done'">
+                        <group string="Production cost">
+                            <field name="fahm_material_cost"/>
+                            <field name="fahm_water_cost"/>
+                            <field name="fahm_total_cost" class="fw-bold"/>
+                        </group>
+                        <group string="Per unit">
+                            <field name="fahm_cost_per_unit"/>
+                            <field name="fahm_cost_per_bottle" invisible="fahm_water_type != 'finished_water'"/>
+                            <field name="fahm_cost_per_litre" invisible="fahm_water_type != 'finished_water'"/>
+                        </group>
+                    </group>
+                    <field name="fahm_cost_move_ids" readonly="1" invisible="state != 'done'" nolabel="1">
+                        <list create="0" delete="0">
+                            <field name="product_id"/>
+                            <field name="quantity" string="Consumed"/>
+                            <field name="product_uom" string="Unit"/>
+                            <field name="fahm_unit_cost"/>
+                            <field name="fahm_currency_id" column_invisible="1"/>
+                            <field name="fahm_cost" sum="Total"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
             <xpath expr="//notebook/page[@name='components']" position="before">
-                <page string="Production Stages" name="fahm_stages" invisible="not fahm_water_type or state == 'draft'">
+                <page string="Production Stages" name="fahm_stages"
+                      invisible="not fahm_is_water_flow or state == 'draft'">
                     <field name="fahm_stage_line_ids" readonly="state in ('done', 'cancel')">
                         <list editable="bottom" create="0" delete="0"
-                              decoration-success="state == 'done'" decoration-info="state == 'progress'">
+                              decoration-success="state == 'done'" decoration-info="state == 'progress'"
+                              decoration-muted="state == 'waiting' and not can_start">
                             <field name="sequence" column_invisible="1"/>
+                            <field name="can_start" column_invisible="1"/>
                             <field name="name"/>
                             <field name="state" widget="badge"
                                    decoration-success="state == 'done'"
                                    decoration-info="state == 'progress'"/>
                             <field name="operator_id" widget="many2one_avatar_user" readonly="state == 'done'"/>
-                            <field name="qty_good" readonly="state == 'done'"/>
-                            <field name="qty_rejected" readonly="state == 'done'"/>
+                            <field name="qty_good" readonly="state != 'progress'"/>
+                            <field name="qty_rejected" readonly="state != 'progress'"/>
                             <field name="unit_label"/>
-                            <field name="reject_reason_ids" widget="many2many_tags" optional="show" readonly="state == 'done'"/>
-                            <field name="date_start" optional="show"/>
+                            <field name="reject_reason_ids" widget="many2many_tags" optional="show"
+                                   readonly="state != 'progress'"/>
+                            <field name="date_start" optional="hide"/>
                             <field name="date_end" optional="hide"/>
                             <field name="duration" widget="float_time" optional="show"/>
                             <field name="note" optional="hide"/>
                             <button name="action_start" type="object" string="Start" icon="fa-play"
-                                    class="btn-primary" invisible="state != 'waiting'"/>
+                                    class="btn-primary" invisible="not can_start" groups="fahm_water_manufacturing.group_water_operator"/>
                             <button name="action_finish" type="object" string="Finish" icon="fa-check"
-                                    class="btn-success" invisible="state != 'progress'"/>
+                                    class="btn-success" invisible="state != 'progress'" groups="fahm_water_manufacturing.group_water_operator"/>
                             <button name="action_reopen" type="object" string="Reopen" icon="fa-undo"
-                                    invisible="state != 'done'" groups="mrp.group_mrp_manager"/>
+                                    invisible="state != 'done' or parent.state in ('done', 'cancel')"
+                                    groups="fahm_water_manufacturing.group_water_manager"/>
                         </list>
                     </field>
                 </page>
@@ -132,7 +245,11 @@
             <xpath expr="//field[@name='product_id']" position="after">
                 <field name="fahm_line_id" optional="show"/>
                 <field name="fahm_shift_id" optional="show"/>
-                <field name="fahm_material_state" widget="badge" optional="show"
+                <field name="fahm_step" string="Step" optional="show" widget="badge"
+                       decoration-success="fahm_step == 'done'"
+                       decoration-info="fahm_step in ('materials', 'production', 'close', 'handover')"
+                       decoration-warning="fahm_step in ('approval', 'issue', 'qc')"/>
+                <field name="fahm_material_state" widget="badge" optional="hide"
                        decoration-success="fahm_material_state == 'issued'"
                        decoration-warning="fahm_material_state in ('submitted', 'approved', 'issuing')"/>
                 <field name="fahm_qc_state" widget="badge" optional="show"
@@ -173,6 +290,21 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Plan a water production run</p>
             <p>Create a manufacturing order for a finished water product and choose the line and shift.</p>
+        </field>
+    </record>
+
+    <record id="action_fahm_bottle_blowing" model="ir.actions.act_window">
+        <field name="name">Bottle Blowing Orders</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
+        <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="domain">[('product_id.fahm_water_type', '=', 'bottle')]</field>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Blow empty bottles</p>
+            <p>Create an order for an empty bottle product: preforms are requested from the store,
+               blown on the blowing machine, and the bottles are handed over to the store.
+               Bottles bought from suppliers go into the same stock.</p>
         </field>
     </record>
 </odoo>
