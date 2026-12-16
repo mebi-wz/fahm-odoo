@@ -1,0 +1,57 @@
+<odoo>
+    <record id="action_report_loan_liability" model="ir.actions.report">
+        <field name="name">Loan &amp; Advance Liability Statement</field>
+        <field name="model">ddfsc.loan.exit.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ddfsc_payroll.report_loan_liability</field>
+        <field name="report_file">ddfsc_payroll.report_loan_liability</field>
+        <field name="print_report_name">'Liability statement - %s' % object.employee_id.name</field>
+        <field name="binding_model_id" ref="model_ddfsc_loan_exit_settlement"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_loan_liability">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Loan &amp; Advance Liability Statement</h3>
+                        <p>
+                            <strong>Employee:</strong> <span t-field="doc.employee_id"/><br/>
+                            <strong>Department:</strong> <span t-field="doc.employee_id.department_id"/><br/>
+                            <strong>Departure date:</strong> <span t-field="doc.departure_date"/><br/>
+                            <strong>Settlement method:</strong> <span t-field="doc.method"/><br/>
+                            <strong>Status:</strong> <span t-field="doc.state"/>
+                        </p>
+                        <t t-set="loans" t-value="doc.env['ddfsc.employee.loan'].sudo().search([('employee_id', '=', doc.employee_id.id), ('state', 'not in', ('draft', 'rejected', 'cancelled'))])"/>
+                        <table class="table table-sm">
+                            <thead><tr><th>Reference</th><th>Type</th><th>Category</th><th class="text-end">Disbursed</th><th class="text-end">Repaid / Settled</th><th class="text-end">Written off</th><th class="text-end">Outstanding</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="loans" t-as="loan">
+                                    <td><span t-field="loan.name"/></td><td><span t-field="loan.transaction_type"/></td><td><span t-field="loan.loan_type_id"/></td>
+                                    <td class="text-end"><span t-field="loan.disbursed_amount"/></td>
+                                    <td class="text-end"><span t-esc="loan.repaid_amount - loan.writeoff_amount" t-options="{'widget': 'monetary', 'display_currency': loan.currency_id}"/></td>
+                                    <td class="text-end"><span t-field="loan.writeoff_amount"/></td>
+                                    <td class="text-end"><strong><span t-field="loan.outstanding_balance"/></strong></td>
+                                    <td><span t-field="loan.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm" style="width: 50%; margin-left: auto;">
+                            <tr><td>Total outstanding at approval</td><td class="text-end"><span t-field="doc.total_outstanding"/></td></tr>
+                            <tr><td>Final payroll recovery</td><td class="text-end"><span t-field="doc.total_payroll"/></td></tr>
+                            <tr><td>Manual settlement</td><td class="text-end"><span t-field="doc.total_manual"/></td></tr>
+                            <tr><td><strong>Still unrecovered</strong></td><td class="text-end"><strong><span t-field="doc.total_unrecovered"/></strong></td></tr>
+                        </table>
+                        <p t-if="doc.override_reason"><strong>Limit override:</strong> <span t-field="doc.override_reason"/></p>
+                        <p t-if="doc.note"><span t-field="doc.note"/></p>
+                        <div class="row mt-5">
+                            <div class="col-4">Employee: ____________________</div>
+                            <div class="col-4">HR: ____________________</div>
+                            <div class="col-4">Finance: ____________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

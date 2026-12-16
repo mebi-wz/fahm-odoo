@@ -1,0 +1,253 @@
+<odoo>
+    <!-- ============================================================ categories -->
+    <record id="loan_type_list" model="ir.ui.view"><field name="name">ddfsc.loan.type.list</field><field name="model">ddfsc.loan.type</field><field name="arch" type="xml">
+        <list><field name="name"/><field name="code"/><field name="transaction_type"/><field name="approval_route"/><field name="max_amount"/><field name="maximum_term_months"/><field name="maximum_net_deduction_percent"/><field name="settlement_days"/><field name="company_id" groups="base.group_multi_company"/></list>
+    </field></record>
+    <record id="loan_type_form" model="ir.ui.view"><field name="name">ddfsc.loan.type.form</field><field name="model">ddfsc.loan.type</field><field name="arch" type="xml">
+        <form string="Loan / Advance Category"><sheet>
+            <div class="oe_title"><h1><field name="name" placeholder="e.g. Emergency Loan"/></h1></div>
+            <group>
+                <group string="General"><field name="code"/><field name="transaction_type"/><field name="approval_route"/><field name="active"/><field name="company_id" groups="base.group_multi_company"/><field name="currency_id" invisible="1"/></group>
+                <group string="Amount Limits"><field name="min_amount"/><field name="max_amount"/><field name="maximum_months_basic" invisible="transaction_type != 'employee_loan'"/></group>
+            </group>
+            <group>
+                <group string="Repayment" invisible="transaction_type != 'employee_loan'"><field name="maximum_term_months"/><field name="allow_custom_installments"/><field name="min_installment_amount"/><field name="max_installment_amount"/><field name="shortfall_policy"/></group>
+                <group string="Payroll Deduction"><field name="maximum_net_deduction_percent"/></group>
+                <group string="Settlement Deadline" invisible="transaction_type != 'purchase_advance'"><field name="settlement_days"/><field name="deadline_basis"/><field name="reminder_days_before"/><field name="reminder_interval_days"/><field name="escalation_user_id"/><field name="overdue_policy"/></group>
+                <group string="Accounting (optional)"><field name="journal_id"/><field name="receivable_account_id"/><field name="expense_account_id" invisible="transaction_type != 'purchase_advance'"/><field name="writeoff_account_id"/></group>
+            </group>
+            <div class="text-muted">Loans and advances are interest-free. A changed deadline policy applies only to advances disbursed afterwards. Payroll deductions are booked by the payslip entry through the Loan Repayment / Purchase Advance Recovery salary rules.</div>
+        </sheet></form>
+    </field></record>
+    <record id="loan_type_action" model="ir.actions.act_window"><field name="name">Loan &amp; Advance Categories</field><field name="res_model">ddfsc.loan.type</field><field name="view_mode">list,form</field></record>
+
+    <!-- ============================================================ loans and advances -->
+    <record id="loan_search" model="ir.ui.view"><field name="name">ddfsc.employee.loan.search</field><field name="model">ddfsc.employee.loan</field><field name="arch" type="xml">
+        <search><field name="name"/><field name="employee_id"/><field name="department_id"/><field name="loan_type_id"/>
+            <filter name="loans" string="Loans" domain="[('transaction_type', '=', 'employee_loan')]"/>
+            <filter name="advances" string="Advances" domain="[('transaction_type', '=', 'purchase_advance')]"/>
+            <separator/>
+            <filter name="to_approve" string="To Approve" domain="[('state', 'in', ('submitted', 'manager', 'hr'))]"/>
+            <filter name="to_disburse" string="To Disburse" domain="[('state', '=', 'approved')]"/>
+            <filter name="open" string="Outstanding" domain="[('state', 'in', ('disbursed', 'partially_settled', 'overdue'))]"/>
+            <filter name="overdue" string="Overdue" domain="[('state', '=', 'overdue')]"/>
+            <filter name="leaving" string="Employee Leaving" domain="[('exit_flagged', '=', True), ('state', 'in', ('approved', 'disbursed', 'partially_settled', 'overdue'))]"/>
+            <group><filter name="by_employee" string="Employee" context="{'group_by': 'employee_id'}"/><filter name="by_department" string="Department" context="{'group_by': 'department_id'}"/><filter name="by_type" string="Category" context="{'group_by': 'loan_type_id'}"/><filter name="by_state" string="Status" context="{'group_by': 'state'}"/></group>
+        </search>
+    </field></record>
+    <record id="loan_pivot" model="ir.ui.view"><field name="name">ddfsc.employee.loan.pivot</field><field name="model">ddfsc.employee.loan</field><field name="arch" type="xml"><pivot string="Loan Balances"><field name="employee_id" type="row"/><field name="loan_type_id" type="col"/><field name="outstanding_balance" type="measure"/><field name="disbursed_amount" type="measure"/></pivot></field></record>
+    <record id="loan_graph" model="ir.ui.view"><field name="name">ddfsc.employee.loan.graph</field><field name="model">ddfsc.employee.loan</field><field name="arch" type="xml"><graph string="Loan Balances" type="bar"><field name="employee_id"/><field name="outstanding_balance" type="measure"/></graph></field></record>
+    <record id="loan_list" model="ir.ui.view"><field name="name">ddfsc.employee.loan.list</field><field name="model">ddfsc.employee.loan</field><field name="arch" type="xml">
+        <list decoration-danger="state == 'overdue'" decoration-muted="state in ('closed', 'settled', 'rejected', 'cancelled')">
+            <field name="name"/><field name="transaction_type" optional="show"/><field name="employee_id"/><field name="department_id" optional="hide"/><field name="loan_type_id"/>
+            <field name="amount" sum="Requested"/><field name="disbursed_amount" sum="Disbursed" optional="show"/><field name="outstanding_balance" sum="Outstanding"/>
+            <field name="settlement_deadline" optional="show"/><field name="exit_flagged" optional="hide"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge" decoration-danger="state == 'overdue'" decoration-success="state in ('closed', 'settled')"/>
+        </list>
+    </field></record>
+    <record id="loan_form" model="ir.ui.view"><field name="name">ddfsc.employee.loan.form</field><field name="model">ddfsc.employee.loan</field><field name="arch" type="xml"><form string="Employee Loan / Advance"><header>
+        <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <button name="action_manager_approve" type="object" string="Manager Approve" class="btn-primary" invisible="state != 'submitted'"/>
+        <button name="action_hr_approve" type="object" string="HR Approve" class="btn-primary" invisible="state != 'manager'" groups="hr.group_hr_manager"/>
+        <button name="action_generate_equal_schedule" type="object" string="Propose Equal Installments" invisible="transaction_type != 'employee_loan' or state not in ('draft', 'submitted', 'manager', 'hr')" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <button name="action_finance_approve" type="object" string="Finance Approve" class="btn-primary" invisible="state != 'hr'" groups="payroll.group_payroll_manager"/>
+        <button name="action_disburse" type="object" string="Record Disbursement" class="btn-primary" invisible="state != 'approved'" groups="payroll.group_payroll_manager"/>
+        <button name="action_new_settlement" type="object" string="Record Settlement" invisible="state not in ('disbursed', 'partially_settled', 'overdue')" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <button name="action_reschedule" type="object" string="Change Schedule" invisible="transaction_type != 'employee_loan' or state not in ('approved', 'disbursed', 'overdue')" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <button name="action_extend_deadline" type="object" string="Extend Deadline" invisible="transaction_type != 'purchase_advance' or state not in ('disbursed', 'partially_settled', 'overdue')" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <button name="action_reject" type="object" string="Reject" invisible="state not in ('submitted', 'manager', 'hr')"/>
+        <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'submitted', 'manager', 'hr', 'approved')" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <button name="action_reset_to_draft" type="object" string="Reset to Draft" invisible="state not in ('rejected', 'cancelled')" groups="hr.group_hr_user,payroll.group_payroll_user"/>
+        <field name="state" widget="statusbar" statusbar_visible="draft,hr,approved,disbursed,closed,settled"/>
+    </header><sheet>
+        <div class="alert alert-warning" role="alert" invisible="not exit_flagged or state not in ('approved', 'disbursed', 'partially_settled', 'overdue')">The employee is leaving. Settle this balance through an exit settlement.</div>
+        <div class="alert alert-danger" role="alert" invisible="state != 'overdue'">The settlement deadline has passed.</div>
+        <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+        <group>
+            <group string="Request">
+                <field name="transaction_type" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
+                <field name="employee_id" readonly="state != 'draft'"/><field name="department_id"/>
+                <field name="loan_type_id" readonly="state != 'draft'"/>
+                <field name="amount" readonly="state != 'draft'"/>
+                <field name="term_months" invisible="transaction_type != 'employee_loan'" readonly="state not in ('draft', 'submitted', 'manager', 'hr')"/>
+                <field name="interest_type" invisible="transaction_type != 'employee_loan'"/>
+                <field name="purchase_date" invisible="transaction_type != 'purchase_advance'"/>
+                <field name="return_date" invisible="transaction_type != 'purchase_advance'"/>
+                <field name="requested_date" readonly="state != 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/><field name="currency_id" invisible="1"/>
+            </group>
+            <group string="Approval &amp; Disbursement">
+                <field name="approval_route"/>
+                <field name="approved_amount" readonly="state not in ('hr',)" groups="payroll.group_payroll_manager"/>
+                <field name="repayment_method"/>
+                <field name="disbursement_amount" readonly="state != 'approved'" invisible="state in ('draft', 'submitted', 'manager', 'hr', 'rejected', 'cancelled')"/>
+                <field name="disbursement_date" readonly="state != 'approved'" required="state == 'approved'" invisible="state in ('draft', 'submitted', 'manager', 'hr', 'rejected', 'cancelled')"/>
+                <field name="disbursement_reference" readonly="state != 'approved'" required="state == 'approved'" invisible="state in ('draft', 'submitted', 'manager', 'hr', 'rejected', 'cancelled')"/>
+                <field name="settlement_deadline" readonly="1" invisible="transaction_type != 'purchase_advance'"/>
+                <field name="rejection_reason" invisible="state not in ('submitted', 'manager', 'hr', 'rejected')"/>
+            </group>
+        </group>
+        <group string="Balance">
+            <group><field name="disbursed_amount"/><field name="repaid_amount"/><field name="outstanding_balance" class="fw-bold"/></group>
+            <group invisible="transaction_type != 'purchase_advance'"><field name="approved_expense_amount"/><field name="returned_amount"/><field name="payroll_recovery_amount"/><field name="writeoff_amount"/></group>
+            <group invisible="transaction_type != 'employee_loan'"><field name="scheduled_total"/><field name="installment_amount"/><field name="repayment_start_date"/><field name="writeoff_amount"/></group>
+        </group>
+        <group><field name="purpose" readonly="state != 'draft'"/></group>
+        <notebook>
+            <page string="Installments" name="installments">
+                <field name="repayment_ids" readonly="state not in ('draft', 'submitted', 'manager', 'hr')" context="{'default_loan_id': id}">
+                    <list editable="bottom" decoration-danger="state == 'overdue'" decoration-success="state == 'paid'" decoration-muted="state == 'cancelled'">
+                        <field name="kind" optional="hide"/><field name="sequence"/><field name="due_date"/><field name="payroll_period" optional="show"/>
+                        <field name="total_due" sum="Total"/><field name="original_amount" optional="hide"/><field name="paid_amount" sum="Paid"/><field name="remaining_amount" sum="Remaining"/>
+                        <field name="payment_source" optional="show"/><field name="paid_payslip_id" optional="show"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/>
+                    </list>
+                </field>
+            </page>
+            <page string="Receipts" name="receipts" invisible="transaction_type != 'purchase_advance'">
+                <field name="expense_ids" context="{'default_advance_id': id}" readonly="state not in ('disbursed', 'partially_settled', 'overdue')">
+                    <list decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                        <field name="date"/><field name="vendor"/><field name="receipt_number"/><field name="description"/><field name="amount" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/>
+                    </list>
+                </field>
+            </page>
+            <page string="Transactions" name="transactions">
+                <field name="transaction_ids" readonly="1">
+                    <list decoration-muted="reversed or reversal_of_id">
+                        <field name="date"/><field name="ledger_type"/><field name="reference"/><field name="amount" sum="Total"/><field name="installment_id" optional="show"/><field name="payslip_id" optional="show"/><field name="account_move_id" optional="show"/><field name="approved_by" optional="show"/><field name="reversed" optional="show"/><field name="reversal_of_id" optional="hide"/><field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+            </page>
+            <page string="Settlements" name="settlements" groups="hr.group_hr_user,payroll.group_payroll_user">
+                <field name="settlement_ids" readonly="1"><list><field name="date"/><field name="settlement_type"/><field name="amount"/><field name="reference"/><field name="requested_by"/><field name="approved_by"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list></field>
+            </page>
+            <page string="History" name="history">
+                <field name="extension_ids" readonly="1" invisible="transaction_type != 'purchase_advance'"><list><field name="old_deadline"/><field name="new_deadline"/><field name="reason"/><field name="approved_by"/><field name="approval_date"/><field name="state"/></list></field>
+                <field name="revision_ids" readonly="1" invisible="transaction_type != 'employee_loan'"><list><field name="reason"/><field name="new_total"/><field name="requested_by"/><field name="approved_by"/><field name="approval_date"/><field name="state"/><field name="currency_id" column_invisible="1"/></list></field>
+            </page>
+        </notebook>
+    </sheet><chatter/></form></field></record>
+
+    <record id="loan_action" model="ir.actions.act_window"><field name="name">Loans &amp; Advances</field><field name="res_model">ddfsc.employee.loan</field><field name="view_mode">list,form,pivot,graph</field><field name="search_view_id" ref="loan_search"/></record>
+    <record id="loan_overdue_action" model="ir.actions.act_window"><field name="name">Overdue &amp; Outstanding</field><field name="res_model">ddfsc.employee.loan</field><field name="view_mode">list,pivot,graph,form</field><field name="search_view_id" ref="loan_search"/><field name="context">{'search_default_open': 1, 'search_default_by_state': 1}</field></record>
+    <record id="loan_reporting_action" model="ir.actions.act_window"><field name="name">Loan Balances</field><field name="res_model">ddfsc.employee.loan</field><field name="view_mode">pivot,graph,list,form</field><field name="domain">[('state', 'in', ['approved', 'disbursed', 'partially_settled', 'overdue', 'closed', 'settled', 'written_off'])]</field></record>
+    <record id="loan_my_action" model="ir.actions.act_window"><field name="name">My Loans &amp; Advances</field><field name="res_model">ddfsc.employee.loan</field><field name="view_mode">list,form</field><field name="search_view_id" ref="loan_search"/><field name="domain">[('employee_id.user_id', '=', uid)]</field></record>
+
+    <!-- ============================================================ receipts -->
+    <record id="advance_expense_list" model="ir.ui.view"><field name="name">ddfsc.advance.expense.list</field><field name="model">ddfsc.advance.expense</field><field name="arch" type="xml">
+        <list decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"><field name="advance_id"/><field name="employee_id"/><field name="date"/><field name="vendor"/><field name="description"/><field name="amount" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list>
+    </field></record>
+    <record id="advance_expense_form" model="ir.ui.view"><field name="name">ddfsc.advance.expense.form</field><field name="model">ddfsc.advance.expense</field><field name="arch" type="xml">
+        <form string="Advance Receipt"><header>
+            <button name="action_submit" type="object" string="Submit for Review" class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+            <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'" groups="payroll.group_payroll_manager"/>
+            <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'" groups="payroll.group_payroll_manager"/>
+            <field name="state" widget="statusbar"/>
+        </header><sheet><group>
+            <group><field name="advance_id" readonly="state not in ('draft', 'rejected')"/><field name="employee_id"/><field name="date" readonly="state not in ('draft', 'rejected')"/><field name="vendor" readonly="state not in ('draft', 'rejected')"/><field name="receipt_number" readonly="state not in ('draft', 'rejected')"/></group>
+            <group><field name="description" readonly="state not in ('draft', 'rejected')"/><field name="amount" readonly="state not in ('draft', 'rejected')"/><field name="currency_id" invisible="1"/><field name="expense_account_id" groups="payroll.group_payroll_manager" readonly="state not in ('draft', 'rejected', 'submitted')"/><field name="reviewed_by"/><field name="review_date"/></group>
+        </group>
+        <group><field name="attachment_ids" widget="many2many_binary" readonly="state not in ('draft', 'rejected')"/><field name="rejection_reason" invisible="state not in ('submitted', 'rejected')" readonly="state != 'submitted'"/></group>
+        </sheet><chatter/></form>
+    </field></record>
+    <record id="advance_expense_action" model="ir.actions.act_window"><field name="name">Advance Receipts</field><field name="res_model">ddfsc.advance.expense</field><field name="view_mode">list,form</field><field name="context">{'search_default_submitted': 1}</field></record>
+    <record id="advance_expense_search" model="ir.ui.view"><field name="name">ddfsc.advance.expense.search</field><field name="model">ddfsc.advance.expense</field><field name="arch" type="xml">
+        <search><field name="advance_id"/><field name="employee_id"/><filter name="submitted" string="To Review" domain="[('state', '=', 'submitted')]"/></search>
+    </field></record>
+
+    <!-- ============================================================ settlements -->
+    <record id="loan_settlement_list" model="ir.ui.view"><field name="name">ddfsc.loan.settlement.list</field><field name="model">ddfsc.loan.settlement</field><field name="arch" type="xml">
+        <list><field name="loan_id"/><field name="employee_id"/><field name="settlement_type"/><field name="date"/><field name="amount" sum="Total"/><field name="reference"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list>
+    </field></record>
+    <record id="loan_settlement_form" model="ir.ui.view"><field name="name">ddfsc.loan.settlement.form</field><field name="model">ddfsc.loan.settlement</field><field name="arch" type="xml">
+        <form string="Settlement"><header>
+            <button name="action_submit" type="object" string="Submit" class="btn-primary" invisible="state != 'draft'"/>
+            <button name="action_approve" type="object" string="Approve &amp; Post" class="btn-primary" invisible="state != 'submitted'" groups="payroll.group_payroll_manager"/>
+            <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'" groups="payroll.group_payroll_manager"/>
+            <field name="state" widget="statusbar"/>
+        </header><sheet>
+            <div class="alert alert-info" role="alert" invisible="settlement_type != 'writeoff'">A write-off needs a reason and evidence, and must be approved by a different Finance user than the one who requested it.</div>
+            <group>
+                <group><field name="loan_id" readonly="state != 'draft'"/><field name="employee_id"/><field name="transaction_type" invisible="1"/><field name="settlement_type" readonly="state != 'draft'"/><field name="amount" readonly="state != 'draft'"/><field name="currency_id" invisible="1"/><field name="date" readonly="state != 'draft'"/><field name="reference" readonly="state != 'draft'" invisible="settlement_type in ('payroll_recovery', 'writeoff')"/></group>
+                <group><field name="recovery_start_date" invisible="settlement_type != 'payroll_recovery'" required="settlement_type == 'payroll_recovery'" readonly="state != 'draft'"/><field name="recovery_months" invisible="settlement_type != 'payroll_recovery'" readonly="state != 'draft'"/><field name="requested_by"/><field name="approved_by"/><field name="approval_date"/></group>
+            </group>
+            <group><field name="reason" readonly="state != 'draft'" required="settlement_type == 'writeoff'"/><field name="attachment_ids" widget="many2many_binary" readonly="state != 'draft'"/></group>
+            <notebook invisible="state != 'posted'"><page string="Posted">
+                <field name="transaction_ids"><list><field name="date"/><field name="ledger_type"/><field name="amount"/><field name="account_move_id"/><field name="currency_id" column_invisible="1"/></list></field>
+                <field name="installment_ids"><list><field name="sequence"/><field name="due_date"/><field name="total_due"/><field name="paid_amount"/><field name="currency_id" column_invisible="1"/><field name="state"/></list></field>
+            </page></notebook>
+        </sheet><chatter/></form>
+    </field></record>
+    <record id="loan_settlement_action" model="ir.actions.act_window"><field name="name">Settlements &amp; Write-offs</field><field name="res_model">ddfsc.loan.settlement</field><field name="view_mode">list,form</field></record>
+
+    <!-- ============================================================ deadline extension / schedule change (dialogs) -->
+    <record id="loan_deadline_extension_form" model="ir.ui.view"><field name="name">ddfsc.loan.deadline.extension.form</field><field name="model">ddfsc.loan.deadline.extension</field><field name="arch" type="xml">
+        <form string="Extend Settlement Deadline"><group><field name="loan_id" readonly="1"/><field name="new_deadline"/><field name="reason"/></group>
+            <footer><button name="action_approve" type="object" string="Approve Extension" class="btn-primary"/><button special="cancel" string="Discard"/></footer></form>
+    </field></record>
+    <record id="loan_schedule_revision_form" model="ir.ui.view"><field name="name">ddfsc.loan.schedule.revision.form</field><field name="model">ddfsc.loan.schedule.revision</field><field name="arch" type="xml">
+        <form string="Change Repayment Schedule"><sheet>
+            <group><group><field name="loan_id" readonly="1"/><field name="amount_to_schedule"/><field name="new_total"/><field name="currency_id" invisible="1"/></group><group><field name="state" readonly="1"/><field name="requested_by"/><field name="approved_by"/></group></group>
+            <group><field name="reason" readonly="state != 'draft'"/></group>
+            <field name="line_ids" readonly="state != 'draft'"><list editable="bottom"><field name="due_date"/><field name="amount" sum="Total"/><field name="currency_id" column_invisible="1"/></list></field>
+            <group string="Previous schedule" invisible="state != 'approved'"><field name="previous_schedule_display" nolabel="1" colspan="2"/></group>
+            <p class="text-muted">Paid installments are kept. Unpaid ones are replaced by the lines above, which must add up to the amount still to repay.</p>
+        </sheet>
+        <footer invisible="state != 'draft'"><button name="action_approve" type="object" string="Authorize New Schedule" class="btn-primary" groups="payroll.group_payroll_manager"/><button name="action_cancel" type="object" string="Discard"/></footer></form>
+    </field></record>
+
+    <!-- ============================================================ exit settlement -->
+    <record id="loan_exit_list" model="ir.ui.view"><field name="name">ddfsc.loan.exit.settlement.list</field><field name="model">ddfsc.loan.exit.settlement</field><field name="arch" type="xml">
+        <list><field name="employee_id"/><field name="departure_date"/><field name="method"/><field name="total_outstanding"/><field name="total_unrecovered"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list>
+    </field></record>
+    <record id="loan_exit_form" model="ir.ui.view"><field name="name">ddfsc.loan.exit.settlement.form</field><field name="model">ddfsc.loan.exit.settlement</field><field name="arch" type="xml">
+        <form string="Exit Settlement"><header>
+            <button name="action_load_balances" type="object" string="Reload Balances" invisible="state != 'draft'"/>
+            <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'draft'" groups="payroll.group_payroll_manager"/>
+            <button name="action_record_manual" type="object" string="Record Manual Settlements" invisible="state != 'approved' or method == 'final_payroll'"/>
+            <button name="action_reconcile" type="object" string="Mark Reconciled" invisible="state != 'approved'" groups="payroll.group_payroll_manager"/>
+            <button name="action_print_statement" type="object" string="Liability Statement"/>
+            <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'" groups="payroll.group_payroll_manager"/>
+            <field name="state" widget="statusbar" statusbar_visible="draft,approved,done"/>
+        </header><sheet>
+            <div class="oe_title"><h1><field name="name"/></h1></div>
+            <group>
+                <group><field name="employee_id" readonly="state != 'draft'"/><field name="departure_date" readonly="state != 'draft'"/><field name="method" readonly="state != 'draft'"/><field name="company_id" groups="base.group_multi_company"/><field name="currency_id" invisible="1"/></group>
+                <group><field name="final_basic_salary"/><field name="recovery_limit_percent"/><field name="recovery_limit"/><field name="override_reason" readonly="state != 'draft'"/></group>
+            </group>
+            <field name="line_ids" readonly="state != 'draft'"><list editable="bottom" create="false"><field name="loan_id" readonly="1"/><field name="transaction_type"/><field name="outstanding" sum="Outstanding"/><field name="payroll_amount" sum="Payroll"/><field name="manual_amount" sum="Manual"/><field name="settlement_id" optional="show"/><field name="currency_id" column_invisible="1"/></list></field>
+            <group class="oe_subtotal_footer"><field name="total_outstanding"/><field name="total_payroll"/><field name="total_manual"/><field name="total_unrecovered"/></group>
+            <group><field name="note"/><field name="attachment_ids" widget="many2many_binary"/></group>
+        </sheet><chatter/></form>
+    </field></record>
+    <record id="loan_exit_action" model="ir.actions.act_window"><field name="name">Exit Settlements</field><field name="res_model">ddfsc.loan.exit.settlement</field><field name="view_mode">list,form</field></record>
+
+    <!-- ============================================================ employee form -->
+    <record id="hr_employee_form_loans" model="ir.ui.view"><field name="name">hr.employee.form.ddfsc.loans</field><field name="model">hr.employee</field><field name="inherit_id" ref="hr.view_employee_form"/><field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="inside">
+            <button name="action_open_ddfsc_loans" type="object" class="oe_stat_button" icon="fa-money" groups="hr.group_hr_user">
+                <div class="o_stat_info"><field name="ddfsc_loan_liability" widget="monetary" class="o_stat_value"/><span class="o_stat_text">Loans &amp; Advances</span></div>
+            </button>
+        </xpath>
+    </field></record>
+
+    <!-- ============================================================ settings -->
+    <record id="res_config_settings_loan_exit" model="ir.ui.view"><field name="name">res.config.settings.ddfsc.loan.exit</field><field name="model">res.config.settings</field><field name="inherit_id" ref="payroll.res_config_settings_view_form"/><field name="arch" type="xml">
+        <xpath expr="//app[@name='payroll']" position="inside">
+            <block title="Loans &amp; Advances" id="ddfsc_loans">
+                <setting string="Final payroll recovery limit" help="Most of the final basic salary that may be deducted for loans and advances when an employee leaves (Proclamation 1156/2019 Art. 59: one third; confirm with Legal).">
+                    <field name="ddfsc_exit_recovery_percent"/>
+                </setting>
+            </block>
+        </xpath>
+    </field></record>
+
+    <!-- ============================================================ menus -->
+    <menuitem id="loan_menu" name="Loans &amp; Advances" parent="payroll.payroll_menu_root" sequence="22" groups="payroll.group_payroll_user,hr.group_hr_user"/>
+    <menuitem id="loan_all_menu" name="Loans &amp; Advances" parent="loan_menu" action="loan_action" sequence="1"/>
+    <menuitem id="loan_overdue_menu" name="Overdue &amp; Outstanding" parent="loan_menu" action="loan_overdue_action" sequence="2"/>
+    <menuitem id="advance_expense_menu" name="Advance Receipts" parent="loan_menu" action="advance_expense_action" sequence="3"/>
+    <menuitem id="loan_settlement_menu" name="Settlements &amp; Write-offs" parent="loan_menu" action="loan_settlement_action" sequence="4"/>
+    <menuitem id="loan_exit_menu" name="Exit Settlements" parent="loan_menu" action="loan_exit_action" sequence="5"/>
+    <menuitem id="loan_reporting_menu" name="Loan Balances" parent="loan_menu" action="loan_reporting_action" sequence="6" groups="payroll.group_payroll_manager"/>
+    <menuitem id="loan_type_menu" name="Loan &amp; Advance Categories" parent="payroll.payroll_menu_configuration" action="loan_type_action" sequence="30" groups="payroll.group_payroll_manager"/>
+    <menuitem id="loan_my_menu" name="My Loans &amp; Advances" parent="hr.menu_hr_root" action="loan_my_action" sequence="90" groups="base.group_user"/>
+</odoo>

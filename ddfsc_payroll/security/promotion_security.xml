@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="privilege_ddfsc_gm" model="res.groups.privilege">
+        <field name="name">General Management</field>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="payroll.module_category_payroll"/>
+    </record>
+    <record id="group_ddfsc_gm" model="res.groups">
+        <field name="name">General Manager</field>
+        <field name="privilege_id" ref="privilege_ddfsc_gm"/>
+        <field name="comment">Gives final General Manager approval on promotion and compensation requests.</field>
+        <field name="implied_ids" eval="[(4, ref('payroll.group_payroll_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="grade_company_rule" model="ir.rule"><field name="name">Job grades: company</field><field name="model_id" ref="model_ddfsc_job_grade"/><field name="global" eval="True"/><field name="domain_force">[('company_id','in',company_ids)]</field></record><record id="band_company_rule" model="ir.rule"><field name="name">Salary bands: company</field><field name="model_id" ref="model_ddfsc_salary_band"/><field name="global" eval="True"/><field name="domain_force">[('company_id','in',company_ids)]</field></record><record id="change_company_rule" model="ir.rule"><field name="name">Employee changes: company</field><field name="model_id" ref="model_ddfsc_employee_change_request"/><field name="global" eval="True"/><field name="domain_force">[('company_id','in',company_ids)]</field></record><record id="history_company_rule" model="ir.rule"><field name="name">Compensation history: company</field><field name="model_id" ref="model_ddfsc_compensation_history"/><field name="global" eval="True"/><field name="domain_force">[('company_id','in',company_ids)]</field></record></odoo>

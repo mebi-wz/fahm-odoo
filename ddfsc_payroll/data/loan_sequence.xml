@@ -1,0 +1,15 @@
+<odoo noupdate="1">
+    <record id="seq_loan" model="ir.sequence"><field name="name">Employee Loan</field><field name="code">ddfsc.employee.loan</field><field name="prefix">LOAN/%(year)s/</field><field name="padding">5</field></record>
+    <record id="seq_purchase_advance" model="ir.sequence"><field name="name">Purchase Advance</field><field name="code">ddfsc.purchase.advance</field><field name="prefix">ADV/%(year)s/</field><field name="padding">5</field></record>
+    <record id="cron_loan_overdue_reminders" model="ir.cron">
+        <field name="name">Loans &amp; advances: overdue, reminders, escalation</field>
+        <field name="model_id" ref="model_ddfsc_employee_loan"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_overdue_and_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="loan_type_staff" model="ddfsc.loan.type"><field name="name">Staff Loan</field><field name="code">STAFF_LOAN</field><field name="transaction_type">employee_loan</field></record>
+    <record id="loan_type_purchase_advance" model="ddfsc.loan.type"><field name="name">Purchase Advance</field><field name="code">PURCHASE_ADV</field><field name="transaction_type">purchase_advance</field><field name="approval_route">hr_finance</field><field name="maximum_months_basic">0</field></record>
+</odoo>

@@ -1,0 +1,8 @@
+<odoo>
+    <!-- Deductions filled from approved loan installments and advance recoveries (never typed by hand). -->
+    <record id="rule_loan_repayment" model="hr.salary.rule"><field name="name">Loan Repayment</field><field name="code">LOAN_DED</field><field name="sequence">141</field><field name="category_id" ref="category_deduction"/><field name="condition_select">none</field><field name="amount_select">code</field><field name="amount_python_compute">result = -(inputs.LOAN_DED and inputs.LOAN_DED.amount or 0.0)</field></record>
+    <record id="rule_advance_recovery" model="hr.salary.rule"><field name="name">Purchase Advance Recovery</field><field name="code">ADV_REC</field><field name="sequence">142</field><field name="category_id" ref="category_deduction"/><field name="condition_select">none</field><field name="amount_select">code</field><field name="amount_python_compute">result = -(inputs.ADV_REC and inputs.ADV_REC.amount or 0.0)</field></record>
+    <record id="input_loan_repayment" model="hr.rule.input"><field name="name">Loan Repayment</field><field name="code">LOAN_DED</field><field name="input_id" ref="rule_loan_repayment"/></record>
+    <record id="input_advance_recovery" model="hr.rule.input"><field name="name">Purchase Advance Recovery</field><field name="code">ADV_REC</field><field name="input_id" ref="rule_advance_recovery"/></record>
+    <function model="ddfsc.ethiopian.tax.band" name="ensure_salary_rule_templates"/>
+</odoo>
