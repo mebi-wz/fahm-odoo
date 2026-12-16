@@ -60,5 +60,45 @@
             </field>
             <field name="groups" eval="[Command.link(ref('stock.group_stock_user'))]"/>
         </record>
+
+        <!-- Settings administrators are never limited to their branch: without this, an admin
+             who has a branch assigned cannot create a new warehouse (its operation types
+             belong to a warehouse that is not in their list yet). -->
+        <record id="rule_stock_picking_type_warehouse_admin" model="ir.rule">
+            <field name="name">Administrator: all warehouses (stock.picking.type)</field>
+            <field name="model_id" search="[('model', '=', 'stock.picking.type')]" model="ir.model"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+        <record id="rule_stock_location_transfer_warehouse_admin" model="ir.rule">
+            <field name="name">Administrator: all warehouses (stock.location.transfer)</field>
+            <field name="model_id" search="[('model', '=', 'stock.location.transfer')]" model="ir.model"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+        <record id="rule_stock_picking_warehouse_admin" model="ir.rule">
+            <field name="name">Administrator: all warehouses (stock.picking)</field>
+            <field name="model_id" search="[('model', '=', 'stock.picking')]" model="ir.model"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+        <record id="rule_stock_quant_warehouse_admin" model="ir.rule">
+            <field name="name">Administrator: all warehouses (stock.quant)</field>
+            <field name="model_id" search="[('model', '=', 'stock.quant')]" model="ir.model"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+        <record id="rule_stock_move_line_warehouse_admin" model="ir.rule">
+            <field name="name">Administrator: all warehouses (stock.move.line)</field>
+            <field name="model_id" search="[('model', '=', 'stock.move.line')]" model="ir.model"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
+        <record id="rule_stock_move_warehouse_admin" model="ir.rule">
+            <field name="name">Administrator: all warehouses (stock.move)</field>
+            <field name="model_id" search="[('model', '=', 'stock.move')]" model="ir.model"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        </record>
     </data>
 </odoo>

@@ -5,6 +5,7 @@
         <field name="name">purchase.order.form.local.rfq</field>
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">20</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_ref']" position="after">
                 <field name="local_rfq_id" string="Local RFQ" readonly="1" invisible="not local_rfq_id"/>
