@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sequences -->
+    <record id="seq_workshop_used_part_receive" model="ir.sequence">
+        <field name="name">Used Part Reception</field>
+        <field name="code">workshop.used.part.receive</field>
+        <field name="prefix">UPR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_workshop_used_part_issue" model="ir.sequence">
+        <field name="name">Used Part Issuance</field>
+        <field name="code">workshop.used.part.issue</field>
+        <field name="prefix">UPI/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Used Part Store Views -->
+    <record id="view_workshop_used_part_store_tree" model="ir.ui.view">
+        <field name="name">workshop.used.part.store.tree</field>
+        <field name="model">workshop.used.part.store</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_store_kanban" model="ir.ui.view">
+        <field name="name">workshop.used.part.store.kanban</field>
+        <field name="model">workshop.used.part.store</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div><field name="branch_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_store_form" model="ir.ui.view">
+        <field name="name">workshop.used.part.store.form</field>
+        <field name="model">workshop.used.part.store</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="branch_id"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Used Part Inventory Views -->
+    <record id="view_workshop_used_part_tree" model="ir.ui.view">
+        <field name="name">workshop.used.part.tree</field>
+        <field name="model">workshop.used.part</field>
+        <field name="arch" type="xml">
+            <list create="true" edit="true">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="store_id"/>
+                <field name="uom_id"/>
+                <field name="branch_id"/>
+                <field name="quantity" sum="Total Quantity"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_kanban" model="ir.ui.view">
+        <field name="name">workshop.used.part.kanban</field>
+        <field name="model">workshop.used.part</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="store_id">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="quantity"/>
+                <field name="store_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div class="text-muted"><field name="code"/></div>
+                                <div class="mt-2">
+                                    <span class="badge rounded-pill text-bg-info">Qty: <field name="quantity"/></span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_form" model="ir.ui.view">
+        <field name="name">workshop.used.part.form</field>
+        <field name="model">workshop.used.part</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="store_id"/>
+                            <field name="uom_id"/>
+                            <field name="branch_id"/>
+                            <field name="quantity"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Reception Views -->
+    <record id="view_workshop_used_part_receive_tree" model="ir.ui.view">
+        <field name="name">workshop.used.part.receive.tree</field>
+        <field name="model">workshop.used.part.receive</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-success="state == 'confirmed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="job_id"/>
+                <field name="received_by_id"/>
+                <field name="branch_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_receive_kanban" model="ir.ui.view">
+        <field name="name">workshop.used.part.receive.kanban</field>
+        <field name="model">workshop.used.part.receive</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="job_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div><field name="job_id"/></div>
+                                <div class="text-muted"><field name="date"/></div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="state" widget="label_selection" options="{'classes': {'draft': 'default', 'pending': 'info', 'approved': 'success', 'confirmed': 'primary', 'rejected': 'danger'}}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_receive_form" model="ir.ui.view">
+        <field name="name">workshop.used.part.receive.form</field>
+        <field name="model">workshop.used.part.receive</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit for Approval" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="not is_approver or state != 'pending'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-secondary" invisible="not is_approver or state != 'pending'"/>
+                    <button name="action_confirm" string="Confirm Reception" type="object" class="oe_highlight" invisible="state != 'approved'"/>
+                    <button name="%(workshop_management.action_report_used_part_receive)d" string="Print Voucher" type="action" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,confirmed"/>
+                </header>
+                <sheet>
+                    <field name="is_approver" invisible="1"/>
+                    <field name="approval_request_id" invisible="1"/>
+                    <div class="row">
+                        <field name="step_progress" widget="html" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="job_id" readonly="state == 'confirmed'"/>
+                            <field name="date" readonly="state == 'confirmed'"/>
+                            <field name="plate_no"/>
+                        </group>
+                        <group>
+                            <field name="received_by_id" readonly="state == 'confirmed'"/>
+                            <field name="branch_id"/>
+                            <field name="customer_id" string="Customer Name"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parts Recieved">
+                            <field name="line_ids" readonly="state == 'confirmed'">
+                                <list editable="bottom">
+                                    <field name="part_id" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                    <field name="uom_id" string="Unit of Mass"/>
+                                    <field name="quantity_requested"/>
+                                    <field name="quantity" string="Quantity Issued"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Issuance Views -->
+    <record id="view_workshop_used_part_issue_tree" model="ir.ui.view">
+        <field name="name">workshop.used.part.issue.tree</field>
+        <field name="model">workshop.used.part.issue</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'" decoration-success="state == 'confirmed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="job_id"/>
+                <field name="issued_by_id"/>
+                <field name="branch_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_issue_kanban" model="ir.ui.view">
+        <field name="name">workshop.used.part.issue.kanban</field>
+        <field name="model">workshop.used.part.issue</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="job_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div><field name="job_id"/></div>
+                                <div class="text-muted"><field name="date"/></div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="state" widget="label_selection" options="{'classes': {'draft': 'default', 'pending': 'info', 'approved': 'success', 'confirmed': 'primary', 'rejected': 'danger'}}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_workshop_used_part_issue_form" model="ir.ui.view">
+        <field name="name">workshop.used.part.issue.form</field>
+        <field name="model">workshop.used.part.issue</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit for Approval" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="not is_approver or state != 'pending'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-secondary" invisible="not is_approver or state != 'pending'"/>
+                    <button name="action_confirm" string="Confirm Issuance" type="object" class="oe_highlight" invisible="state != 'approved'"/>
+                    <button name="%(workshop_management.action_report_used_part_issue)d" string="Print Voucher" type="action" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,confirmed"/>
+                </header>
+                <sheet>
+                    <field name="is_approver" invisible="1"/>
+                    <field name="approval_request_id" invisible="1"/>
+                    <div class="row">
+                        <field name="step_progress" widget="html" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="job_id" readonly="state == 'confirmed'"/>
+                            <field name="date" readonly="state == 'confirmed'"/>
+                            <field name="plate_no"/>
+                        </group>
+                        <group>
+                            <field name="issued_by_id" readonly="state == 'confirmed'"/>
+                            <field name="branch_id"/>
+                            <field name="customer_id" string="Customer Name"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parts Issued">
+                            <field name="line_ids" readonly="state == 'confirmed'">
+                                <list editable="bottom">
+                                    <field name="part_id" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                    <field name="uom_id" string="Unit"/>
+                                    <field name="quantity_requested"/>
+                                    <field name="quantity" string="Quantity Issued"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_workshop_used_part_store" model="ir.actions.act_window">
+        <field name="name">Used Part Stores</field>
+        <field name="res_model">workshop.used.part.store</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <record id="action_workshop_used_part" model="ir.actions.act_window">
+        <field name="name">Used Part Inventory</field>
+        <field name="res_model">workshop.used.part</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <record id="action_workshop_used_part_receive" model="ir.actions.act_window">
+        <field name="name">Used Part Reception</field>
+        <field name="res_model">workshop.used.part.receive</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <record id="action_workshop_used_part_issue" model="ir.actions.act_window">
+        <field name="name">Used Part Issuance</field>
+        <field name="res_model">workshop.used.part.issue</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="category_maintenance" model="ir.module.category">
+        <field name="name">Maintenance</field>
+        <field name="description">Roles for the maintenance of the company's machines and vehicles.</field>
+        <field name="sequence">12</field>
+    </record>
+    <record id="privilege_maint_user" model="res.groups.privilege">
+        <field name="name">Maintenance: Requester</field>
+        <field name="category_id" ref="category_maintenance"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="privilege_maint_technician" model="res.groups.privilege">
+        <field name="name">Maintenance: Technician</field>
+        <field name="category_id" ref="category_maintenance"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="privilege_maint_manager" model="res.groups.privilege">
+        <field name="name">Maintenance: Manager</field>
+        <field name="category_id" ref="category_maintenance"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="group_maint_user" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_maint_user"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Reports breakdowns and requests maintenance for an asset, and follows the requests.</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="group_maint_technician" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_maint_technician"/>
+        <field name="implied_ids" eval="[(4, ref('group_maint_user')), (4, ref('stock.group_stock_user'))]"/>
+        <field name="comment">Carries out the tasks assigned to them, records the hours and the spare parts used.</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="group_maint_manager" model="res.groups">
+        <field name="name">Allowed</field>
+        <field name="privilege_id" ref="privilege_maint_manager"/>
+        <field name="implied_ids" eval="[(4, ref('group_maint_technician'))]"/>
+        <field name="comment">Plans and assigns maintenance, manages assets, preventive charts and the configuration.</field>
+        <field name="sequence">1</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Multi-company -->
+    <record id="rule_maint_asset_company" model="ir.rule">
+        <field name="name">Maintenance asset: multi-company</field>
+        <field name="model_id" ref="model_fahm_maint_asset"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maint_order_company" model="ir.rule">
+        <field name="name">Maintenance order: multi-company</field>
+        <field name="model_id" ref="model_fahm_maint_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maint_task_company" model="ir.rule">
+        <field name="name">Maintenance task: multi-company</field>
+        <field name="model_id" ref="model_fahm_maint_task"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maint_request_company" model="ir.rule">
+        <field name="name">Maintenance material request: multi-company</field>
+        <field name="model_id" ref="model_fahm_maint_request"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_maint_part_company" model="ir.rule">
+        <field name="name">Maintenance spare part: multi-company</field>
+        <field name="model_id" ref="model_fahm_maint_part"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- A technician only updates the tasks assigned to them (managers update every task) -->
+    <record id="rule_maint_task_technician" model="ir.rule">
+        <field name="name">Maintenance task: technicians update their own tasks</field>
+        <field name="model_id" ref="model_fahm_maint_task"/>
+        <field name="domain_force">['|', ('technician_id', '=', False), ('technician_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_maint_technician'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_maint_task_manager" model="ir.rule">
+        <field name="name">Maintenance task: managers update every task</field>
+        <field name="model_id" ref="model_fahm_maint_task"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_maint_manager'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

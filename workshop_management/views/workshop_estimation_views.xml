@@ -1,0 +1,93 @@
+<odoo>
+    <record id="view_workshop_estimation_tree" model="ir.ui.view">
+        <field name="name">workshop.estimation.tree</field>
+        <field name="model">workshop.estimation</field>
+        <field name="arch" type="xml">
+            <list string="Estimations">
+                <field name="name"/>
+                <field name="date_estimation"/>
+                <field name="workshop_order_id"/>
+                <field name="partner_id"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'" decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_estimation_form" model="ir.ui.view">
+        <field name="name">workshop.estimation.form</field>
+        <field name="model">workshop.estimation</field>
+        <field name="arch" type="xml">
+            <form string="Estimation">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm (Freeze)" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'confirmed'"/>
+                    <button name="action_draft" type="object" string="Set to Draft" invisible="state != 'cancelled'"/>
+
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" widget="res_partner_many2one" context="{'res_partner_search_mode': 'customer', 'show_address': 1, 'show_vat': True}" options='{"always_reload": True}' readonly="state != 'draft'"/>
+                            <field name="workshop_order_id" readonly="state != 'draft'"/>
+                            <field name="vehicle_id"/>
+                        </group>
+                        <group>
+                            <field name="date_estimation" readonly="state != 'draft'"/>
+                            <field name="validity_date" readonly="state != 'draft'"/>
+                            <field name="payment_term_id" options="{'no_open': True, 'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="user_id" widget="many2one_avatar_user" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="branch_id" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Estimation Lines" name="order_lines">
+                            <field name="estimation_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="price_unit"/>
+                                    <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('type_tax_use','=','sale'), ('company_id','=',parent.company_id)]"/>
+                                    <field name="price_subtotal" sum="Untaxed Total"/>
+                                    <field name="price_total" sum="Total"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="product_id"/>
+                                        <field name="name"/>
+                                        <group>
+                                            <field name="product_uom_qty"/>
+                                            <field name="price_unit"/>
+                                            <field name="tax_ids" widget="many2many_tags"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                            <group name="note_group" col="6" class="mt-2 mt-md-0">
+                                <group class="oe_subtotal_footer oe_right" colspan="2" name="estimation_total">
+                                    <field name="amount_untaxed" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <field name="amount_tax" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="amount_total"/>
+                                    </div>
+                                    <field name="amount_total" nolabel="1" class="oe_subtotal_footer_separator" widget='monetary' options="{'currency_field': 'currency_id'}"/>
+                                </group>
+                                <div class="oe_clear"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,119 @@
+<odoo>
+    <!-- Simplified Tree View for Quick Job Orders -->
+    <record id="view_workshop_order_quick_tree" model="ir.ui.view">
+        <field name="name">workshop.order.quick.tree</field>
+        <field name="model">workshop.order</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Quick Job Orders">
+                <field name="name" readonly="1"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="quick_labor_hours" string="Labor Hours"/>
+                <field name="hourly_rate"/>
+                <field name="total_bill"/>
+                <field name="mrcv_count" string="MRCVs"/>
+                <field name="status"/>
+                <field name="branch_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Simplified Form View for Quick Job Orders -->
+    <record id="view_workshop_order_quick_form" model="ir.ui.view">
+        <field name="name">workshop.order.quick.form</field>
+        <field name="model">workshop.order</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Quick Job Order">
+                <header>
+                    <!-- Step 1: Generate an estimation before creating MRCVs -->
+                    <button name="action_quick_create_proforma"
+                            string="Send Estimation"
+                            type="object"
+                            class="oe_highlight btn-primary"
+                            invisible="mrcv_count > 0 or status == 'closed'"/>
+                    <!-- Step 2: Create MRCVs & draft deliveries -->
+                    <button name="action_quick_process"
+                            string="Create MRCVs &amp; Deliveries"
+                            type="object"
+                            class="btn-primary"
+                            invisible="mrcv_count != 0 or status == 'closed'"/>
+                    <!-- Step 3: Finalize Sale & Close (once all MRCVs are issued) -->
+                    <button name="action_quick_create_sale"
+                            string="Proceed to Sale &amp; Close"
+                            type="object"
+                            class="oe_highlight btn-success"
+                            invisible="mrcv_count == 0 or all_mrcvs_issued == False or status == 'closed'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="created,proforma,closed"/>
+                </header>
+                <sheet>
+                    <!-- Smart Buttons -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_quick_mrcvs"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-exchange"
+                                invisible="mrcv_count == 0">
+                            <field name="mrcv_count" widget="statinfo" string="MRCVs"/>
+                        </button>
+                        <button name="action_view_sale_order"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-usd"
+                                invisible="sale_order_id == False">
+                            <field name="sale_order_id" widget="statinfo" string="Sale Order"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group col="2">
+                        <group string="Basic Information">
+                            <field name="customer_id" required="1" readonly="mrcv_count != 0"/>
+                            <field name="vehicle_id" domain="[('customer_id', '=', customer_id)]" context="{'default_customer_id': customer_id}" readonly="mrcv_count != 0"/>
+                            <field name="description" placeholder="Describe the job..." readonly="mrcv_count != 0"/>
+                        </group>
+                        <group string="Configuration &amp; Pricing">
+                            <field name="branch_id" readonly="1" force_save="1"/>
+                            <field name="quick_labor_hours" string="Labor Hours" readonly="mrcv_count != 0"/>
+                            <field name="hourly_rate" readonly="mrcv_count != 0"/>
+                            <field name="all_mrcvs_issued" invisible="1"/>
+                            <field name="sale_order_id" readonly="1" invisible="sale_order_id == False"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Materials / Parts">
+                            <field name="quick_material_line_ids" readonly="mrcv_count != 0" context="{'default_branch_id': branch_id}">
+                                <list editable="bottom">
+                                    <field name="allowed_product_ids" column_invisible="True"/>
+                                    <field name="warehouse_id" required="1" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                    <field name="product_id" required="1" domain="[('id', 'in', allowed_product_ids)]"/>
+                                    <field name="quantity" required="1"/>
+                                    <field name="workshop_stock_qty" string="Workshop Stock" optional="show" decoration-danger="workshop_stock_qty &lt; 0"/>
+                                    <field name="is_workshop_stock_negative" column_invisible="True"/>
+                                    <field name="uom_id" readonly="1" force_save="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Window Action for Quick Job Orders -->
+    <record id="action_workshop_quick_order" model="ir.actions.act_window">
+        <field name="name">Quick Job Orders</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_quick_job', '=', True)]</field>
+        <field name="context">{'default_is_quick_job': True}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_workshop_order_quick_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_workshop_order_quick_form')})]"/>
+    </record>
+</odoo>

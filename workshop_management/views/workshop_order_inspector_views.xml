@@ -1,0 +1,153 @@
+<odoo>
+    <!-- Inspector Form View -->
+    <record id="view_workshop_order_inspector_form" model="ir.ui.view">
+        <field name="name">workshop.order.inspector.form</field>
+        <field name="model">workshop.order</field>
+        <field name="arch" type="xml">
+            <form string="Job Inspection">
+                <header>
+                    <button name="action_mark_image_taken" string="Image Taken" type="object" class="oe_highlight" invisible="status != 'inspector'"/>
+                    <button name="action_fetch_pms_tasks" string="Fetch PMS Tasks" type="object" invisible="status not in ('created', 'inspector', 'image_taken')"/>
+                    <button name="action_mark_pms_checked" string="PMS Checked" type="object" class="oe_highlight" invisible="status != 'image_taken'"/>
+                    <button name="action_mark_final_inspected" string="Final Inspection Done" type="object" class="oe_highlight" invisible="status != 'finished'"/>
+                    <button name="action_return_to_technical" string="Return to Technical Manager" type="object" class="btn-danger" invisible="status != 'finished'"/>
+                    <button name="action_view_job_details" string="Job Details" type="object" icon="fa-eye"
+                            groups="workshop_management.group_workshop_inspector,workshop_management.group_workshop_section_manager,workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_mechanic,workshop_management.group_workshop_manager"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="type_work" readonly="1"/>
+                            <field name="customer_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_id" readonly="1"/>
+                            <field name="vehicle_type" invisible="1"/>
+                            <field name="vehicle_meter_type" invisible="1"/>
+                            <field name="reading_km" readonly="status not in ('created', 'inspector')" invisible="vehicle_meter_type == 'hours'"/>
+                            <field name="machine_hours" readonly="status not in ('created', 'inspector')" invisible="vehicle_meter_type == 'odometer'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="📸 Initial Inspection">
+                            <group>
+                                <field name="inspection_section" widget="vehicle_inspection_diagram" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="📦 Outsourcing Details" name="outsourcing" invisible="not is_outsourced and not is_outsource_requested">
+                            <group col="2">
+                                <group string="Outsource Status &amp; Request">
+                                    <field name="is_outsource_requested" readonly="1"/>
+                                    <field name="outsource_status" readonly="1"/>
+                                    <field name="outsource_requested_by" readonly="1" invisible="not is_outsource_requested"/>
+                                    <field name="outsource_request_date" readonly="1" invisible="not is_outsource_requested"/>
+                                    <field name="outsource_request_reason" readonly="1" invisible="not is_outsource_requested"/>
+                                    <field name="is_outsourced" readonly="1"/>
+                                </group>
+                                <group string="Outsource Costing &amp; Documents" invisible="not is_outsourced">
+                                    <field name="outsourced_cost" readonly="1"/>
+                                    <field name="outsource_margin" readonly="1"/>
+                                    <field name="outsourced_price" readonly="1"/>
+                                    <field name="outsource_attachment_filename" invisible="1"/>
+                                    <field name="outsource_attachment" filename="outsource_attachment_filename" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="🛠 Tasks">
+                            <field name="task_ids" readonly="status in ('finished', 'inspected', 'closed')">
+                                <list editable="bottom" create="1" delete="1">
+                                    <field name="description"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="🧰 Accessories">
+                            <field name="accessory_line_ids" readonly="status != 'created'">
+                                <list editable="bottom">
+                                    <field name="accessory_id"/>
+                                    <field name="status" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="📊 PMS Charts" name="pms_charts">
+                            <field name="show_pms_warning" invisible="1"/>
+                            <field name="nearest_pms_interval" invisible="1"/>
+                            <field name="selected_pms_interval" invisible="1"/>
+                            <div class="alert alert-warning" role="alert" invisible="not show_pms_warning">
+                                <strong>Warning:</strong> You have selected <field name="selected_pms_interval" class="oe_inline fw-bold"/>, which is different from the nearest interval of <field name="nearest_pms_interval" class="oe_inline fw-bold"/> based on the current reading.
+                                <br/><br/>
+                                <button name="action_proceed_pms_replacement" type="object" string="Proceed &amp; Replace Tasks" class="btn btn-warning"/>
+                            </div>
+                            <field name="pms_chart_html" nolabel="1" widget="pms_chart" sanitize="False" readonly="1"/>
+                        </page>
+                        <page string="🏁 Final Inspection" invisible="status not in ('finished', 'inspected', 'closed')">
+                           
+                            <group readonly="status in ('inspected', 'closed')">
+                                <field name="final_reading_km" readonly="status in ('inspected', 'closed')" invisible="vehicle_meter_type == 'hours'"/>
+                                <field name="final_machine_hours" readonly="status in ('inspected', 'closed')" invisible="vehicle_meter_type == 'odometer'"/>
+                            </group>
+                            <group>
+                                <field name="final_inspection_section" widget="vehicle_inspection_diagram" options="{'image_model': 'workshop.order.final.image'}" nolabel="1"/>
+                            </group>
+                        </page>
+                        <page string="🔍 Inspection Report">
+                            <!-- Editable throughout the inspector's queue (inspector, image_taken, finished);
+                                 locked only once the job has been inspected or closed. -->
+                            <group>
+                                <field name="missing_parts" readonly="status in ('inspected', 'closed', 'proforma', 'invoiced')"/>
+                                <field name="remark" readonly="status in ('inspected', 'closed', 'proforma', 'invoiced')"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Dedicated Form View for Car Diagram Image Capture -->
+    <record id="view_workshop_order_image_capture_form" model="ir.ui.view">
+        <field name="name">workshop.order.image.capture.form</field>
+        <field name="model">workshop.order.image</field>
+        <field name="arch" type="xml">
+            <form string="Capture Image">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" nolabel="1"/></h1>
+                    </div>
+                    <group>
+                        <field name="image" widget="capture_image" nolabel="1" class="w-100"/>
+                    </group>
+                    <footer>
+                        <button string="📸 Save &amp; Close" class="btn-primary" special="save" data-hotkey="q"/>
+                        <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_workshop_order_final_image_capture_form" model="ir.ui.view">
+        <field name="name">workshop.order.final.image.capture.form</field>
+        <field name="model">workshop.order.final.image</field>
+        <field name="arch" type="xml">
+            <form string="Capture Final Image">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" nolabel="1"/></h1>
+                    </div>
+                    <group>
+                        <field name="image" widget="capture_image" nolabel="1" class="w-100"/>
+                    </group>
+                    <footer>
+                        <button string="📸 Save &amp; Close" class="btn-primary" special="save" data-hotkey="q"/>
+                        <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

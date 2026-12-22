@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Duty Log Views -->
+    <record id="view_workshop_duty_log_tree" model="ir.ui.view">
+        <field name="name">workshop.duty.log.list</field>
+        <field name="model">workshop.duty.log</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" sample="1">
+                <field name="technician_id"/>
+                <field name="date"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="duration" widget="float_time" sum="Total Duty Hours"/>
+                <field name="remark"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_duty_log_form" model="ir.ui.view">
+        <field name="name">workshop.duty.log.form</field>
+        <field name="model">workshop.duty.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="technician_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="duration" widget="float_time"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="remark"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Performance Report Views -->
+    <record id="view_workshop_report_performance_pivot" model="ir.ui.view">
+        <field name="name">workshop.report.performance.pivot</field>
+        <field name="model">workshop.report.performance</field>
+        <field name="arch" type="xml">
+            <pivot string="Technician Performance" sample="1">
+                <field name="technician_id" type="row"/>
+                <field name="date" interval="day" type="col"/>
+                <field name="actual_hours" type="measure" string="Actual (Hrs)"/>
+                <field name="std_hours" type="measure" string="STD (Hrs)"/>
+                <field name="duty_hours" type="measure" string="Attendance (Hrs)"/>
+                <field name="off_hours" type="measure" string="Off (Hrs)"/>
+                <field name="efficiency" type="measure" string="Efficiency (%)"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_workshop_report_performance_graph" model="ir.ui.view">
+        <field name="name">workshop.report.performance.graph</field>
+        <field name="model">workshop.report.performance</field>
+        <field name="arch" type="xml">
+            <graph string="Technician Performance" type="bar" sample="1">
+                <field name="technician_id"/>
+                <field name="efficiency" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_workshop_report_performance_search" model="ir.ui.view">
+        <field name="name">workshop.report.performance.search</field>
+        <field name="model">workshop.report.performance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="technician_id"/>
+                <field name="branch_id"/>
+                <filter string="Today" name="today" domain="[('date', '=', context_today().strftime('%%Y-%%m-%%d'))]"/>
+                <filter string="This Week" name="this_week" domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%%Y-%%m-%%d'))]"/>
+                <filter string="This Month" name="this_month" domain="[('date', '&gt;=', context_today().strftime('%%Y-%%m-01'))]"/>
+                <group expand="1" string="Group By">
+                    <filter string="Technician" name="group_tech" context="{'group_by': 'technician_id'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_workshop_report_branch" model="ir.ui.view">
+        <field name="name">workshop.order.branch.dashboard</field>
+        <field name="model">workshop.order</field>
+        <field name="arch" type="xml">
+            <graph string="Branch Job Overview" type="bar" sample="1">
+                <field name="branch_id"/>
+                <field name="job_open_date" interval="day"/>
+                <field name="total_bill" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_workshop_branch_dashboard" model="ir.actions.act_window">
+        <field name="name">Branch Performance</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="view_id" ref="action_workshop_report_branch"/>
+        <field name="context">{'search_default_group_branch': 1}</field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_workshop_duty_log" model="ir.actions.act_window">
+        <field name="name">Daily Attendance (Duty Log)</field>
+        <field name="res_model">workshop.duty.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record technician on-duty and off-duty times here.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_workshop_report_performance" model="ir.actions.act_window">
+        <field name="name">Technician Performance Dashboard</field>
+        <field name="res_model">workshop.report.performance</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="search_view_id" ref="view_workshop_report_performance_search"/>
+        <field name="context">{'search_default_group_tech': 1, 'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Management insights!
+            </p><p>
+                Analyze efficiency, actual hours vs standard time, and off-duty periods.
+            </p>
+        </field>
+    </record>
+</odoo>

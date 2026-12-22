@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="workshop_management.WorkshopTimer" owl="1">
+        <t t-if="props.compact">
+            <span t-attf-class="badge rounded-pill {{ ongoing ? 'text-bg-success' : 'text-bg-secondary' }}" style="font-family: monospace; font-size: 13px; font-weight: bold; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;">
+                <i t-attf-class="fa fa-clock-o {{ ongoing ? 'fa-spin' : '' }}"/>
+                <span t-esc="durationFormatted"/>
+            </span>
+        </t>
+        <t t-else="">
+            <div class="o_workshop_watch_container">
+                 <div t-attf-class="o_workshop_watch {{ mode == 'idle' ? 'o_workshop_watch--idle' : '' }}">
+                     <div class="o_workshop_watch_crown"></div>
+                     <div class="o_workshop_watch_side_button"></div>
+                     <div class="o_workshop_watch_screen">
+                         <div t-if="ongoing" t-attf-class="o_workshop_watch_active_dot {{ mode == 'idle' ? 'o_workshop_watch_active_dot--amber' : '' }}"></div>
+                         <div class="o_workshop_watch_label" t-esc="label"/>
+                         <div class="o_workshop_watch_timer">
+                             <span t-esc="durationFormatted"/>
+                         </div>
+                     </div>
+                 </div>
+            </div>
+        </t>
+    </t>
+
+    <t t-name="workshop_management.WorkshopTimerField" owl="1">
+        <WorkshopTimer value="value" ongoing="ongoing" timerStart="timerStart" label="label" mode="mode"/>
+    </t>
+
+    <t t-name="workshop_management.WorkshopIdleTimerField" owl="1">
+        <WorkshopTimer value="value" ongoing="ongoing" timerStart="timerStart" label="label" mode="mode"/>
+    </t>
+
+    <t t-name="workshop_management.WorkshopTimerCompactField" owl="1">
+        <WorkshopTimer value="value" ongoing="ongoing" timerStart="timerStart" label="label" mode="mode" compact="true"/>
+    </t>
+</templates>

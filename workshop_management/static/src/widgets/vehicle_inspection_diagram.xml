@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="workshop_management.VehicleInspectionDiagram">
+        <div class="vehicle-inspection-widget">
+            <!-- Header Banner -->
+            <div class="vid-description-banner" t-att-class="{ 'vid-active': state.activeZoneId, 'vid-final-stage': isFinal }">
+                <div class="vid-stage-badge" t-if="isFinal">FINAL</div>
+                <i class="fa fa-camera vid-desc-icon" t-if="state.activeZoneId"/>
+                <i class="fa fa-hand-pointer-o vid-desc-icon" t-if="!state.activeZoneId"/>
+                <span class="vid-desc-text">
+                    <t t-if="isFinal">[Final] </t>
+                    <t t-esc="state.description"/>
+                </span>
+            </div>
+
+            <div class="vid-main-layout">
+                <!-- Car Diagram -->
+                <div class="vid-car-container">
+                    <t t-if="!isMachine">
+                        <svg viewBox="0 0 400 700" class="vid-car-svg" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Car body outline -->
+                            <path class="vid-car-body" d="
+                                M 120,80
+                                Q 120,40 200,30
+                                Q 280,40 280,80
+                                L 290,140
+                                Q 310,160 310,200
+                                L 315,420
+                                Q 315,500 310,520
+                                L 300,580
+                                Q 300,640 280,660
+                                Q 240,680 200,680
+                                Q 160,680 120,660
+                                Q 100,640 100,580
+                                L 90,520
+                                Q 85,500 85,420
+                                L 90,200
+                                Q 90,160 110,140
+                                Z
+                            " />
+                            <!-- Windshield -->
+                            <path class="vid-car-glass" d="M 140,145 L 135,210 L 265,210 L 260,145 Q 200,120 140,145" />
+                            <path class="vid-car-glass" d="M 140,540 L 135,590 Q 200,610 265,590 L 260,540 Z" />
+
+                            <!-- FRONT zone -->
+                            <g t-on-click="() => this.onZoneClick(zones[0])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('front'), 'vid-zone-captured': isCaptured('front') }">
+                                <rect x="115" y="30" width="170" height="105" rx="20" class="vid-zone-area"/>
+                                <text x="200" y="72" class="vid-zone-label">FRONT</text>
+                            </g>
+
+                            <!-- DASHBOARD -->
+                            <g t-on-click="() => this.onZoneClick(zones[4])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('dashboard'), 'vid-zone-captured': isCaptured('dashboard') }">
+                                <rect x="130" y="145" width="140" height="70" rx="8" class="vid-zone-area"/>
+                                <text x="200" y="185" class="vid-zone-label">DASHBOARD</text>
+                            </g>
+
+                            <!-- FRONT SEAT -->
+                            <g t-on-click="() => this.onZoneClick(zones[5])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('front_seat'), 'vid-zone-captured': isCaptured('front_seat') }">
+                                <rect x="115" y="225" width="170" height="110" rx="8" class="vid-zone-area"/>
+                                <text x="200" y="280" class="vid-zone-label">FRONT SEAT</text>
+                            </g>
+
+                            <!-- LEFT SIDE -->
+                            <g t-on-click="() => this.onZoneClick(zones[2])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('left'), 'vid-zone-captured': isCaptured('left') }">
+                                <rect x="70" y="200" width="40" height="300" rx="8" class="vid-zone-area"/>
+                                <text x="90" y="360" class="vid-zone-label vid-zone-label-v" transform="rotate(-90, 90, 360)">LEFT SIDE</text>
+                            </g>
+
+                            <!-- RIGHT SIDE -->
+                            <g t-on-click="() => this.onZoneClick(zones[3])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('right'), 'vid-zone-captured': isCaptured('right') }">
+                                <rect x="290" y="200" width="40" height="300" rx="8" class="vid-zone-area"/>
+                                <text x="310" y="360" class="vid-zone-label vid-zone-label-v" transform="rotate(90, 310, 360)">RIGHT SIDE</text>
+                            </g>
+
+                            <!-- REAR SEAT -->
+                            <g t-on-click="() => this.onZoneClick(zones[6])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('rear_seat'), 'vid-zone-captured': isCaptured('rear_seat') }">
+                                <rect x="115" y="380" width="170" height="110" rx="8" class="vid-zone-area"/>
+                                <text x="200" y="435" class="vid-zone-label">REAR SEAT</text>
+                            </g>
+
+                            <!-- REAR -->
+                            <g t-on-click="() => this.onZoneClick(zones[1])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('rear'), 'vid-zone-captured': isCaptured('rear') }">
+                                <rect x="115" y="540" width="170" height="140" rx="20" class="vid-zone-area"/>
+                                <text x="200" y="610" class="vid-zone-label">REAR</text>
+                            </g>
+                        </svg>
+                    </t>
+                    <t t-else="">
+                        <svg viewBox="0 0 400 700" class="vid-car-svg" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Machine Body -->
+                            <rect x="100" y="200" width="200" height="300" rx="10" class="vid-car-body"/>
+                            <!-- Tracks / Wheels -->
+                            <rect x="60" y="220" width="40" height="260" rx="5" class="vid-car-glass"/>
+                            <rect x="300" y="220" width="40" height="260" rx="5" class="vid-car-glass"/>
+                            <!-- Cab -->
+                            <rect x="130" y="280" width="140" height="120" rx="5" class="vid-car-glass"/>
+                            <!-- Front Bucket / Implement -->
+                            <path class="vid-car-body" d="M 120,200 L 120,100 L 280,100 L 280,200 Z"/>
+                            <path class="vid-car-glass" d="M 100,100 L 300,100 L 300,60 L 100,60 Z"/>
+                            <!-- Rear Engine Compartment -->
+                            <rect x="120" y="500" width="160" height="120" rx="10" class="vid-car-body"/>
+
+                            <!-- FRONT zone (Bucket) -->
+                            <g t-on-click="() => this.onZoneClick(zones[0])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('front'), 'vid-zone-captured': isCaptured('front') }">
+                                <rect x="90" y="50" width="220" height="60" rx="5" class="vid-zone-area"/>
+                                <text x="200" y="85" class="vid-zone-label">FRONT</text>
+                            </g>
+
+                            <!-- DASHBOARD (Front Cab) -->
+                            <g t-on-click="() => this.onZoneClick(zones[4])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('dashboard'), 'vid-zone-captured': isCaptured('dashboard') }">
+                                <rect x="140" y="290" width="120" height="45" rx="5" class="vid-zone-area"/>
+                                <text x="200" y="320" class="vid-zone-label" font-size="12">DASHBOARD</text>
+                            </g>
+
+                            <!-- FRONT SEAT (Mid Cab) -->
+                            <g t-on-click="() => this.onZoneClick(zones[5])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('front_seat'), 'vid-zone-captured': isCaptured('front_seat') }">
+                                <rect x="140" y="340" width="120" height="50" rx="5" class="vid-zone-area"/>
+                                <text x="200" y="370" class="vid-zone-label" font-size="12">CABIN SEAT</text>
+                            </g>
+
+                            <!-- REAR SEAT (Omitted or mapped to rear cab) -->
+                            <g t-on-click="() => this.onZoneClick(zones[6])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('rear_seat'), 'vid-zone-captured': isCaptured('rear_seat') }">
+                                <rect x="125" y="410" width="150" height="80" rx="5" class="vid-zone-area"/>
+                                <text x="200" y="455" class="vid-zone-label" font-size="12">CAB REAR</text>
+                            </g>
+
+                            <!-- LEFT SIDE (Left Track) -->
+                            <g t-on-click="() => this.onZoneClick(zones[2])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('left'), 'vid-zone-captured': isCaptured('left') }">
+                                <rect x="50" y="210" width="60" height="280" rx="8" class="vid-zone-area"/>
+                                <text x="80" y="350" class="vid-zone-label vid-zone-label-v" transform="rotate(-90, 80, 350)">LEFT TRACK</text>
+                            </g>
+
+                            <!-- RIGHT SIDE (Right Track) -->
+                            <g t-on-click="() => this.onZoneClick(zones[3])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('right'), 'vid-zone-captured': isCaptured('right') }">
+                                <rect x="290" y="210" width="60" height="280" rx="8" class="vid-zone-area"/>
+                                <text x="320" y="350" class="vid-zone-label vid-zone-label-v" transform="rotate(90, 320, 350)">RIGHT TRACK</text>
+                            </g>
+
+                            <!-- REAR (Engine Compartment) -->
+                            <g t-on-click="() => this.onZoneClick(zones[1])" class="vid-zone" t-att-class="{ 'vid-zone-active': isActive('rear'), 'vid-zone-captured': isCaptured('rear') }">
+                                <rect x="110" y="510" width="180" height="100" rx="10" class="vid-zone-area"/>
+                                <text x="200" y="565" class="vid-zone-label">REAR / ENGINE</text>
+                            </g>
+                        </svg>
+                    </t>
+                </div>
+
+                <!-- Preview Area (On Capture Area) -->
+                <div class="vid-preview-area">
+                    <div class="vid-preview-card" t-if="state.activeZoneId">
+                        <div class="vid-preview-header">
+                            <span t-esc="state.description"/>
+                        </div>
+                        <div class="vid-preview-content">
+                            <img t-if="state.currentPhotoUrl" t-att-src="state.currentPhotoUrl" class="vid-captured-img"/>
+                            <div t-else="" class="vid-no-image">
+                                <i class="fa fa-camera vid-placeholder-icon"/>
+                                <span>No photo captured yet</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary vid-capture-btn" t-on-click="() => this.onZoneClick(this.zones.find(z => z.id === this.state.activeZoneId))">
+                            <i class="fa fa-camera"/> 
+                            <t t-if="this.state.currentPhotoUrl">Retake Photo</t>
+                            <t t-else="">Capture Photo</t>
+                        </button>
+                    </div>
+                    <div class="vid-welcome-card" t-else="">
+                        <i t-if="isMachine" class="fa fa-cogs vid-welcome-icon"/>
+                        <i t-else="" class="fa fa-car vid-welcome-icon"/>
+                        <p t-if="isMachine">Select a machine section on the diagram to start inspection</p>
+                        <p t-else="">Select a vehicle section on the diagram to start inspection</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend Items (Optional but keeping for quick selecting) -->
+            <div class="vid-legend">
+                <t t-foreach="zones" t-as="zone" t-key="zone.id">
+                    <div class="vid-legend-item"
+                         t-att-class="{ 'vid-legend-active': isActive(zone.id) }"
+                         t-on-click="() => this.onZoneClick(zone)">
+                        <span class="vid-legend-dot" t-att-data-zone="zone.id"/>
+                        <span class="vid-legend-label" t-esc="zone.label"/>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

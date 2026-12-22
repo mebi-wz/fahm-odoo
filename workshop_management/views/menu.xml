@@ -1,0 +1,180 @@
+<odoo>
+    <!--
+        Actions live in views/actions.xml, which the manifest loads before this
+        file. Only actions specific to these menus are declared here.
+    -->
+
+    <!-- Action for Job Request Approvals in Approval Module -->
+    <record id="action_approval_job_request" model="ir.actions.act_window">
+        <field name="name">Job Request Approvals</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('res_model', '=', 'workshop.job.request'), ('approver_ids', 'in', [uid]), ('status', '=', 'pending')]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- Root Menu -->
+    <menuitem id="menu_workshop_root" name="Workshop" sequence="10" web_icon="workshop_management,static/description/icon.png"/>
+
+    <!-- Dashboard: first entry of the app, so opening Workshop lands here. -->
+    <menuitem id="menu_workshop_dashboard"
+              name="Dashboard"
+              parent="menu_workshop_root"
+              action="action_workshop_dashboard_main"
+              sequence="1"
+              groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_general_manager,workshop_management.group_workshop_report_viewer"/>
+
+    <!-- Add workshop users to approval root menu -->
+    <record id="approval_central.menu_approval_root" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('workshop_management.group_workshop_user'))]"/>
+    </record>
+
+    <!-- Approval Module Integration -->
+    <!-- Action for Outsource Request Approvals in Approval Module -->
+    <record id="action_approval_outsource_request" model="ir.actions.act_window">
+        <field name="name">Outsource Request Approvals</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('res_model', '=', 'workshop.outsource.request'), ('approver_ids', 'in', [uid]), ('status', '=', 'pending')]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <menuitem id="menu_approval_workshop" name="Workshop Approvals" parent="approval_central.menu_approval_root" sequence="50" groups="workshop_management.group_workshop_user" active="False"/>
+    <menuitem id="menu_approval_job_request" name="Job Request Approvals" parent="menu_approval_workshop" action="action_approval_job_request" sequence="5" groups="workshop_management.group_workshop_user" active="False"/>
+    <menuitem id="menu_approval_outsource_request" name="Outsource Request Approvals" parent="menu_approval_workshop" action="action_approval_outsource_request" sequence="8" groups="workshop_management.group_workshop_user" active="False"/>
+    <menuitem id="menu_approval_mrcv" name="MRCV Approvals" parent="menu_approval_workshop" action="action_approval_mrcv" sequence="10" groups="workshop_management.group_workshop_user" active="False"/>
+    <menuitem id="menu_approval_mrv" name="MRV Approvals" parent="menu_approval_workshop" action="action_approval_mrv" sequence="20" groups="workshop_management.group_workshop_user" active="False"/>
+
+    <!-- Workshop Jobs Menu (formerly Operations) -->
+    <menuitem id="menu_workshop_operations" name="Workshop Jobs" parent="menu_workshop_root" sequence="10"/>
+    <menuitem id="menu_workshop_job_request" name="Job Requests" parent="menu_workshop_operations" action="action_workshop_job_request" sequence="5" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager,workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_general_manager"/>
+    <menuitem id="menu_workshop_outsource_request" name="Outsource Requests" parent="menu_workshop_operations" action="action_workshop_outsource_request" sequence="7" groups="workshop_management.group_workshop_mechanic,workshop_management.group_workshop_section_manager,workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_order_new" name="New Job Orders" parent="menu_workshop_operations" action="action_workshop_order_new" sequence="8" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_quick_order" name="Quick Job Orders" parent="menu_workshop_operations" action="action_workshop_quick_order" sequence="9" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager,workshop_management.group_workshop_finance"/>
+    <menuitem id="menu_workshop_order" name="Pending Jobs" parent="menu_workshop_operations" action="action_workshop_order" sequence="10" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_workshop_order_history" name="Job History" parent="menu_workshop_operations" action="action_workshop_order_history" sequence="12" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_order_inspector" name="Inspections" parent="menu_workshop_operations" action="action_workshop_order_inspector" sequence="15" groups="workshop_management.group_workshop_inspector,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_order_manager" name="Technical Management" parent="menu_workshop_operations" action="action_workshop_order_manager" sequence="18" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_task_section_lead" name="Section Task Assignment" parent="menu_workshop_operations" action="action_workshop_task_section_lead" sequence="45" groups="workshop_management.group_workshop_section_manager,workshop_management.group_workshop_manager"/>
+    
+    <menuitem id="menu_workshop_mrcv" name="MRCVs" parent="menu_workshop_operations" action="action_mrcv_header" sequence="20" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager,workshop_management.group_workshop_general_manager"/>
+    <menuitem id="menu_workshop_stock_reconcile" name="Stock Reconciliation" parent="menu_workshop_operations" action="action_workshop_stock_reconcile_wizard" sequence="22" groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_general_manager"/>
+    <menuitem id="menu_workshop_mrv" name="MRVs" parent="menu_workshop_operations" action="action_mrv_header" sequence="30" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager,workshop_management.group_workshop_general_manager"/>
+    <menuitem id="menu_workshop_estimation" name="Estimations" parent="menu_workshop_operations" action="action_workshop_estimation" sequence="32" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_quotations" name="Quotations" parent="menu_workshop_operations" action="action_workshop_quotations" sequence="35" groups="workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_task" name="Tasks" parent="menu_workshop_operations" action="action_workshop_task_all" sequence="40" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         FIELD WORK MENU
+         Separate section for jobs done at customer location (outside workshop)
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_field_work_root"
+              name="Field Work"
+              parent="menu_workshop_root"
+              sequence="12"
+              groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager,workshop_management.group_workshop_tech_manager"/>
+
+    <menuitem id="menu_field_work_order_new"
+              name="New Field Work Jobs"
+              parent="menu_field_work_root"
+              action="action_field_work_order_new"
+              sequence="5"
+              groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_field_work_order_pending"
+              name="Pending Field Work"
+              parent="menu_field_work_root"
+              action="action_field_work_order_pending"
+              sequence="10"
+              groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_field_work_order_history"
+              name="Field Work History"
+              parent="menu_field_work_root"
+              action="action_field_work_order_history"
+              sequence="15"
+              groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_field_work_order_manager"
+              name="Technical Management"
+              parent="menu_field_work_root"
+              action="action_field_work_order_manager"
+              sequence="20"
+              groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_field_work_perdiem"
+              name="Per Diem Requests"
+              parent="menu_field_work_root"
+              action="action_field_work_perdiem_requests"
+              sequence="25"
+              groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_field_work_quotations"
+              name="Proforma Invoices"
+              parent="menu_field_work_root"
+              action="action_field_work_quotations"
+              sequence="30"
+              groups="workshop_management.group_workshop_manager"/>
+
+    
+    <!-- Mechanic Specific Menu (Root Level) -->
+    <menuitem id="menu_my_workshop_tasks_available"
+              name="Available Pool"
+              parent="menu_workshop_root"
+              action="action_workshop_task_available"
+              sequence="4"
+              active="False"
+              groups="workshop_management.group_workshop_mechanic"/>
+
+    <menuitem id="menu_my_workshop_tasks"
+              name="My Tasks"
+              parent="menu_workshop_root"
+              action="action_workshop_task"
+              sequence="5"
+              groups="workshop_management.group_workshop_mechanic"/>
+
+    <menuitem id="menu_workshop_task_history"
+              name="Task History"
+              parent="menu_workshop_root"
+              action="action_workshop_task_history"
+              sequence="6"
+              groups="workshop_management.group_workshop_mechanic"/>
+
+    <!-- Master Data Menu -->
+    <menuitem id="menu_workshop_master_data" name="Master Data" parent="menu_workshop_root" sequence="20" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_vehicle" name="Machines / Vehicles" parent="menu_workshop_master_data" action="action_workshop_vehicle" sequence="10"/>
+    <menuitem id="menu_workshop_customers" name="Customers" parent="menu_workshop_master_data" action="action_workshop_customers" sequence="20"/>
+    
+    <!-- Used Parts Menu -->
+    <menuitem id="menu_workshop_used_parts" name="Used Parts" parent="menu_workshop_root" sequence="25" groups="workshop_management.group_workshop_customer_service,workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_used_part_receive" name="Part Reception" parent="menu_workshop_used_parts" action="action_workshop_used_part_receive" sequence="10"/>
+    <menuitem id="menu_workshop_used_part_issue" name="Part Issuance" parent="menu_workshop_used_parts" action="action_workshop_used_part_issue" sequence="20"/>
+    <menuitem id="menu_workshop_used_part" name="Inventory / Stocks" parent="menu_workshop_used_parts" action="action_workshop_used_part" sequence="30"/>
+    <menuitem id="menu_workshop_used_part_store" name="Stores" parent="menu_workshop_used_parts" action="action_workshop_used_part_store" sequence="40"/>
+
+    <!-- Maintenance Menu -->
+    <menuitem id="menu_workshop_maintenance" name="Maintenance" parent="menu_workshop_root" sequence="30" groups="base.group_system"/>
+    <menuitem id="workshop_pm_menu" name="Preventive Maintenance" parent="menu_workshop_maintenance" sequence="10"/>
+    <menuitem id="workshop_pm_chart_menu" name="Charts" parent="workshop_pm_menu" action="workshop_pm_chart_action" sequence="10"/>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_workshop_config" name="Configuration" parent="menu_workshop_root" sequence="100" groups="workshop_management.group_workshop_manager"/>
+    <menuitem id="menu_workshop_settings" name="Settings" parent="menu_workshop_config" action="action_workshop_configuration" sequence="5"/>
+    <menuitem id="menu_vehicle_category" name="Vehicle Categories" parent="menu_workshop_config" action="action_vehicle_category" sequence="10"/>
+    <menuitem id="menu_vehicle_category_type" name="Vehicle Category Types" parent="menu_workshop_config" action="action_vehicle_category_type" sequence="20"/>
+    <menuitem id="menu_vehicle_make" name="Vehicle Makes" parent="menu_workshop_config" action="action_vehicle_make" sequence="30"/>
+    <menuitem id="menu_workshop_model" name="Vehicle Models" parent="menu_workshop_config" action="action_workshop_model" sequence="40"/>
+    <menuitem id="menu_workshop_section" name="Sections" parent="menu_workshop_config" action="action_workshop_section" sequence="45"/>
+    <menuitem id="menu_workshop_technician" name="Technicians" parent="menu_workshop_config" action="action_workshop_technician" sequence="47"/>
+    <menuitem id="menu_workshop_accessory" name="Accessories" parent="menu_workshop_config" action="action_workshop_accessory" sequence="50"/>
+    <menuitem id="menu_workshop_idle_reason" name="Idle Track Reasons" parent="menu_workshop_config" action="action_workshop_idle_reason" sequence="55"/>
+
+    <!-- Reporting Menu -->
+    <menuitem id="menu_workshop_reporting" name="Reporting" parent="menu_workshop_root" sequence="50" groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_general_manager,workshop_management.group_workshop_report_viewer"/>
+    <menuitem id="menu_workshop_report_performance" name="Technician Performance" parent="menu_workshop_reporting" action="action_workshop_report_performance" sequence="10"/>
+    <menuitem id="menu_workshop_report_technicians" name="Technicians" parent="menu_workshop_reporting" action="action_workshop_technician_report" sequence="12"/>
+    <menuitem id="menu_workshop_report_branch_dashboard" name="Branch Performance" parent="menu_workshop_reporting" action="action_workshop_branch_dashboard" sequence="15"/>
+    <menuitem id="menu_workshop_duty_log" name="Daily Attendance" parent="menu_workshop_reporting" action="action_workshop_duty_log" sequence="20"/>
+
+</odoo>

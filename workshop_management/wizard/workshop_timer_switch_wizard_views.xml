@@ -1,0 +1,22 @@
+<odoo>
+    <record id="view_workshop_timer_switch_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.timer.switch.wizard.form</field>
+        <field name="model">workshop.timer.switch.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Switch Task Timer">
+                <div class="alert alert-warning" role="alert">
+                    <p><strong>Warning!</strong> You already have an active timer running on another task.</p>
+                    <p>Starting a timer for the new task will automatically stop the current one.</p>
+                </div>
+                <group>
+                    <field name="old_task_id"/>
+                    <field name="new_task_id"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_switch" string="Switch and Start" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

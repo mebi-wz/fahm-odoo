@@ -1,0 +1,75 @@
+<odoo>
+    <record id="view_workshop_job_request_tree" model="ir.ui.view">
+        <field name="name">workshop.job.request.tree</field>
+        <field name="model">workshop.job.request</field>
+        <field name="arch" type="xml">
+            <list string="Job Requests">
+                <field name="name"/>
+                <field name="date_request"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="branch_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="status" widget="badge" decoration-info="status == 'draft'" decoration-warning="status == 'pending'" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'" decoration-muted="status == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_job_request_form" model="ir.ui.view">
+        <field name="name">workshop.job.request.form</field>
+        <field name="model">workshop.job.request</field>
+        <field name="arch" type="xml">
+            <form string="Job Request">
+                <header>
+                    <button name="action_submit" string="Submit for Approval" type="object" class="oe_highlight" invisible="status != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="status != 'pending' or not is_approver"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="status != 'pending' or not is_approver"/>
+                    <button name="action_create_job_order" type="object" string="Create Job Order" class="oe_highlight"
+                            groups="workshop_management.group_workshop_customer_service"
+                            invisible="status != 'approved' or workshop_order_id != False"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="status in ('approved', 'rejected', 'cancelled')"/>
+                    <button name="action_draft" type="object" string="Set to Draft" invisible="status not in ('rejected', 'cancelled')"/>
+                </header>
+                <sheet>
+                    <field name="is_approver" invisible="1"/>
+                    <field name="vehicle_type" invisible="1"/>
+                    <field name="vehicle_meter_type" invisible="1"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="vehicle_id" string="Machine" invisible="vehicle_type != 'machine'"/>
+                            <field name="vehicle_id" string="Vehicle" invisible="vehicle_type == 'machine'"/>
+                            <field name="odometer" invisible="vehicle_meter_type == 'hours'"/>
+                            <field name="machine_hours" invisible="vehicle_meter_type == 'odometer'"/>
+                        </group>
+                        <group>
+                            <field name="date_request"/>
+                            <field name="workshop_order_id"/>
+                            <field name="branch_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Problem Description">
+                            <field name="description" placeholder="Describe the problem reported by the customer..."/>
+                        </page>
+                        <page string="Attachments">
+                            <group>
+                                <field name="libre_attachment"/>
+                                <field name="letter_attachment"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <field name="step_progress" widget="html" readonly="1" options="{'safe': True}"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+</odoo>

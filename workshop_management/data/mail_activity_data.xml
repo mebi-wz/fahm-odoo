@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- To-do given to Customer Service when a job comes back to them after final inspection. -->
+    <record id="mail_activity_type_job_ready_cs" model="mail.activity.type">
+        <field name="name">Job Ready for Customer Service</field>
+        <field name="summary">Job inspected - ready for closing / quotation</field>
+        <field name="icon">fa-flag-checkered</field>
+        <field name="res_model">workshop.order</field>
+        <field name="category">default</field>
+        <field name="delay_count">0</field>
+    </record>
+</odoo>

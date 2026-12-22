@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_used_part_receive_voucher">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <h2>Hagbes plc</h2>
+                                <h3>Used Part Receiving Voucher</h3>
+                            </div>
+                        </div>
+
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <div><strong>Requested for Job No:</strong> <span t-field="o.job_id.name"/></div>
+                                <div><strong>Car/Vehicle Plate No:</strong> <span t-field="o.plate_no"/></div>
+                                <div><strong>Customer Name:</strong> <span t-field="o.customer_id.name"/></div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div><strong>Date:</strong> <span t-field="o.date"/></div>
+                                <div><strong>№:</strong> <span t-field="o.name"/></div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table mt16">
+                            <thead>
+                                <tr>
+                                    <th>S.N</th>
+                                    <th>Item</th>
+                                    <th>Part No</th>
+                                    <th>Unit of Mass</th>
+                                    <th>Quantity Requested</th>
+                                    <th>Quantity Issued</th>
+                                    <th>Remark</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sn" t-value="1"/>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><t t-out="sn"/><t t-set="sn" t-value="sn + 1"/></td>
+                                    <td><span t-field="line.part_id.name"/></td>
+                                    <td><span t-field="line.part_id.code"/></td>
+                                    <td><span t-field="line.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity_requested"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td><span t-field="line.remark"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt64">
+                            <div class="col-4">
+                                <strong>Hand over by dep't</strong>
+                                <div class="mt16">Name: ____________________</div>
+                                <div>Signature: ________________</div>
+                                <div>Date: ____________________</div>
+                            </div>
+                            <div class="col-4">
+                                <strong>Received by (Used part Store Keeper)</strong>
+                                <div class="mt16">Name: ____________________</div>
+                                <div>Signature: ________________</div>
+                                <div>Date: ____________________</div>
+                            </div>
+                            <div class="col-4">
+                                <strong>Approved by (Customer Service)</strong>
+                                <div class="mt16">Name: <span t-out="user.name"/></div>
+                                <div>Signature: ________________</div>
+                                <div>Date: <span t-out="o.date" t-options='{"widget": "date"}'/></div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_used_part_issue_voucher">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <h2>Hagbes plc</h2>
+                                <h3>Used Part Store Issue Voucher</h3>
+                            </div>
+                        </div>
+
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <div><strong>Requested for Job No:</strong> <span t-field="o.job_id.name"/></div>
+                                <div><strong>Car/Vehicle Plate No:</strong> <span t-field="o.plate_no"/></div>
+                                <div><strong>Customer Name:</strong> <span t-field="o.customer_id.name"/></div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div><strong>Date:</strong> <span t-field="o.date"/></div>
+                                <div><strong>№:</strong> <span t-field="o.name"/></div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table mt16">
+                            <thead>
+                                <tr>
+                                    <th>S.N</th>
+                                    <th>Item</th>
+                                    <th>Part No</th>
+                                    <th>Unit</th>
+                                    <th>Quantity Requested</th>
+                                    <th>Quantity Issued</th>
+                                    <th>Remark</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sn" t-value="1"/>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><t t-out="sn"/><t t-set="sn" t-value="sn + 1"/></td>
+                                    <td><span t-field="line.part_id.name"/></td>
+                                    <td><span t-field="line.part_id.code"/></td>
+                                    <td><span t-field="line.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity_requested"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td><span t-field="line.remark"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt64">
+                            <div class="col-3">
+                                <strong>Requested By</strong>
+                                <div class="mt16">Name: ____________________</div>
+                                <div>Signature: ________________</div>
+                                <div>Date: ____________________</div>
+                            </div>
+                            <div class="col-3">
+                                <strong>Approved By</strong>
+                                <div class="mt16">Name: ____________________</div>
+                                <div>Signature: ________________</div>
+                                <div>Date: ____________________</div>
+                            </div>
+                            <div class="col-3">
+                                <strong>Issued by (Store Keeper)</strong>
+                                <div class="mt16">Name: ____________________</div>
+                                <div>Signature: ________________</div>
+                                <div>Date: ____________________</div>
+                            </div>
+                            <div class="col-3">
+                                <strong>Collected By</strong>
+                                <div class="mt16">Name: ____________________</div>
+                                <div>Signature: ________________</div>
+                                <div>Date: ____________________</div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,38 @@
+<odoo>
+    <record id="view_workshop_model_list" model="ir.ui.view">
+        <field name="name">workshop.model.list</field>
+        <field name="model">workshop.model</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="manufacturer"/>
+                <field name="company_id"/>
+                <field name="branch_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_workshop_model_form" model="ir.ui.view">
+        <field name="name">workshop.model.form</field>
+        <field name="model">workshop.model</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="category_id"/>
+                        <field name="manufacturer"/>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                        <field name="company_id"/>
+                        <field name="branch_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+</odoo>

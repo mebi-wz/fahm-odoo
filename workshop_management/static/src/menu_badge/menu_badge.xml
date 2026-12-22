@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Top-level menus: leaf entries (e.g. "My Tasks") and section dropdown buttons (e.g. "Workshop Jobs") -->
+    <t t-inherit="web.NavBar.SectionsMenu" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem[@t-esc='section.name']" position="inside">
+            <t t-esc="section.name"/>
+            <t t-set="wsBadge" t-value="workshopBadge(section)"/>
+            <span t-if="wsBadge" class="badge rounded-pill text-bg-danger ms-1 o_workshop_menu_badge" t-esc="wsBadge"/>
+        </xpath>
+        <xpath expr="//DropdownItem[@t-esc='section.name']" position="attributes">
+            <attribute name="t-esc"></attribute>
+        </xpath>
+        <xpath expr="//span[@t-esc='section.name']" position="after">
+            <t t-set="wsBadge" t-value="workshopBadge(section)"/>
+            <span t-if="wsBadge" class="badge rounded-pill text-bg-danger ms-1 o_workshop_menu_badge" t-esc="wsBadge"/>
+        </xpath>
+    </t>
+
+    <!-- Items inside section dropdowns (e.g. "Inspections", "Technical Management") -->
+    <t t-inherit="web.NavBar.SectionsMenu.Dropdown.MenuSlot" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem" position="inside">
+            <t t-esc="item.name"/>
+            <t t-set="wsBadge" t-value="workshopBadge(item)"/>
+            <span t-if="wsBadge" class="badge rounded-pill text-bg-danger ms-2 o_workshop_menu_badge" t-esc="wsBadge"/>
+        </xpath>
+        <xpath expr="//DropdownItem" position="attributes">
+            <attribute name="t-esc"></attribute>
+        </xpath>
+    </t>
+
+    <!-- Overflow "+" menu -->
+    <t t-inherit="web.NavBar.SectionsMenu.MoreDropdown" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem" position="inside">
+            <t t-esc="section.name"/>
+            <t t-set="wsBadge" t-value="workshopBadge(section)"/>
+            <span t-if="wsBadge" class="badge rounded-pill text-bg-danger ms-2 o_workshop_menu_badge" t-esc="wsBadge"/>
+        </xpath>
+        <xpath expr="//DropdownItem" position="attributes">
+            <attribute name="t-esc"></attribute>
+        </xpath>
+    </t>
+
+    <!-- Mobile burger menu -->
+    <t t-inherit="web.SectionMenu" t-inherit-mode="extension">
+        <xpath expr="//li[@t-else='']/t[@t-esc='section.name']" position="after">
+            <t t-set="wsBadge" t-value="workshopBadge(section)"/>
+            <span t-if="wsBadge" class="badge rounded-pill text-bg-danger ms-2 o_workshop_menu_badge" t-esc="wsBadge"/>
+        </xpath>
+    </t>
+
+</templates>

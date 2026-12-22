@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fahm_maint_pm_chart_list" model="ir.ui.view">
+        <field name="name">fahm.maint.pm.chart.list</field>
+        <field name="model">fahm.maint.pm.chart</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="asset_type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_pm_chart_form" model="ir.ui.view">
+        <field name="name">fahm.maint.pm.chart.form</field>
+        <field name="model">fahm.maint.pm.chart</field>
+        <field name="arch" type="xml">
+            <form string="Preventive Maintenance Chart">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="asset_type"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Chart" name="chart">
+                            <field name="chart_html" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Maintenance Items" name="items">
+                        <field name="item_ids">
+                            <list>
+                                <field name="sequence" widget="handle"/>
+                                <field name="description"/>
+                                <field name="instruction"/>
+                                <field name="intervals_summary" string="Service Points (I/A/C/R)"/>
+                            </list>
+                            <form string="Maintenance Item">
+                                <group>
+                                    <field name="description"/>
+                                    <field name="instruction"/>
+                                </group>
+                                <separator string="Service Points"/>
+                                <field name="interval_ids">
+                                    <list editable="bottom">
+                                        <field name="interval"/>
+                                        <field name="action"/>
+                                    </list>
+                                </field>
+                            </form>
+                        </field>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Notes about this chart..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fahm_maint_pm_chart" model="ir.actions.act_window">
+        <field name="name">Preventive Charts</field>
+        <field name="res_model">fahm.maint.pm.chart</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a preventive maintenance chart</p>
+            <p>List what must be inspected, adjusted, cleaned or replaced at every service point (5 000 km, 250 hours ...).</p>
+        </field>
+    </record>
+</odoo>

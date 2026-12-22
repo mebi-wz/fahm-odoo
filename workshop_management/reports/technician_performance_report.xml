@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Paper format for landscape orientation if needed, though Portrait might fit if we make font small -->
+    <record id="paperformat_landscape_tech" model="report.paperformat">
+        <field name="name">Landscape Paperformat Tech Report</field>
+        <field name="default" eval="True" />
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">5</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Report Action -->
+    <record id="action_report_technician_performance" model="ir.actions.report">
+        <field name="name">Technicians Job Performance Follow-up Sheet</field>
+        <field name="model">technician.performance.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_management.report_technician_performance</field>
+        <field name="report_file">workshop_management.report_technician_performance</field>
+        <field name="print_report_name">'Technician_Performance_%s' % (object.technician_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_landscape_tech"/>
+    </record>
+
+    <!-- Report Action for HTML View -->
+    <record id="action_report_technician_performance_html" model="ir.actions.report">
+        <field name="name">Technician Performance View</field>
+        <field name="model">technician.performance.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">workshop_management.report_technician_performance</field>
+        <field name="report_file">workshop_management.report_technician_performance</field>
+    </record>
+
+    <!-- QWeb Template -->
+    <template id="report_technician_performance">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <style>
+                    .table-perf {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: 10px;
+                    }
+                    .table-perf th, .table-perf td {
+                        border: 1px solid black;
+                        padding: 3px;
+                        text-align: center;
+                        vertical-align: middle;
+                    }
+                    .bg-blue {
+                        background-color: #99ccff;
+                    }
+                    .bg-orange {
+                        background-color: #ff9933;
+                    }
+                    h3 {
+                        text-align: center;
+                        font-weight: bold;
+                        font-size: 16px;
+                    }
+                    h4 {
+                        text-align: center;
+                        font-weight: bold;
+                        font-size: 14px;
+                    }
+                </style>
+                <div class="page">
+                    <h3>HAGBES PLC</h3>
+                    <h3>HEAVY MACHINERY SERVICE CENTER</h3>
+                    <h4 style="text-decoration: underline; color: #ff0000;">TECHNICIANS JOB PERFORMANCE FOLLOW UP SHEET</h4>
+                    <p style="text-align:center; font-weight:bold;">
+                        <span t-esc="start_date.strftime('%B %d')"/> - <span t-esc="end_date.strftime('%B %d')"/>
+                    </p>
+
+                    <table class="table-perf">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Job No</th>
+                                <th rowspan="2">Operation Type</th>
+                                <th colspan="2">On</th>
+                                <th colspan="2">Off</th>
+                                <th rowspan="2">Actual Time</th>
+                                <th rowspan="2">STD</th>
+                                <th rowspan="2">Diff. Vsstd</th>
+                                <th rowspan="2">Efficiency</th>
+                                <th rowspan="2">Attendance</th>
+                                <th rowspan="2">Off hrs</th>
+                                <th rowspan="2">Status</th>
+                                <th rowspan="2">Remark</th>
+                            </tr>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="lines" t-as="line">
+                                <t t-if="line['type'] == 'sunday'">
+                                    <tr class="bg-blue">
+                                        <td colspan="10" style="text-align:left; font-weight:bold; padding-left: 10px;">Sunday</td>
+                                        <td><t t-esc="'{:.2f}'.format(line['attendance'])"/></td>
+                                        <td><t t-esc="'{:.2f}'.format(line['off_hours'])"/></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </t>
+                                <t t-elif="line['type'] == 'empty_day'">
+                                    <tr>
+                                        <td></td>
+                                        <td style="text-align:left; font-weight:bold; color: #555;"><span t-esc="line['operation']"/></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><span t-esc="'{:.2f}'.format(line['attendance'])"/></td>
+                                        <td><span t-esc="'{:.2f}'.format(line['off_hours'])"/></td>
+                                        <td></td>
+                                        <td><span t-esc="line['remark']"/></td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <tr>
+                                        <td><span t-esc="line['job_no']"/></td>
+                                        <td style="text-align:left;"><span t-esc="line['operation']"/></td>
+                                        <td><span t-esc="line['on_date']"/></td>
+                                        <td><span t-esc="line['on_time']"/></td>
+                                        <td><span t-esc="line['off_date']"/></td>
+                                        <td><span t-esc="line['off_time']"/></td>
+                                        <td><span t-esc="'{:.2f}'.format(line['actual'])"/></td>
+                                        <td><span t-esc="line['std'] if line['std'] else 'No STD'"/></td>
+                                        <td><span t-esc="'{:.2f}'.format(line['diff']) if line['std'] else ''"/></td>
+                                        <td><span t-esc="'{:.2f}%'.format(line['efficiency']) if line['std'] else ''"/></td>
+                                        <td><span t-esc="'{:.2f}'.format(line['attendance']) if line['attendance'] else ''"/></td>
+                                        <td><span t-esc="'{:.2f}'.format(line['off_hours']) if line['attendance'] else ''"/></td>
+                                        <td><span t-esc="line['status']"/></td>
+                                        <td><span t-esc="line['remark']"/></td>
+                                    </tr>
+                                </t>
+                            </t>
+                            <!-- Total Row -->
+                            <tr style="font-weight: bold;">
+                                <td colspan="6" style="text-align:right;">Total</td>
+                                <td><span t-esc="'{:.2f}'.format(totals['actual_hours'])"/></td>
+                                <td><span t-esc="'{:.2f}'.format(totals['std_hours'])"/></td>
+                                <td><span t-esc="'{:.2f}'.format(totals['diff'])"/></td>
+                                <td class="bg-orange"><span t-esc="'{:.2f}%'.format(overall_efficiency)"/></td>
+                                <td><span t-esc="'{:.2f}'.format(totals['attendance'])"/></td>
+                                <td><span t-esc="'{:.2f}'.format(totals['off_hours'])"/></td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <br/>
+                    <div style="font-size: 10px; page-break-inside: avoid;">
+                        <table style="width: 50%; border-collapse: collapse; float: left;" class="table-perf">
+                            <tr>
+                                <td style="text-align:left; font-weight:bold;">Total Hrs on actual Work</td>
+                                <td><t t-esc="'{:.2f}'.format(totals['actual_hours'])"/></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left; font-weight:bold;">Total Attendance Hrs</td>
+                                <td><t t-esc="'{:.2f}'.format(totals['attendance'])"/></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left; font-weight:bold;">Total Off Hrs</td>
+                                <td><t t-esc="'{:.2f}'.format(totals['off_hours'])"/></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:left; font-weight:bold;">Percentage of actual Hrs spread on job/over Attendance</td>
+                                <td>
+                                    <t t-esc="'{:.2f}%'.format((totals['actual_hours'] / totals['attendance'] * 100) if totals['attendance'] else 0.0)"/>
+                                </td>
+                            </tr>
+                        </table>
+                        
+                        <div style="float: right; width: 45%;">
+                            <p><strong>Section Foreman:</strong> _______________________</p>
+                            <p><strong>Workshop Manager:</strong> _____________________</p>
+                            <p><strong>Tech Manager:</strong> _________________________</p>
+                        </div>
+                        <div style="clear:both;"></div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

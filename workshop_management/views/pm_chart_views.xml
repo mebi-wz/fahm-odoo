@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================== PM Chart List View ==================== -->
+    <record id="view_pm_chart_tree" model="ir.ui.view">
+        <field name="name">pm.chart.tree</field>
+        <field name="model">workshop.pm.chart</field>
+        <field name="arch" type="xml">
+            <list string="Preventive Maintenance Charts" decoration-info="vehicle_model_id != False">
+                <field name="name"/>
+                <field name="vehicle_model_id" string="Vehicle Model"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== PM Chart Form View ==================== -->
+    <record id="view_pm_chart_form" model="ir.ui.view">
+        <field name="name">pm.chart.form</field>
+        <field name="model">workshop.pm.chart</field>
+        <field name="arch" type="xml">
+            <form string="Preventive Maintenance Chart">
+                <sheet>
+                    <!-- Header -->
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Chart Name e.g. ISUZU NQR 75"/></h1>
+                    </div>
+                    <group>
+                        <group string="Details">
+                            <field name="vehicle_model_id" string="Vehicle Model" options="{'no_create': False}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Maintenance Items" name="items">
+                            <field name="item_ids" nolabel="1">
+                                <list editable="bottom" string="Maintenance Items">
+                                    <field name="description" string="Description" placeholder="e.g. Engine Oil &amp; Filter"/>
+                                    <field name="instruction" string="Interval Instruction" placeholder="e.g. Replace Every 5000 KM" optional="show"/>
+                                </list>
+                                <form string="Maintenance Item">
+                                    <sheet>
+                                        <div class="oe_button_box" name="button_box">
+                                        </div>
+                                        <group>
+                                            <group string="Item Details">
+                                                <field name="description" string="Description" placeholder="e.g. Engine Oil &amp; Filter"/>
+                                                <field name="instruction" string="Interval Instruction" placeholder="e.g. Replace Every 5000 KM"/>
+                                            </group>
+                                            <group string="Automation">
+                                                <label for="copy_from_item_id" string="Copy Intervals From"/>
+                                                <div class="o_row">
+                                                    <field name="copy_from_item_id" 
+                                                           options="{'no_create': True, 'no_open': True}" 
+                                                           placeholder="Select another item..."/>
+                                                    <button name="action_copy_intervals" 
+                                                            type="object" 
+                                                            string="Copy Now" 
+                                                            class="btn-secondary" 
+                                                            icon="fa-copy"
+                                                            invisible="not copy_from_item_id"
+                                                            confirm="This will DELETE all current intervals for this item and replace them with intervals from the selected item. Proceed?"/>
+                                                </div>
+                                            </group>
+                                        </group>
+                                        <separator string="KM Interval Actions"/>
+                                        <field name="interval_line_ids" nolabel="1">
+                                            <list editable="bottom" string="KM Intervals">
+                                                <field name="interval" string="KM Interval" placeholder="e.g. 5000"/>
+                                                <field name="action" string="Action (A/I/R/C)" widget="radio" options="{'horizontal': true}"/>
+                                            </list>
+                                        </field>
+                                        <div class="alert alert-info mt-3" role="alert" style="font-size:12px;">
+                                            <strong>A</strong> = Adjust as Necessary &#160;|&#160;
+                                            <strong>I</strong> = Inspect &amp; Correct. Replace if worn or Faulty &#160;|&#160;
+                                            <strong>R</strong> = Replace &#160;|&#160;
+                                            <strong>C</strong> = Clean
+                                        </div>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Intervals" name="intervals">
+                            <field name="all_interval_line_ids" nolabel="1">
+                                <list editable="bottom" string="All Intervals">
+                                    <field name="item_id" string="Maintenance Item" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="interval" string="KM Interval"/>
+                                    <field name="action" string="Action"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

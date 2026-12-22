@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_inherit_workshop" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+            <t t-set="layout_document_title">
+                <span t-if="env.context.get('proforma', False) or is_pro_forma">Pro-Forma Invoice # </span>
+                <span t-elif="doc.state in ['draft','sent'] and doc.workshop_order_id">Estimation # </span>
+                <span t-elif="doc.state in ['draft','sent']">Quotation # </span>
+                <span t-else="">Order # </span>
+                <span t-field="doc.name">SO0000</span>
+            </t>
+        </xpath>
+        <xpath expr="//div[@name='informations_date']" position="replace">
+            <div t-if="doc.date_order" class="col" name="informations_date">
+                <strong t-if="env.context.get('proforma', False) or is_pro_forma">Issued Date</strong>
+                <strong t-elif="doc.state in ['draft', 'sent'] and doc.workshop_order_id">Estimation Date</strong>
+                <strong t-elif="doc.state in ['draft', 'sent']">Quotation Date</strong>
+                <strong t-else="">Order Date</strong>
+                <div t-field="doc.date_order" t-options='{"widget": "date"}'/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

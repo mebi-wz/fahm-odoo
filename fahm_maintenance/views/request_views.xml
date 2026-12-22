@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fahm_maint_request_list" model="ir.ui.view">
+        <field name="name">fahm.maint.request.list</field>
+        <field name="model">fahm.maint.request</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('cancel', 'rejected')" decoration-success="state == 'issued'">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="order_id"/>
+                <field name="asset_id"/>
+                <field name="warehouse_id"/>
+                <field name="requested_by_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="total" optional="show" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('requested', 'picking')"
+                       decoration-success="state == 'issued'" decoration-danger="state in ('rejected', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_request_form" model="ir.ui.view">
+        <field name="name">fahm.maint.request.form</field>
+        <field name="model">fahm.maint.request</field>
+        <field name="arch" type="xml">
+            <form string="Material Request">
+                <header>
+                    <button name="action_submit" type="object" string="Send Request" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_issue" type="object" string="Issue Materials" class="btn-primary"
+                            invisible="state not in ('draft', 'requested')"
+                            groups="fahm_maintenance.group_maint_technician"
+                            confirm="A transfer is created in Inventory. The materials leave the warehouse when the store validates it. Continue?"/>
+                    <button name="action_view_picking" type="object" string="Open Inventory Transfer"
+                            class="btn-primary" invisible="state != 'picking'"/>
+                    <button name="action_write_off" type="object" string="Write Off"
+                            invisible="not has_in_hand or order_state in ('done', 'cancel')"
+                            groups="fahm_maintenance.group_maint_manager"
+                            confirm="The quantities in To Write Off are expensed now and cannot come back to the store. Continue?"/>
+                    <button name="action_return_materials" type="object" string="Return Materials"
+                            class="btn-primary" invisible="not has_in_hand or order_state in ('done', 'cancel')"
+                            groups="fahm_maintenance.group_maint_technician"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state != 'requested'" groups="fahm_maintenance.group_maint_technician"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('issued', 'cancel')"/>
+                    <button name="action_draft" type="object" string="Back to Draft"
+                            invisible="state not in ('rejected', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,picking,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_returns" type="object" class="oe_stat_button" icon="fa-undo"
+                                invisible="return_count == 0">
+                            <field name="return_count" widget="statinfo" string="Returns"/>
+                        </button>
+                        <button name="action_view_picking" type="object" class="oe_stat_button" icon="fa-truck"
+                                invisible="not picking_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Inventory Transfer</span></div>
+                        </button>
+                        <button name="action_view_order" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <div class="o_stat_info"><span class="o_stat_text">Maintenance Order</span></div>
+                        </button>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="picking_id" invisible="1"/>
+                    <field name="has_shortage" invisible="1"/>
+                    <field name="has_in_hand" invisible="1"/>
+                    <field name="order_state" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="not has_in_hand or order_state in ('done', 'cancel')">
+                        These materials are with Maintenance. Enter the quantity you give back in
+                        <b>To Return</b> and press <b>Return Materials</b>. Anything lost or damaged goes in
+                        <b>To Write Off</b> with a reason (a manager presses <b>Write Off</b>). Whatever is
+                        neither returned nor written off becomes an expense when the order is completed.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not has_shortage">
+                        Some materials are not in stock in this warehouse (see the Missing column).
+                        Request a purchase for them; the materials can be issued once they are received.
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="order_id" options="{'no_create': True}"
+                                   readonly="state != 'draft' or context.get('default_order_id')"/>
+                            <field name="asset_id"/>
+                            <field name="warehouse_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="requested_by_id" widget="many2one_avatar_user"/>
+                            <field name="request_date"/>
+                            <field name="issued_by_id" widget="many2one_avatar_user" invisible="state != 'issued'"/>
+                            <field name="date_issued" invisible="state != 'issued'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Materials" name="materials">
+                            <group invisible="state != 'issued'">
+                                <field name="writeoff_reason" placeholder="Needed when you write materials off"/>
+                            </group>
+                            <field name="line_ids" readonly="state in ('picking', 'rejected', 'cancel')">
+                                <list editable="bottom" decoration-danger="is_short">
+                                    <field name="is_short" column_invisible="1"/>
+                                    <field name="product_id" options="{'no_create': True}" readonly="parent.state == 'issued'"/>
+                                    <field name="description" optional="hide" readonly="parent.state == 'issued'"/>
+                                    <field name="available_qty" string="Free Stock" column_invisible="parent.state == 'issued'"/>
+                                    <field name="quantity" readonly="parent.state == 'issued'"/>
+                                    <field name="missing_qty" string="Missing" column_invisible="parent.state == 'issued'"/>
+                                    <field name="product_uom_id" groups="uom.group_uom" readonly="parent.state == 'issued'"/>
+                                    <field name="unit_cost" optional="show" readonly="parent.state == 'issued'"/>
+                                    <field name="subtotal" sum="Total"/>
+                                    <field name="qty_in_hand" column_invisible="parent.state != 'issued'"/>
+                                    <field name="qty_return" column_invisible="parent.state != 'issued'"/>
+                                    <field name="qty_writeoff" column_invisible="parent.state != 'issued'"/>
+                                    <field name="qty_returned" column_invisible="parent.state != 'issued'" optional="show"/>
+                                    <field name="qty_expensed" column_invisible="parent.state != 'issued'" optional="show"/>
+                                    <field name="issued" widget="boolean" readonly="1" optional="show"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="total"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Why these materials are needed..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_request_search" model="ir.ui.view">
+        <field name="name">fahm.maint.request.search</field>
+        <field name="model">fahm.maint.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="asset_id"/>
+                <field name="warehouse_id"/>
+                <field name="line_ids" string="Product" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter string="To Issue" name="requested" domain="[('state', '=', 'requested')]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="In Inventory" name="picking" domain="[('state', '=', 'picking')]"/>
+                <filter string="Issued" name="issued" domain="[('state', '=', 'issued')]"/>
+                <group>
+                    <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter string="Asset" name="group_asset" context="{'group_by': 'asset_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fahm_maint_request" model="ir.actions.act_window">
+        <field name="name">Material Requests</field>
+        <field name="res_model">fahm.maint.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No material requests yet</p>
+            <p>Request the spare parts and materials a maintenance order needs. The store issues them from a warehouse.</p>
+        </field>
+    </record>
+</odoo>

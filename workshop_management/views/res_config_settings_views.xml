@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_workshop" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.workshop</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Workshop" string="Workshop" name="workshop" groups="workshop_management.group_workshop_manager">
+                    <block title="Billing Defaults" name="workshop_billing_defaults_setting_container">
+                        <setting id="workshop_hourly_rate_setting" string="Global Hourly Rate" help="Default hourly rate applied to workshop job orders.">
+                            <field name="workshop_hourly_rate"/>
+                        </setting>
+                        <setting id="workshop_outsource_margin_setting" string="Default Outsource Margin (%)" help="Default margin percentage added to outsourced cost for customer sale pricing.">
+                            <field name="workshop_outsource_margin"/>
+                        </setting>
+                    </block>
+                    <block title="Job Order Configuration" name="workshop_job_order_setting_container">
+                        <setting id="workshop_default_notes_setting" string="Default Job Notes" help="Default notes that appear on new Job Orders.">
+                            <field name="workshop_default_notes"/>
+                        </setting>
+                        <setting id="workshop_terms_and_conditions_setting" string="Terms and Conditions" help="Global terms and conditions for workshop jobs.">
+                            <field name="workshop_terms_and_conditions"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_workshop_configuration" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module' : 'workshop'}</field>
+    </record>
+</odoo>

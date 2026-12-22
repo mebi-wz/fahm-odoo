@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Read-only Job Order details, opened from the "Job Details" button by
+        inspectors, section managers, technical managers and technicians.
+        edit/create/delete are disabled so the record cannot be changed here.
+    -->
+    <record id="view_workshop_order_detail_readonly_form" model="ir.ui.view">
+        <field name="name">workshop.order.detail.readonly.form</field>
+        <field name="model">workshop.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Job Order Details" edit="0" create="0" delete="0" duplicate="0">
+                <header>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="vehicle_type" invisible="1"/>
+                    <field name="vehicle_meter_type" invisible="1"/>
+                    <field name="is_field_work" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <group>
+                            <field name="customer_id" readonly="1"/>
+                            <field name="type_work" readonly="1"/>
+                            <field name="description" readonly="1"/>
+                            <field name="field_work_location" readonly="1" invisible="not is_field_work"/>
+                        </group>
+                        <group>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="job_open_date" readonly="1"/>
+                            <field name="job_close_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="🚗 Vehicle / Machine" col="2">
+                        <group>
+                            <field name="vehicle_id" readonly="1"/>
+                            <field name="vehicle_type" readonly="1"/>
+                            <field name="reading_km" readonly="1" invisible="vehicle_meter_type == 'hours'"/>
+                            <field name="machine_hours" readonly="1" invisible="vehicle_meter_type == 'odometer'"/>
+                            <field name="fuel_in_tank" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_driver_name" string="Driver / Operator" readonly="1"/>
+                            <field name="vehicle_driver_phone" string="Driver / Operator Phone" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="🔧 Engine Information" col="2">
+                        <group>
+                            <field name="engine_make" readonly="1"/>
+                            <field name="engine_model" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="engine_serial" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="⚙️ Mounted Equipment" col="2" invisible="vehicle_type != 'machine'">
+                        <group>
+                            <field name="mounted_type" readonly="1"/>
+                            <field name="mounted_make" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="mounted_model" readonly="1"/>
+                            <field name="mounted_serial" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="🔍 Inspection Report" col="2" invisible="is_field_work">
+                        <group>
+                            <field name="missing_parts" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="remark" readonly="1"/>
+                            <field name="return_remark" readonly="1" invisible="not return_remark"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="🛠 Tasks">
+                            <field name="task_ids" readonly="1">
+                                <list>
+                                    <field name="description"/>
+                                    <field name="technician_id" string="Mechanic"/>
+                                    <field name="workshop_section_id"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="🧰 Accessories" invisible="is_field_work">
+                            <field name="accessory_line_ids" readonly="1">
+                                <list>
+                                    <field name="accessory_id"/>
+                                    <field name="status"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="📸 Pictures" invisible="is_field_work">
+                            <field name="image_ids" readonly="1">
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card">
+                                            <field name="image" widget="image" options="{'size': [150, 150], 'zoom': true, 'preview_image': 'image'}"/>
+                                            <field name="name" class="text-center"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                        <page string="📄 MRCVs" invisible="is_field_work">
+                            <field name="mrcv_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

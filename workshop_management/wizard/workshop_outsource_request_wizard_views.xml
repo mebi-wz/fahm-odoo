@@ -1,0 +1,27 @@
+<odoo>
+    <record id="view_workshop_outsource_request_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.outsource.request.wizard.form</field>
+        <field name="model">workshop.outsource.request.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Request Outsource Job">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <i class="fa fa-info-circle me-2"/> Submit an outsourcing request to the Technical Manager for specialized external work or repairs.
+                    </div>
+                    <group>
+                        <field name="job_id" readonly="1"/>
+                        <field name="task_id" readonly="1" invisible="not task_id"/>
+                        <field name="reason" placeholder="Explain why external outsourcing is required..." widget="text" required="1"/>
+                        <field name="estimated_cost"/>
+                        <field name="attachment_filename" invisible="1"/>
+                        <field name="attachment" filename="attachment_filename"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_submit_request" string="Submit Outsource Request" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
