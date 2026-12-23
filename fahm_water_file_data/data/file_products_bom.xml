@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Products and bills of materials built from the plant's own stock sheets
+    ("RAW MATERIALS AND FINISHED GOOD STOKE FORMAT.xlsx", Jul 2017 - Apr 2019).
+    Quantity per 1 pack (or 1 jar) = total issued to production / total produced, as recorded in the sheets,
+    so the plant's normal waste is included. Produced totals (packs/jars): 2000ML Water (pack) 3,881,764, 1000ML Water (pack) 813,790, 600ML Water (pack) 1,302,788, 600ML Water Kaldis (pack) 43,772, 330ML Water (pack) 7,184,620, 10L Jar Water 9,799,481, 20L Jar Water 1,983,799.
+    noupdate="1": later upgrades never overwrite your edits.
+-->
+<odoo noupdate="1">
+    <record id="categ_file_rm" model="product.category"><field name="name">Plant Raw Materials</field></record>
+    <record id="categ_file_fg" model="product.category"><field name="name">Plant Finished Goods</field></record>
+
+    <record id="file_pf2" model="product.product">
+        <field name="name">PET Preform 2000ML (White)</field>
+        <field name="default_code">FH-PF-2000</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">preform</field>
+    </record>
+    <record id="file_pf1" model="product.product">
+        <field name="name">PET Preform 1000ML (White)</field>
+        <field name="default_code">FH-PF-1000</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">preform</field>
+    </record>
+    <record id="file_pf6" model="product.product">
+        <field name="name">PET Preform 600ML (White)</field>
+        <field name="default_code">FH-PF-0600</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">preform</field>
+    </record>
+    <record id="file_pf3" model="product.product">
+        <field name="name">PET Preform 330ML (White)</field>
+        <field name="default_code">FH-PF-0330</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">preform</field>
+    </record>
+    <record id="file_pf10" model="product.product">
+        <field name="name">PET Preform 10L</field>
+        <field name="default_code">FH-PF-1000L</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">preform</field>
+    </record>
+    <record id="file_pfj" model="product.product">
+        <field name="name">PET Preform 20L Jar (730 g)</field>
+        <field name="default_code">FH-PF-JAR</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">preform</field>
+    </record>
+    <record id="file_cap" model="product.product">
+        <field name="name">Bottle Cap (Customer)</field>
+        <field name="default_code">FH-CP-BOTTLE</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">cap</field>
+    </record>
+    <record id="file_cap10" model="product.product">
+        <field name="name">7&amp;10L Cap</field>
+        <field name="default_code">FH-CP-10L</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">cap</field>
+    </record>
+    <record id="file_capj" model="product.product">
+        <field name="name">Jar Cap (20L)</field>
+        <field name="default_code">FH-CP-JAR</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">cap</field>
+    </record>
+    <record id="file_lb2" model="product.product">
+        <field name="name">Label 2000ML</field>
+        <field name="default_code">FH-LB-2000</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_lb1" model="product.product">
+        <field name="name">Label 1000ML</field>
+        <field name="default_code">FH-LB-1000</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_lb6" model="product.product">
+        <field name="name">Label 600ML</field>
+        <field name="default_code">FH-LB-0600</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_lbk" model="product.product">
+        <field name="name">Label 600ML (Kaldis)</field>
+        <field name="default_code">FH-LB-0600K</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_lb3" model="product.product">
+        <field name="name">Label 330ML</field>
+        <field name="default_code">FH-LB-0330</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_lb10" model="product.product">
+        <field name="name">Label 10L</field>
+        <field name="default_code">FH-LB-10L</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_lbj" model="product.product">
+        <field name="name">Label 20L Jar</field>
+        <field name="default_code">FH-LB-JAR</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">label</field>
+    </record>
+    <record id="file_ns" model="product.product">
+        <field name="name">Jar Neck Seal</field>
+        <field name="default_code">FH-NS-JAR</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">other</field>
+    </record>
+    <record id="file_ps45" model="product.product">
+        <field name="name">Polysheet 45cm</field>
+        <field name="default_code">FH-PS-45</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">shrink_film</field>
+    </record>
+    <record id="file_ps37" model="product.product">
+        <field name="name">Polysheet 37cm</field>
+        <field name="default_code">FH-PS-37</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">shrink_film</field>
+    </record>
+    <record id="file_ps41" model="product.product">
+        <field name="name">Polysheet 41cm</field>
+        <field name="default_code">FH-PS-41</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">shrink_film</field>
+    </record>
+    <record id="file_ps33" model="product.product">
+        <field name="name">Polysheet 33cm</field>
+        <field name="default_code">FH-PS-33</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">shrink_film</field>
+    </record>
+    <record id="file_h" model="product.product">
+        <field name="name">7&amp;10L Handle</field>
+        <field name="default_code">FH-HD-10L</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">handle</field>
+    </record>
+    <record id="file_fg_2l" model="product.product">
+        <field name="name">2000ML Water (pack)</field>
+        <field name="default_code">FH-FG-2000</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+    <record id="file_fg_1l" model="product.product">
+        <field name="name">1000ML Water (pack)</field>
+        <field name="default_code">FH-FG-1000</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+    <record id="file_fg_600" model="product.product">
+        <field name="name">600ML Water (pack)</field>
+        <field name="default_code">FH-FG-0600</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+    <record id="file_fg_k600" model="product.product">
+        <field name="name">600ML Water Kaldis (pack)</field>
+        <field name="default_code">FH-FG-0600K</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+    <record id="file_fg_330" model="product.product">
+        <field name="name">330ML Water (pack)</field>
+        <field name="default_code">FH-FG-0330</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+    <record id="file_fg_10l" model="product.product">
+        <field name="name">10L Jar Water</field>
+        <field name="default_code">FH-FG-10L</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+    <record id="file_fg_20l" model="product.product">
+        <field name="name">20L Jar Water</field>
+        <field name="default_code">FH-FG-20L</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_fg"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fahm_water_type">finished_water</field>
+    </record>
+
+    <record id="file_bom_2l" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_2l_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pf2'), 'product_qty': 6.43, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 6.43, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lb2'), 'product_qty': 8.34, 'product_uom_id': ref('uom.product_uom_gram')}),
+            Command.create({'product_id': ref('file_ps45'), 'product_qty': 43.56, 'product_uom_id': ref('uom.product_uom_gram')}),
+        ]"/>
+    </record>
+    <record id="file_bom_1l" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_1l_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pf1'), 'product_qty': 7.5, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 7.5, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lb1'), 'product_qty': 6.66, 'product_uom_id': ref('uom.product_uom_gram')}),
+            Command.create({'product_id': ref('file_ps37'), 'product_qty': 36.05, 'product_uom_id': ref('uom.product_uom_gram')}),
+        ]"/>
+    </record>
+    <record id="file_bom_600" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_600_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pf6'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lb6'), 'product_qty': 8.42, 'product_uom_id': ref('uom.product_uom_gram')}),
+            Command.create({'product_id': ref('file_ps41'), 'product_qty': 42.48, 'product_uom_id': ref('uom.product_uom_gram')}),
+        ]"/>
+    </record>
+    <record id="file_bom_330" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_330_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pf3'), 'product_qty': 12.66, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 12.66, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lb3'), 'product_qty': 5.74, 'product_uom_id': ref('uom.product_uom_gram')}),
+            Command.create({'product_id': ref('file_ps33'), 'product_qty': 20.95, 'product_uom_id': ref('uom.product_uom_gram')}),
+        ]"/>
+    </record>
+    <record id="file_bom_k600" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_k600_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pf6'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lbk'), 'product_qty': 8.36, 'product_uom_id': ref('uom.product_uom_gram')}),
+            Command.create({'product_id': ref('file_ps41'), 'product_qty': 42.48, 'product_uom_id': ref('uom.product_uom_gram')}),
+        ]"/>
+    </record>
+    <record id="file_bom_10l" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_10l_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pf10'), 'product_qty': 1.16, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap10'), 'product_qty': 1.2, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_h'), 'product_qty': 1.02, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lb10'), 'product_qty': 0.91, 'product_uom_id': ref('uom.product_uom_unit')}),
+        ]"/>
+    </record>
+    <record id="file_bom_20l" model="mrp.bom">
+        <field name="product_tmpl_id" ref="file_fg_20l_product_template"/>
+        <field name="product_qty">1</field>
+        <field name="type">normal</field>
+        <field name="bom_line_ids" eval="[
+            Command.create({'product_id': ref('file_pfj'), 'product_qty': 0.04, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_capj'), 'product_qty': 1.08, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lbj'), 'product_qty': 1.79, 'product_uom_id': ref('uom.product_uom_gram')}),
+            Command.create({'product_id': ref('file_ns'), 'product_qty': 3.44, 'product_uom_id': ref('uom.product_uom_gram')}),
+        ]"/>
+    </record>
+</odoo>
