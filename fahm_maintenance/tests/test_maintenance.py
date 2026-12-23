@@ -199,6 +199,30 @@ class TestMaintenance(TransactionCase):
         self.assertEqual(self.asset.maint_meter_unit, "km")
         self.assertEqual(self.asset.maint_asset_type, "vehicle")
 
+    def test_type_gives_category_and_chart(self):
+        """A vehicle / machine takes the maintenance category of its type, so the chart is found by itself."""
+        vtype = self.env["am.asset.vehicle_type"].create({"name": "Pickups", "maint_category_id": self.category.id})
+        major = self.env["am.asset.category"].search([("name", "=", "Maintenance Test")], limit=1)
+        branch = self.env["account.analytic.account"].search([], limit=1)
+        car = self.env["am.asset"].create({
+            "name": "Typed car", "major_category_id": major.id, "branch_id": branch.id, "is_vehicle": True,
+            "vehicle_id": [Command.create({"plate_number": "TY-1", "vehicle_type_id": vtype.id})]})
+        self.assertEqual(car.maint_category_id, self.category)
+        order = self.env["fahm.maint.order"].create({
+            "asset_type": "vehicle", "vehicle_id": car.vehicle_id.id, "maintenance_type": "preventive"})
+        self.assertEqual(order.pm_chart_id, self.chart)
+        # a type given a category later reaches the vehicles that already exist
+        other_cat = self.env["fahm.maint.category"].create({"name": "Van", "asset_type": "vehicle"})
+        vtype.maint_category_id = other_cat
+        self.assertEqual(car.maint_category_id, other_cat)
+        # machine types
+        mcat = self.env["fahm.maint.category"].create({"name": "Pump", "asset_type": "machine"})
+        mtype = self.env["am.asset.machine_type"].create({"name": "Pump type", "maint_category_id": mcat.id})
+        machine = self.env["am.asset"].create({
+            "name": "Typed pump", "major_category_id": major.id, "branch_id": branch.id, "is_machine": True,
+            "machine_id": [Command.create({"machine_type_id": mtype.id})]})
+        self.assertEqual(machine.maint_category_id, mcat)
+
     def test_machine_vehicle_and_plain_asset(self):
         machine = _make_asset(self.env, "Filling Machine", "machine")
         self.assertEqual((machine.maint_asset_type, machine.maint_meter_unit), ("machine", "h"))

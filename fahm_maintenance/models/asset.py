@@ -34,8 +34,10 @@ class MaintAsset(models.Model):
         help="Only vehicles and machines are maintained.")
     maint_category_id = fields.Many2one(
         "fahm.maint.category", string="Maintenance Category", tracking=True,
+        compute="_compute_maint_category_id", store=True, readonly=False,
         domain="[('asset_type', '=', maint_asset_type)]",
-        help="Decides the preventive maintenance chart of the asset.")
+        help="Decides the preventive maintenance chart of the asset. Taken from the vehicle / machine type "
+             "when the type has a category; you can choose another one.")
     maint_meter_unit = fields.Selection(
         [("km", "km"), ("h", "h")], compute="_compute_maint_asset_type", string="Unit")
     maint_meter_reading = fields.Float(
@@ -71,6 +73,21 @@ class MaintAsset(models.Model):
             asset.maint_next_service = nxt
             asset.maint_meter_to_service = nxt - asset.maint_meter_reading if nxt else 0.0
             asset.maint_service_due = bool(nxt) and asset.maint_meter_reading >= nxt
+
+    @api.depends("vehicle_id.vehicle_type_id.maint_category_id", "machine_id.machine_type_id.maint_category_id",
+                 "maint_asset_type")
+    def _compute_maint_category_id(self):
+        for asset in self:
+            category = (asset.vehicle_id[:1].vehicle_type_id.maint_category_id if asset.is_vehicle
+                        else asset.machine_id[:1].machine_type_id.maint_category_id if asset.is_machine
+                        else self.env["fahm.maint.category"])
+            current = asset.maint_category_id
+            if category:
+                asset.maint_category_id = category
+            elif current and current.asset_type != asset.maint_asset_type:
+                asset.maint_category_id = False
+            else:
+                asset.maint_category_id = current
 
     @api.depends("maint_order_ids.state")
     def _compute_maint_order_count(self):
@@ -111,3 +128,31 @@ class MaintAsset(models.Model):
             "view_mode": "form",
             "context": {"default_asset_type": asset_type, "default_" + field: detail.id},
         }
+
+
+class AssetVehicleType(models.Model):
+    _inherit = "am.asset.vehicle_type"
+
+    maint_category_id = fields.Many2one(
+        "fahm.maint.category", string="Maintenance Category", domain=[("asset_type", "=", "vehicle")],
+        help="Vehicles of this type get this category, so their preventive maintenance chart is found automatically.")
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "maint_category_id" in vals:
+            self.env["am.asset.vehicle"].search([("vehicle_type_id", "in", self.ids)]).asset_id._compute_maint_category_id()
+        return res
+
+
+class AssetMachineType(models.Model):
+    _inherit = "am.asset.machine_type"
+
+    maint_category_id = fields.Many2one(
+        "fahm.maint.category", string="Maintenance Category", domain=[("asset_type", "=", "machine")],
+        help="Machines of this type get this category, so their preventive maintenance chart is found automatically.")
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "maint_category_id" in vals:
+            self.env["am.asset.machine"].search([("machine_type_id", "in", self.ids)]).asset_id._compute_maint_category_id()
+        return res

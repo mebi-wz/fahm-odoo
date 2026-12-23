@@ -308,4 +308,35 @@
         <field name="search_view_id" ref="view_am_asset_maint_search"/>
         <field name="domain">[('maint_service_due', '=', True)]</field>
     </record>
+
+    <record id="view_vehicle_type_form_maint" model="ir.ui.view">
+        <field name="name">am.asset.vehicle_type.form.maint</field>
+        <field name="model">am.asset.vehicle_type</field>
+        <field name="inherit_id" ref="asset_management.view_vehicle_type_form"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="maint_category_id" options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_vehicle_type_tree_maint" model="ir.ui.view">
+        <field name="name">am.asset.vehicle_type.tree.maint</field>
+        <field name="model">am.asset.vehicle_type</field>
+        <field name="inherit_id" ref="asset_management.view_vehicle_type_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="maint_category_id"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_machine_type_list_maint" model="ir.ui.view">
+        <field name="name">am.asset.machine_type.list.maint</field>
+        <field name="model">am.asset.machine_type</field>
+        <field name="inherit_id" ref="asset_management.view_asset_machine_type_list"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="maint_category_id" options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
 </odoo>

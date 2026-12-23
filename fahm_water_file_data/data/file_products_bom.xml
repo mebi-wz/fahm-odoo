@@ -2,8 +2,10 @@
 <!--
     Products and bills of materials built from the plant's own stock sheets
     ("RAW MATERIALS AND FINISHED GOOD STOKE FORMAT.xlsx", Jul 2017 - Apr 2019).
-    Quantity per 1 pack (or 1 jar) = total issued to production / total produced, as recorded in the sheets,
-    so the plant's normal waste is included. Produced totals (packs/jars): 2000ML Water (pack) 3,881,764, 1000ML Water (pack) 813,790, 600ML Water (pack) 1,302,788, 600ML Water Kaldis (pack) 43,772, 330ML Water (pack) 7,184,620, 10L Jar Water 9,799,481, 20L Jar Water 1,983,799.
+    Bottle packs: 2L = 6 bottles, 1L / 600ML / 600ML Kaldis / 330ML = 12 bottles, 1 preform and 1 cap per bottle; jars: 1 of each part.
+    Label and polysheet (grams per pack / jar) = total issued to production / total produced in the sheets. Produced totals (packs/jars): 2000ML Water (pack) 3,881,764, 1000ML Water (pack) 813,790, 600ML Water (pack) 1,302,788, 600ML Water Kaldis (pack) 43,772, 330ML Water (pack) 7,184,620, 10L Jar Water 9,799,481, 20L Jar Water 1,983,799.
+    By-product: Defected PET (scrap), on the 10L and 20L jar BOMs only (the sheets give preform weights
+    for jars only): reject rate of the jar sheets x preform weight (10L: 0.5% x ~119 g, 20L: 0.4% x 730 g).
     noupdate="1": later upgrades never overwrite your edits.
 -->
 <odoo noupdate="1">
@@ -53,16 +55,6 @@
     <record id="file_pf10" model="product.product">
         <field name="name">PET Preform 10L</field>
         <field name="default_code">FH-PF-1000L</field>
-        <field name="type">consu</field>
-        <field name="is_storable" eval="True"/>
-        <field name="sale_ok" eval="False"/>
-        <field name="categ_id" ref="categ_file_rm"/>
-        <field name="uom_id" ref="uom.product_uom_unit"/>
-        <field name="fahm_water_type">preform</field>
-    </record>
-    <record id="file_pfj" model="product.product">
-        <field name="name">PET Preform 20L Jar (730 g)</field>
-        <field name="default_code">FH-PF-JAR</field>
         <field name="type">consu</field>
         <field name="is_storable" eval="True"/>
         <field name="sale_ok" eval="False"/>
@@ -220,6 +212,16 @@
         <field name="uom_id" ref="uom.product_uom_kgm"/>
         <field name="fahm_water_type">shrink_film</field>
     </record>
+    <record id="file_dpet" model="product.product">
+        <field name="name">Defected PET (scrap)</field>
+        <field name="default_code">FH-BP-DPET</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="categ_id" ref="categ_file_rm"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fahm_water_type">other</field>
+    </record>
     <record id="file_h" model="product.product">
         <field name="name">7&amp;10L Handle</field>
         <field name="default_code">FH-HD-10L</field>
@@ -313,8 +315,8 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pf2'), 'product_qty': 6.43, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_cap'), 'product_qty': 6.43, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_pf2'), 'product_qty': 6, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 6, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('file_lb2'), 'product_qty': 8.34, 'product_uom_id': ref('uom.product_uom_gram')}),
             Command.create({'product_id': ref('file_ps45'), 'product_qty': 43.56, 'product_uom_id': ref('uom.product_uom_gram')}),
         ]"/>
@@ -324,8 +326,8 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pf1'), 'product_qty': 7.5, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_cap'), 'product_qty': 7.5, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_pf1'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('file_lb1'), 'product_qty': 6.66, 'product_uom_id': ref('uom.product_uom_gram')}),
             Command.create({'product_id': ref('file_ps37'), 'product_qty': 36.05, 'product_uom_id': ref('uom.product_uom_gram')}),
         ]"/>
@@ -335,8 +337,8 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pf6'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_cap'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_pf6'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('file_lb6'), 'product_qty': 8.42, 'product_uom_id': ref('uom.product_uom_gram')}),
             Command.create({'product_id': ref('file_ps41'), 'product_qty': 42.48, 'product_uom_id': ref('uom.product_uom_gram')}),
         ]"/>
@@ -346,8 +348,8 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pf3'), 'product_qty': 12.66, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_cap'), 'product_qty': 12.66, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_pf3'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('file_lb3'), 'product_qty': 5.74, 'product_uom_id': ref('uom.product_uom_gram')}),
             Command.create({'product_id': ref('file_ps33'), 'product_qty': 20.95, 'product_uom_id': ref('uom.product_uom_gram')}),
         ]"/>
@@ -357,8 +359,8 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pf6'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_cap'), 'product_qty': 15.36, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_pf6'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap'), 'product_qty': 12, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('file_lbk'), 'product_qty': 8.36, 'product_uom_id': ref('uom.product_uom_gram')}),
             Command.create({'product_id': ref('file_ps41'), 'product_qty': 42.48, 'product_uom_id': ref('uom.product_uom_gram')}),
         ]"/>
@@ -368,10 +370,10 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pf10'), 'product_qty': 1.16, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_cap10'), 'product_qty': 1.2, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_h'), 'product_qty': 1.02, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_lb10'), 'product_qty': 0.91, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_pf10'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_cap10'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_h'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_lb10'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
         ]"/>
     </record>
     <record id="file_bom_20l" model="mrp.bom">
@@ -379,10 +381,22 @@
         <field name="product_qty">1</field>
         <field name="type">normal</field>
         <field name="bom_line_ids" eval="[
-            Command.create({'product_id': ref('file_pfj'), 'product_qty': 0.04, 'product_uom_id': ref('uom.product_uom_unit')}),
-            Command.create({'product_id': ref('file_capj'), 'product_qty': 1.08, 'product_uom_id': ref('uom.product_uom_unit')}),
+            Command.create({'product_id': ref('file_capj'), 'product_qty': 1, 'product_uom_id': ref('uom.product_uom_unit')}),
             Command.create({'product_id': ref('file_lbj'), 'product_qty': 1.79, 'product_uom_id': ref('uom.product_uom_gram')}),
             Command.create({'product_id': ref('file_ns'), 'product_qty': 3.44, 'product_uom_id': ref('uom.product_uom_gram')}),
         ]"/>
+    </record>
+
+    <record id="file_bp_10l" model="mrp.bom.byproduct">
+        <field name="bom_id" ref="file_bom_10l"/>
+        <field name="product_id" ref="file_dpet"/>
+        <field name="product_qty">0.59</field>
+        <field name="product_uom_id" ref="uom.product_uom_gram"/>
+    </record>
+    <record id="file_bp_20l" model="mrp.bom.byproduct">
+        <field name="bom_id" ref="file_bom_20l"/>
+        <field name="product_id" ref="file_dpet"/>
+        <field name="product_qty">2.7</field>
+        <field name="product_uom_id" ref="uom.product_uom_gram"/>
     </record>
 </odoo>
