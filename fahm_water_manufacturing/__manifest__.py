@@ -40,7 +40,7 @@ Quality (water tests, inspections, certificates).
         "data/qc_test_data.xml",
          "data/production_stage_data.xml",
         # "data/sample_products_data.xml",
-        # "report/qc_certificate_report.xml",
+        "report/qc_certificate_report.xml",
         "views/product_views.xml",
         "views/water_source_views.xml",
         "views/mrp_workcenter_views.xml",
