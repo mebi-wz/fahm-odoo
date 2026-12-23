@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Sample asset categories with preventive maintenance charts. I = Inspect, A = Adjust, C = Clean, R = Replace. -->
+
+    <record id="maint_category_light_vehicle" model="fahm.maint.category">
+        <field name="name">Light Vehicle (Car / Pickup)</field>
+        <field name="asset_type">vehicle</field>
+    </record>
+    <record id="maint_chart_light_vehicle" model="fahm.maint.pm.chart">
+        <field name="name">Light Vehicle (Car / Pickup) - Preventive Maintenance</field>
+        <field name="category_id" ref="maint_category_light_vehicle"/>
+        <field name="note">Preventive service every 5,000 km. Follow the manufacturer's manual when it differs.</field>
+    </record>
+    <record id="maint_item_light_vehicle_1" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">10</field>
+        <field name="description">Engine oil and oil filter</field>
+        <field name="instruction">Use the grade in the manual; check for leaks after the change</field>
+    </record>
+    <record id="maint_item_light_vehicle_1_5000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">5000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">10000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_15000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">15000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">20000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_25000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">25000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">30000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_35000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">35000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_45000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">45000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">50000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_55000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">55000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_1_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_1"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_2" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">20</field>
+        <field name="description">Air filter</field>
+        <field name="instruction">Clean at every inspection, replace when dirty</field>
+    </record>
+    <record id="maint_item_light_vehicle_2_5000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">5000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">10000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_15000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">15000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_2_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">20000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_25000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">25000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">30000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_2_35000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">35000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">40000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_45000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">45000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_2_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">50000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_55000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">55000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_2_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_2"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_3" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">30</field>
+        <field name="description">Fuel filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_3_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_3"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_3_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_3"/><field name="interval">20000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_3_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_3"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_3_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_3"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_3_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_3"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_3_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_3"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_4" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">40</field>
+        <field name="description">Brake pads and discs</field>
+        <field name="instruction">Measure pad thickness; replace below the minimum</field>
+    </record>
+    <record id="maint_item_light_vehicle_4_5000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">5000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_15000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">15000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_25000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">25000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">30000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_4_35000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">35000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_45000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">45000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_55000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">55000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_4_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_4"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_5" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">50</field>
+        <field name="description">Brake fluid</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_5_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_5"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_5_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_5"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_5_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_5"/><field name="interval">30000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_5_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_5"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_5_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_5"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_5_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_5"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_6" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">60</field>
+        <field name="description">Tyres: pressure, wear and rotation</field>
+        <field name="instruction">Rotate every 10,000 km, check wheel balance and alignment</field>
+    </record>
+    <record id="maint_item_light_vehicle_6_5000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">5000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_6_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">10000</field><field name="action">A</field></record>
+    <record id="maint_item_light_vehicle_6_15000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">15000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_6_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">20000</field><field name="action">A</field></record>
+    <record id="maint_item_light_vehicle_6_25000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">25000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_6_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">30000</field><field name="action">A</field></record>
+    <record id="maint_item_light_vehicle_6_35000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">35000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_6_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">40000</field><field name="action">A</field></record>
+    <record id="maint_item_light_vehicle_6_45000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">45000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_6_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">50000</field><field name="action">A</field></record>
+    <record id="maint_item_light_vehicle_6_55000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">55000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_6_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_6"/><field name="interval">60000</field><field name="action">A</field></record>
+    <record id="maint_item_light_vehicle_7" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">70</field>
+        <field name="description">Battery and terminals</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_7_5000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">5000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_7_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">10000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_7_15000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">15000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_7_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">20000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_7_25000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">25000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_7_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">30000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_7_35000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">35000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_7_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">40000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_7_45000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">45000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_7_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">50000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_7_55000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">55000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_7_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_7"/><field name="interval">60000</field><field name="action">C</field></record>
+    <record id="maint_item_light_vehicle_8" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">80</field>
+        <field name="description">Coolant level and hoses</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_8_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_8"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_8_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_8"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_8_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_8"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_8_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_8"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_8_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_8"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_8_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_8"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_9" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">90</field>
+        <field name="description">Drive belt</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_9_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_9"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_9_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_9"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_9_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_9"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_9_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_9"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_9_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_9"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_9_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_9"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_10" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">100</field>
+        <field name="description">Spark plugs / glow plugs</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_10_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_10"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_10_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_10"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_10_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_10"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_11" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">110</field>
+        <field name="description">Gearbox oil</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_11_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_11"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_11_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_11"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_light_vehicle_11_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_11"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_12" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">120</field>
+        <field name="description">Steering and suspension</field>
+        <field name="instruction">Check play, bushings, shock absorbers</field>
+    </record>
+    <record id="maint_item_light_vehicle_12_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_12"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_12_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_12"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_12_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_12"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_12_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_12"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_12_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_12"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_12_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_12"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_light_vehicle"/>
+        <field name="sequence">130</field>
+        <field name="description">Lights, wipers and horn</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_light_vehicle_13_5000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">5000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_15000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">15000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_25000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">25000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_35000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">35000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_45000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">45000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_55000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">55000</field><field name="action">I</field></record>
+    <record id="maint_item_light_vehicle_13_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_light_vehicle_13"/><field name="interval">60000</field><field name="action">I</field></record>
+
+    <record id="maint_category_truck" model="fahm.maint.category">
+        <field name="name">Truck / Heavy Vehicle</field>
+        <field name="asset_type">vehicle</field>
+    </record>
+    <record id="maint_chart_truck" model="fahm.maint.pm.chart">
+        <field name="name">Truck / Heavy Vehicle - Preventive Maintenance</field>
+        <field name="category_id" ref="maint_category_truck"/>
+        <field name="note">Preventive service every 10,000 km.</field>
+    </record>
+    <record id="maint_item_truck_1" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">10</field>
+        <field name="description">Engine oil and oil filter</field>
+        <field name="instruction">Heavy duty grade, check sump for metal particles</field>
+    </record>
+    <record id="maint_item_truck_1_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">10000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">20000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">30000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">50000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">70000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_1_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_1"/><field name="interval">80000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_2" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">20</field>
+        <field name="description">Fuel filter and water separator</field>
+        <field name="instruction">Drain water at every inspection</field>
+    </record>
+    <record id="maint_item_truck_2_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">10000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_2_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">20000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_2_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">30000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_2_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_2_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">50000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_2_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_2_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">70000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_2_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_2"/><field name="interval">80000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_3" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">30</field>
+        <field name="description">Air filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_truck_3_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">10000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_3_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">20000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_3_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">30000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_3_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">40000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_3_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">50000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_3_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_3_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">70000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_3_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_3"/><field name="interval">80000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_4" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">40</field>
+        <field name="description">Brake linings and drums</field>
+        <field name="instruction">Check air system for leaks</field>
+    </record>
+    <record id="maint_item_truck_4_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_4_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_4_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_4_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_4_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_4_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_4_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_4_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_4"/><field name="interval">80000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_5" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">50</field>
+        <field name="description">Tyres: pressure, wear and rotation</field>
+        <field name="instruction">Check all axles, including spare</field>
+    </record>
+    <record id="maint_item_truck_5_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_5_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">20000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_5_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_5_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">40000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_5_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_5_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">60000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_5_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_5_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_5"/><field name="interval">80000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_6" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">60</field>
+        <field name="description">Gearbox and differential oil</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_truck_6_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_6_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_6_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_6_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">40000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_6_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_6_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_6_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_6_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_6"/><field name="interval">80000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_7" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">70</field>
+        <field name="description">Grease points (chassis, propshaft, fifth wheel)</field>
+        <field name="instruction">Grease every point until fresh grease shows</field>
+    </record>
+    <record id="maint_item_truck_7_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">10000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">20000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">30000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">40000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">50000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">60000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">70000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_7_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_7"/><field name="interval">80000</field><field name="action">A</field></record>
+    <record id="maint_item_truck_8" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">80</field>
+        <field name="description">Coolant and radiator</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_truck_8_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_8_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_8_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_8_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_8_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_8_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">60000</field><field name="action">R</field></record>
+    <record id="maint_item_truck_8_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_8_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_8"/><field name="interval">80000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_9" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">90</field>
+        <field name="description">Battery and terminals</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_truck_9_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_9_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">20000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_9_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_9_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">40000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_9_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_9_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">60000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_9_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_9_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_9"/><field name="interval">80000</field><field name="action">C</field></record>
+    <record id="maint_item_truck_10" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">100</field>
+        <field name="description">Suspension, springs and shackles</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_truck_10_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_10_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_10"/><field name="interval">80000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_truck"/>
+        <field name="sequence">110</field>
+        <field name="description">Lights and electrical</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_truck_11_10000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">10000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_20000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">20000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_30000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">30000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_40000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">40000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_50000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">50000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_60000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">60000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_70000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">70000</field><field name="action">I</field></record>
+    <record id="maint_item_truck_11_80000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_truck_11"/><field name="interval">80000</field><field name="action">I</field></record>
+
+    <record id="maint_category_generator" model="fahm.maint.category">
+        <field name="name">Generator</field>
+        <field name="asset_type">machine</field>
+    </record>
+    <record id="maint_chart_generator" model="fahm.maint.pm.chart">
+        <field name="name">Generator - Preventive Maintenance</field>
+        <field name="category_id" ref="maint_category_generator"/>
+        <field name="note">Preventive service by running hours.</field>
+    </record>
+    <record id="maint_item_generator_1" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">10</field>
+        <field name="description">Engine oil and oil filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_1_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">250</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">500</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">750</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">1250</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">1500</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">1750</field><field name="action">R</field></record>
+    <record id="maint_item_generator_1_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_1"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_2" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">20</field>
+        <field name="description">Fuel filter and water separator</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_2_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">250</field><field name="action">C</field></record>
+    <record id="maint_item_generator_2_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">500</field><field name="action">R</field></record>
+    <record id="maint_item_generator_2_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">750</field><field name="action">C</field></record>
+    <record id="maint_item_generator_2_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_2_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">1250</field><field name="action">C</field></record>
+    <record id="maint_item_generator_2_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">1500</field><field name="action">R</field></record>
+    <record id="maint_item_generator_2_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">1750</field><field name="action">C</field></record>
+    <record id="maint_item_generator_2_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_2"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_3" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">30</field>
+        <field name="description">Air filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_3_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">250</field><field name="action">C</field></record>
+    <record id="maint_item_generator_3_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">500</field><field name="action">R</field></record>
+    <record id="maint_item_generator_3_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">750</field><field name="action">C</field></record>
+    <record id="maint_item_generator_3_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_3_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">1250</field><field name="action">C</field></record>
+    <record id="maint_item_generator_3_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">1500</field><field name="action">R</field></record>
+    <record id="maint_item_generator_3_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">1750</field><field name="action">C</field></record>
+    <record id="maint_item_generator_3_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_3"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_4" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">40</field>
+        <field name="description">Coolant level and hoses</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_4_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_generator_4_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_4_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_generator_4_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_4_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_generator_4_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_4_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_generator_4_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_4"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_5" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">50</field>
+        <field name="description">Drive belt</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_5_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_5"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_5_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_5"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_5_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_5"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_5_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_5"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_generator_6" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">60</field>
+        <field name="description">Battery and charger</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_6_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_generator_6_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_6"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_generator_7" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">70</field>
+        <field name="description">Alternator and electrical connections</field>
+        <field name="instruction">Tighten terminals, check insulation</field>
+    </record>
+    <record id="maint_item_generator_7_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_7"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_7_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_7"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_generator_7_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_7"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_7_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_7"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_generator_8" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">80</field>
+        <field name="description">Valve clearance</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_generator_8_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_8"/><field name="interval">1000</field><field name="action">A</field></record>
+    <record id="maint_item_generator_8_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_8"/><field name="interval">2000</field><field name="action">A</field></record>
+    <record id="maint_item_generator_9" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_generator"/>
+        <field name="sequence">90</field>
+        <field name="description">Control panel and safety trips</field>
+        <field name="instruction">Test emergency stop, low oil and high temperature trips</field>
+    </record>
+    <record id="maint_item_generator_9_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_generator_9_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_generator_9"/><field name="interval">2000</field><field name="action">I</field></record>
+
+    <record id="maint_category_compressor" model="fahm.maint.category">
+        <field name="name">Air Compressor</field>
+        <field name="asset_type">machine</field>
+    </record>
+    <record id="maint_chart_compressor" model="fahm.maint.pm.chart">
+        <field name="name">Air Compressor - Preventive Maintenance</field>
+        <field name="category_id" ref="maint_category_compressor"/>
+        <field name="note">Preventive service by running hours.</field>
+    </record>
+    <record id="maint_item_compressor_1" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">10</field>
+        <field name="description">Compressor oil</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_1_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_1_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_1_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_1_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_1_2500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">2500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_1_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">3000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_1_3500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">3500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_1_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_1"/><field name="interval">4000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_2" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">20</field>
+        <field name="description">Air intake filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_2_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_2_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">1250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">1500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">1750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_2_2250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">2250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_2500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">2500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_2750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">2750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">3000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_2_3250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">3250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_3500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">3500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_3750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">3750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_2_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_2"/><field name="interval">4000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_3" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">30</field>
+        <field name="description">Oil filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_3_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_3"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_3_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_3"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_3_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_3"/><field name="interval">3000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_3_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_3"/><field name="interval">4000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_4" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">40</field>
+        <field name="description">Oil separator</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_4_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_4"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_4_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_4"/><field name="interval">4000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_5" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">50</field>
+        <field name="description">Drain valves and condensate</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_5_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">1000</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">1250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">1500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">1750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">2000</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_2250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">2250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_2500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">2500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_2750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">2750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">3000</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_3250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">3250</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_3500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">3500</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_3750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">3750</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_5_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_5"/><field name="interval">4000</field><field name="action">C</field></record>
+    <record id="maint_item_compressor_6" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">60</field>
+        <field name="description">Belts and coupling</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_6_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_6_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_6_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_6_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_6_2500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">2500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_6_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">3000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_6_3500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">3500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_6_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_6"/><field name="interval">4000</field><field name="action">R</field></record>
+    <record id="maint_item_compressor_7" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">70</field>
+        <field name="description">Safety valve and pressure switch</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_7_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_7"/><field name="interval">1000</field><field name="action">A</field></record>
+    <record id="maint_item_compressor_7_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_7"/><field name="interval">2000</field><field name="action">A</field></record>
+    <record id="maint_item_compressor_7_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_7"/><field name="interval">3000</field><field name="action">A</field></record>
+    <record id="maint_item_compressor_7_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_7"/><field name="interval">4000</field><field name="action">A</field></record>
+    <record id="maint_item_compressor_8" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_compressor"/>
+        <field name="sequence">80</field>
+        <field name="description">Leaks in pipes and fittings</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_compressor_8_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_2500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">2500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_3000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">3000</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_3500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">3500</field><field name="action">I</field></record>
+    <record id="maint_item_compressor_8_4000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_compressor_8"/><field name="interval">4000</field><field name="action">I</field></record>
+
+    <record id="maint_category_forklift" model="fahm.maint.category">
+        <field name="name">Forklift</field>
+        <field name="asset_type">machine</field>
+    </record>
+    <record id="maint_chart_forklift" model="fahm.maint.pm.chart">
+        <field name="name">Forklift - Preventive Maintenance</field>
+        <field name="category_id" ref="maint_category_forklift"/>
+        <field name="note">Preventive service by running hours.</field>
+    </record>
+    <record id="maint_item_forklift_1" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">10</field>
+        <field name="description">Engine / hydraulic oil</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_forklift_1_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_1_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">500</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_1_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_1_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_1_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_1_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">1500</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_1_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_1_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_1"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_2" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">20</field>
+        <field name="description">Hydraulic filter</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_forklift_2_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_2"/><field name="interval">500</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_2_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_2"/><field name="interval">1000</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_2_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_2"/><field name="interval">1500</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_2_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_2"/><field name="interval">2000</field><field name="action">R</field></record>
+    <record id="maint_item_forklift_3" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">30</field>
+        <field name="description">Mast chains and rollers</field>
+        <field name="instruction">Lubricate and check chain stretch</field>
+    </record>
+    <record id="maint_item_forklift_3_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">250</field><field name="action">A</field></record>
+    <record id="maint_item_forklift_3_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">500</field><field name="action">A</field></record>
+    <record id="maint_item_forklift_3_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">750</field><field name="action">A</field></record>
+    <record id="maint_item_forklift_3_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_3_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">1250</field><field name="action">A</field></record>
+    <record id="maint_item_forklift_3_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">1500</field><field name="action">A</field></record>
+    <record id="maint_item_forklift_3_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">1750</field><field name="action">A</field></record>
+    <record id="maint_item_forklift_3_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_3"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">40</field>
+        <field name="description">Forks and carriage</field>
+        <field name="instruction">Check for cracks and wear</field>
+    </record>
+    <record id="maint_item_forklift_4_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_4_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_4"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">50</field>
+        <field name="description">Brakes and parking brake</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_forklift_5_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_5_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_5"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">60</field>
+        <field name="description">Tyres / wheels</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_forklift_6_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_6_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_6"/><field name="interval">2000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_7" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">70</field>
+        <field name="description">Battery (electric) or fuel system</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_forklift_7_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_7_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">500</field><field name="action">C</field></record>
+    <record id="maint_item_forklift_7_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_7_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">1000</field><field name="action">C</field></record>
+    <record id="maint_item_forklift_7_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_7_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">1500</field><field name="action">C</field></record>
+    <record id="maint_item_forklift_7_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_7_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_7"/><field name="interval">2000</field><field name="action">C</field></record>
+    <record id="maint_item_forklift_8" model="fahm.maint.pm.item">
+        <field name="chart_id" ref="maint_chart_forklift"/>
+        <field name="sequence">80</field>
+        <field name="description">Lights, horn, seat belt and alarms</field>
+        <field name="instruction"></field>
+    </record>
+    <record id="maint_item_forklift_8_250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_1000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">1000</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_1250" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">1250</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_1500" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">1500</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_1750" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">1750</field><field name="action">I</field></record>
+    <record id="maint_item_forklift_8_2000" model="fahm.maint.pm.interval"><field name="item_id" ref="maint_item_forklift_8"/><field name="interval">2000</field><field name="action">I</field></record>
+</odoo>

@@ -1,0 +1,88 @@
+<odoo>
+    <record id="view_workshop_vehicle_form" model="ir.ui.view">
+        <field name="name">workshop.vehicle.form</field>
+        <field name="model">workshop.vehicle</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_job_history" type="object"
+                                class="oe_stat_button" icon="fa-history">
+                            <field name="job_order_count" widget="statinfo" string="Job History"/>
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image', 'size': [90, 90]}"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Plate Number / Registration"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. AA 12345"/>
+                        </h1>
+                        <div name="options" class="o_row">
+                            <field name="vehicle_type" widget="radio" options="{'horizontal': true}"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="customer_id" options="{'no_create': True}" widget="res_partner_many2one"/>
+                            <field name="category_id" options="{'no_create': True, 'no_open': True}" invisible="vehicle_type == 'machine'" required="vehicle_type != 'machine'"/>
+                            <field name="user_allowed_branch_ids" invisible="1"/>
+                            <field name="branch_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="make_id" string="Machine Make" options="{'no_create': True, 'no_open': True}" invisible="vehicle_type != 'machine'"/>
+                            <field name="make_id" options="{'no_create': True, 'no_open': True}" invisible="vehicle_type == 'machine'"/>
+                            <field name="model_id" string="Machine Model" options="{'no_create': True, 'no_open': True}" invisible="vehicle_type != 'machine'"/>
+                            <field name="model_id" options="{'no_create': True, 'no_open': True}" invisible="vehicle_type == 'machine'"/>
+                            <field name="chassis_number" string="Serial Number" invisible="vehicle_type != 'machine'"/>
+                            <field name="chassis_number" invisible="vehicle_type == 'machine'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="🔧 Engine Info" name="engine_info">
+                            <group>
+                                <group>
+                                    <field name="engine_make"/>
+                                    <field name="engine_model"/>
+                                </group>
+                                <group>
+                                    <field name="engine_serial"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="⚙️ Mounted Equipment" name="mounted_equipment" invisible="vehicle_type != 'machine'">
+                            <group>
+                                <group>
+                                    <field name="mounted_type"/>
+                                    <field name="mounted_make"/>
+                                </group>
+                                <group>
+                                    <field name="mounted_model"/>
+                                    <field name="mounted_serial"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    <group invisible="1">
+                        <field name="company_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_workshop_vehicle_tree" model="ir.ui.view">
+        <field name="name">workshop.vehicle.tree</field>
+        <field name="model">workshop.vehicle</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="image" widget="image" class="oe_avatar" options="{'size': (50, 50)}"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="vehicle_type"/>
+                <field name="model_id"/>
+                <field name="chassis_number"/>
+                <field name="customer_id"/>
+                <field name="branch_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+</odoo>

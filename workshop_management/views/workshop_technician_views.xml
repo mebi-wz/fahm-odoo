@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Technician List View -->
+    <record id="view_workshop_technician_list" model="ir.ui.view">
+        <field name="name">workshop.technician.list</field>
+        <field name="model">workshop.technician</field>
+        <field name="arch" type="xml">
+            <list string="Technicians">
+                <field name="employee_id" required="1"/>
+                <field name="department_id" required="1"/>
+                <field name="branch_id" required="1"/>
+                <field name="section_id"/>
+                <field name="is_idle" widget="boolean_toggle" readonly="1" string="Idle Status"/>
+                <field name="idle_time_today" widget="workshop_idle_timer" readonly="1" string="Off Time Counter"/>
+                <field name="task_time_today" widget="workshop_timer" readonly="1" string="Task Time"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Technician Form View -->
+    <record id="view_workshop_technician_form" model="ir.ui.view">
+        <field name="name">workshop.technician.form</field>
+        <field name="model">workshop.technician</field>
+        <field name="arch" type="xml">
+            <form string="Technician">
+                <sheet>
+                    <div class="row align-items-center mb-4">
+                        <div class="col-md-6">
+                            <group>
+                                <group string="Filters">
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                    <field name="department_id" required="1"/>
+                                    <field name="branch_id"/>
+                                </group>
+                                <group string="Technician">
+                                    <field name="employee_id" required="1"
+                                           domain="[('department_id', '=?', department_id), ('company_id', '=?', company_id)]"/>
+                                    <field name="section_id"
+                                           domain="[('department_id', '=?', department_id)]"/>
+                                    <field name="active"/>
+                                    <field name="is_idle" invisible="1"/>
+                                    <field name="current_idle_start" invisible="1"/>
+                                </group>
+                            </group>
+                        </div>
+                        <div class="col-md-3 d-flex justify-content-center">
+                            <field name="task_time_today" readonly="1" widget="workshop_timer" nolabel="1"/>
+                        </div>
+                        <div class="col-md-3 d-flex justify-content-center">
+                            <field name="idle_time_today" readonly="1" widget="workshop_idle_timer" nolabel="1"/>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_workshop_technician_search" model="ir.ui.view">
+        <field name="name">workshop.technician.search</field>
+        <field name="model">workshop.technician</field>
+        <field name="arch" type="xml">
+            <search string="Search Technicians">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="branch_id"/>
+                <field name="section_id"/>
+                <separator/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Section" name="group_section" context="{'group_by': 'section_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_workshop_technician" model="ir.actions.act_window">
+        <field name="name">Technicians</field>
+        <field name="res_model">workshop.technician</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_workshop_technician_search"/>
+        <field name="context">{'active_test': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first technician!
+            </p>
+            <p>
+                Technicians are automatically pulled from HR employees filtered by department, branch, and company.
+            </p>
+        </field>
+    </record>
+
+    <!-- Reporting views intentionally remain read-only even for managers. -->
+    <record id="view_workshop_technician_report_list" model="ir.ui.view">
+        <field name="name">workshop.technician.report.list</field>
+        <field name="model">workshop.technician</field>
+        <field name="arch" type="xml">
+            <list string="Technician Directory" create="false" edit="false" delete="false"
+                  decoration-muted="activity_status == 'inactive'"
+                  decoration-warning="activity_status == 'idle'"
+                  decoration-success="activity_status == 'working'">
+                <field name="employee_id"/>
+                <field name="activity_status" widget="badge"
+                       decoration-success="activity_status == 'working'"
+                       decoration-warning="activity_status == 'idle'"
+                       decoration-info="activity_status == 'on_leave'"
+                       decoration-muted="activity_status == 'inactive'"/>
+                <field name="department_id"/>
+                <field name="branch_id"/>
+                <field name="section_id"/>
+                <field name="task_time_today" widget="workshop_timer" readonly="1" string="Task Time Today"/>
+                <field name="idle_time_today" widget="workshop_idle_timer" readonly="1" string="Off Time Today"/>
+                <field name="utilization_today" widget="percentage" readonly="1" string="Utilization"/>
+                <field name="completed_tasks_today" readonly="1" string="Tasks Done"/>
+                <field name="active" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_technician_report_kanban" model="ir.ui.view">
+        <field name="name">workshop.technician.report.kanban</field>
+        <field name="model">workshop.technician</field>
+        <field name="arch" type="xml">
+            <kanban class="o_workshop_technician_report" create="false" edit="false" delete="false">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="branch_id"/>
+                <field name="section_id"/>
+                <field name="company_id"/>
+                <field name="activity_status"/>
+                <field name="task_time_today"/>
+                <field name="idle_time_today"/>
+                <field name="utilization_today"/>
+                <field name="completed_tasks_today"/>
+                <field name="active"/>
+                <templates>
+                    <t t-name="card">
+                        <article t-attf-class="wt-card wt-card--{{ record.activity_status.raw_value }}">
+                            <div class="wt-card__top">
+                                <div class="wt-avatar">
+                                    <i class="fa fa-user"/>
+                                </div>
+                                <div class="wt-identity">
+                                    <h3><field name="employee_id"/></h3>
+                                    <p>
+                                        <i class="fa fa-sitemap"/>
+                                        <field name="section_id"/>
+                                    </p>
+                                </div>
+                                <span t-attf-class="wt-status wt-status--{{ record.activity_status.raw_value }}">
+                                    <span class="wt-status__dot"/>
+                                    <field name="activity_status"/>
+                                </span>
+                            </div>
+
+                            <div class="wt-location">
+                                <span><i class="fa fa-building-o"/><field name="department_id"/></span>
+                                <span><i class="fa fa-map-marker"/><field name="branch_id"/></span>
+                            </div>
+
+                            <div class="wt-util">
+                                <div class="wt-util__head">
+                                    <span>Today's utilization</span>
+                                    <strong><field name="utilization_today" widget="percentage"/></strong>
+                                </div>
+                                <div class="wt-util__track">
+                                    <span t-attf-style="width: {{ Math.min(100, Math.max(0, (record.utilization_today.raw_value || 0) * 100)) }}%"/>
+                                </div>
+                            </div>
+
+                            <div class="wt-metrics">
+                                <div class="wt-metric wt-metric--task">
+                                    <i class="fa fa-clock-o"/>
+                                    <span><small>Task time</small><strong><field name="task_time_today" widget="float_time"/></strong></span>
+                                </div>
+                                <div class="wt-metric wt-metric--idle">
+                                    <i class="fa fa-pause"/>
+                                    <span><small>Off time</small><strong><field name="idle_time_today" widget="float_time"/></strong></span>
+                                </div>
+                                <div class="wt-metric wt-metric--done">
+                                    <i class="fa fa-check"/>
+                                    <span><small>Tasks done</small><strong><field name="completed_tasks_today"/></strong></span>
+                                </div>
+                            </div>
+                        </article>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_workshop_technician_report_form" model="ir.ui.view">
+        <field name="name">workshop.technician.report.form</field>
+        <field name="model">workshop.technician</field>
+        <field name="arch" type="xml">
+            <form string="Technician Details" create="false" edit="false" delete="false">
+                <sheet class="o_workshop_technician_report_form">
+                    <div class="wt-form-hero">
+                        <span class="wt-avatar wt-avatar--lg"><i class="fa fa-user"/></span>
+                        <div class="oe_title">
+                            <label for="employee_id" string="Technician"/>
+                            <h1><field name="employee_id" readonly="1"/></h1>
+                            <field name="activity_status" widget="badge" readonly="1"
+                                   decoration-success="activity_status == 'working'"
+                                   decoration-warning="activity_status == 'idle'"
+                                   decoration-info="activity_status == 'on_leave'"
+                                   decoration-muted="activity_status == 'inactive'"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Technician">
+                            <field name="department_id" readonly="1"/>
+                            <field name="section_id" readonly="1"/>
+                        </group>
+                        <group string="Organization">
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="active" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Today's Activity" col="2">
+                        <field name="task_time_today" readonly="1" widget="workshop_timer"/>
+                        <field name="idle_time_today" readonly="1" widget="workshop_idle_timer"/>
+                        <field name="utilization_today" readonly="1" widget="percentage"/>
+                        <field name="completed_tasks_today" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_technician_report" model="ir.actions.act_window">
+        <field name="name">Technicians</field>
+        <field name="res_model">workshop.technician</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_workshop_technician_report_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_workshop_technician_report_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_workshop_technician_report_form')})]"/>
+        <field name="search_view_id" ref="view_workshop_technician_search"/>
+        <field name="context">{'active_test': False, 'create': False, 'edit': False, 'delete': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No technicians found.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Outsource Request Form View -->
+    <record id="view_workshop_outsource_request_form" model="ir.ui.view">
+        <field name="name">workshop.outsource.request.form</field>
+        <field name="model">workshop.outsource.request</field>
+        <field name="arch" type="xml">
+            <form string="Outsource Request">
+                <field name="is_approver" invisible="1"/>
+                <header>
+                    <button name="action_submit" string="Submit Request" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-success" invisible="state != 'pending' or not is_approver"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state != 'pending' or not is_approver"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <group string="Job &amp; Requester Info">
+                            <field name="workshop_order_id" domain="[('status', 'not in', ('closed', 'proforma', 'invoiced'))]" options="{'no_create': True, 'no_create_edit': True}" readonly="state != 'draft'"/>
+                            <field name="task_id" domain="[('job_id', '=', workshop_order_id)]" options="{'no_create': True, 'no_create_edit': True}" readonly="state != 'draft'"/>
+                            <field name="requester_id" readonly="1"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Costing &amp; Documents">
+                            <field name="estimated_cost" readonly="state != 'draft'"/>
+                            <field name="attachment_filename" invisible="1"/>
+                            <field name="attachment" filename="attachment_filename" readonly="state != 'draft'"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Reason for Outsourcing">
+                        <field name="reason" placeholder="Explain why this job or task needs external outsourcing..." readonly="state != 'draft'" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Approvers" name="approvers" invisible="not approval_request_id">
+                            <field name="approver_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <field name="step_progress" widget="html" readonly="1" invisible="not approval_request_id"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Outsource Request List View -->
+    <record id="view_workshop_outsource_request_tree" model="ir.ui.view">
+        <field name="name">workshop.outsource.request.list</field>
+        <field name="model">workshop.outsource.request</field>
+        <field name="arch" type="xml">
+            <list string="Outsource Requests">
+                <field name="name"/>
+                <field name="workshop_order_id"/>
+                <field name="task_id"/>
+                <field name="requester_id"/>
+                <field name="date"/>
+                <field name="estimated_cost"/>
+                <field name="state" widget="badge" decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_workshop_outsource_request" model="ir.actions.act_window">
+        <field name="name">Outsource Requests</field>
+        <field name="res_model">workshop.outsource.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Outsource Requests found.
+            </p>
+        </field>
+    </record>
+</odoo>

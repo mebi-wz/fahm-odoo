@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Custom Paperformat for Landscape rendering of PMS Charts since they have many interval columns -->
+    <record id="paperformat_pms_chart_landscape" model="report.paperformat">
+        <field name="name">PMS Chart Landscape</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">5</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Report Action -->
+    <record id="action_report_workshop_pms_chart" model="ir.actions.report">
+        <field name="name">Preventive Maintenance Chart</field>
+        <field name="model">workshop.pm.chart</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_management.report_workshop_pms_chart_template</field>
+        <field name="report_file">workshop_management.report_workshop_pms_chart_template</field>
+        <field name="print_report_name">'PMS Chart - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="workshop_management.model_workshop_pm_chart"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_pms_chart_landscape"/>
+    </record>
+
+    <!-- QWeb Template -->
+    <template id="report_workshop_pms_chart_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: 'Segoe UI', Inter, sans-serif;">
+                        <!-- Report Header -->
+                        <div class="row align-items-center mb-4" style="background: linear-gradient(135deg, #1a3354 0%, #1e6fbf 100%); color: white; padding: 20px; border-radius: 8px;">
+                            <div class="col-8">
+                                <h3 class="m-0" style="font-weight: 700;">Preventive Maintenance Chart</h3>
+                                <p class="m-0 mt-1" style="opacity: 0.85; font-size: 14px;"><strong>Chart Name:</strong> <span t-field="o.name"/></p>
+                            </div>
+                            <div class="col-4 text-right">
+                                <strong style="font-size: 16px;">Vehicle Model:</strong><br/>
+                                <span class="badge" style="background: rgba(255,255,255,0.2); font-size: 14px; padding: 5px 10px;">
+                                    <span t-field="o.vehicle_model_id.name"/>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Compute all unique sorted intervals across the chart -->
+                        <t t-set="all_intervals" t-value="[]"/>
+                        <t t-foreach="o.item_ids" t-as="item">
+                            <t t-foreach="item.interval_line_ids" t-as="line">
+                                <t t-if="line.interval not in all_intervals">
+                                    <t t-set="all_intervals" t-value="all_intervals + [line.interval]"/>
+                                </t>
+                            </t>
+                        </t>
+                        <t t-set="sorted_intervals" t-value="sorted(all_intervals)"/>
+                        
+                        <!-- Table Rendering -->
+                        <t t-if="sorted_intervals">
+                            <table class="table table-bordered table-sm" style="font-size: 12px;">
+                                <thead style="background-color: #f8f9fa;">
+                                    <tr>
+                                        <th style="width: 20%; vertical-align: middle;">Description</th>
+                                        <th style="width: 15%; vertical-align: middle;">Instruction</th>
+                                        <t t-foreach="sorted_intervals" t-as="interval">
+                                            <th class="text-center" style="vertical-align: middle; white-space: nowrap;">
+                                                <t t-if="interval &gt;= 1000">
+                                                    <span t-esc="int(interval / 1000)"/>K
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-esc="interval"/>
+                                                </t>
+                                            </th>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.item_ids" t-as="item">
+                                        <tr>
+                                            <td style="font-weight: 600; color: #1a3354;"><span t-field="item.description"/></td>
+                                            <td style="color: #6c757d; font-style: italic;"><span t-field="item.instruction"/></td>
+                                            <t t-foreach="sorted_intervals" t-as="interval">
+                                                <!-- Find the action for this specific item and interval -->
+                                                <t t-set="matching_lines" t-value="item.interval_line_ids.filtered(lambda l: l.interval == interval)"/>
+                                                <td class="text-center" style="vertical-align: middle;">
+                                                    <t t-if="matching_lines">
+                                                        <t t-set="action_code" t-value="matching_lines[0].action"/>
+                                                        <t t-if="action_code == 'A'">
+                                                            <strong style="color: #fd7e14;">A</strong>
+                                                        </t>
+                                                        <t t-elif="action_code == 'I'">
+                                                            <strong style="color: #0d6efd;">I</strong>
+                                                        </t>
+                                                        <t t-elif="action_code == 'R'">
+                                                            <strong style="color: #dc3545;">R</strong>
+                                                        </t>
+                                                        <t t-elif="action_code == 'C'">
+                                                            <strong style="color: #198754;">C</strong>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span style="color: #adb5bd;">-</span>
+                                                        </t>
+                                                    </t>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            
+                            <!-- Legend -->
+                            <div class="mt-4" style="background: #f0f4fb; padding: 15px; border: 1px solid #d0daea; border-radius: 8px; font-size: 12px; color: #444;">
+                                <strong>Legend:</strong>
+                                <div class="row mt-2">
+                                    <div class="col-3">
+                                        <span style="display:inline-block;min-width:24px;text-align:center;padding:2px 0;border-radius:12px;font-weight:700;color:#fd7e14;background:#fff8f0;border:1px solid #fd7e1444;">A</span> = Adjust as Necessary
+                                    </div>
+                                    <div class="col-3">
+                                        <span style="display:inline-block;min-width:24px;text-align:center;padding:2px 0;border-radius:12px;font-weight:700;color:#0d6efd;background:#f0f5ff;border:1px solid #0d6efd44;">I</span> = Inspect &amp; Correct.
+                                    </div>
+                                    <div class="col-3">
+                                        <span style="display:inline-block;min-width:24px;text-align:center;padding:2px 0;border-radius:12px;font-weight:700;color:#dc3545;background:#fff2f2;border:1px solid #dc354544;">R</span> = Replace
+                                    </div>
+                                    <div class="col-3">
+                                        <span style="display:inline-block;min-width:24px;text-align:center;padding:2px 0;border-radius:12px;font-weight:700;color:#198754;background:#f0fff4;border:1px solid #19875444;">C</span> = Clean
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="alert alert-warning mt-4 p-4 text-center">
+                                No intervals are defined for this Preventive Maintenance Chart.
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

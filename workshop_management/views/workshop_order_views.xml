@@ -1,0 +1,630 @@
+<odoo>
+    <!-- ==================== Workshop Order Views ==================== -->
+    <record id="view_workshop_order_graph" model="ir.ui.view">
+        <field name="name">workshop.order.graph</field>
+        <field name="model">workshop.order</field>
+        <field name="arch" type="xml">
+            <graph string="Workshop Orders" type="bar">
+                <field name="job_open_date" interval="month" type="row"/>
+                <field name="job_close_date" interval="month" type="row"/>
+                <field name="branch_id" type="row"/>
+                <field name="opened_count" type="measure"/>
+                <field name="closed_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_workshop_order_search" model="ir.ui.view">
+        <field name="name">workshop.order.search</field>
+        <field name="model">workshop.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Workshop Orders">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="branch_id"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('status', '=', 'created')]"/>
+                <filter string="In Inspection" name="inspector" domain="[('status', 'in', ('inspector', 'image_taken'))]"/>
+                <filter string="Ready for Assignment" name="ready_assign" domain="[('status', '=', 'pms_checked')]"/>
+                <filter string="Section Assigned" name="assigned" domain="[('status', '=', 'assigned')]"/>
+                <filter string="In Progress" name="inprogress" domain="[('status', '=', 'inprogress')]"/>
+                <filter string="Finished" name="finished" domain="[('status', '=', 'finished')]"/>
+                <filter string="Closed" name="closed" domain="[('status', '=', 'closed')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Customer" name="group_customer" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Vehicle" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_workshop_order_tree" model="ir.ui.view">
+        <field name="name">workshop.order.tree</field>
+        <field name="model">workshop.order</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button name="action_send_to_inspection" string="Send for Initial Inspection" type="object" class="oe_highlight"/>
+                    <button name="action_validate_and_close_job" string="Validate &amp; Close Job" type="object" class="btn-success"/>
+                    <button name="action_create_quotation_from_mrcv" string="Create Quotation" type="object" class="btn-primary"/>
+                    <button name="action_open_merge_quotation_wizard" string="Merge into Sales Order" type="object" class="btn-secondary" groups="workshop_management.group_workshop_customer_service"/>
+                </header>
+                <field name="name" readonly="1"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="type_work" string="Work Type"/>
+                <field name="status"/>
+                <field name="total_bill"/>
+                <field name="company_id"/>
+                <field name="branch_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_order_form" model="ir.ui.view">
+        <field name="name">workshop.order.form</field>
+        <field name="model">workshop.order</field>
+        <field name="arch" type="xml">
+            <form string="Workshop Job Order">
+                <header>
+                    <button name="action_send_to_inspection" string="Send for Initial Inspection" type="object" class="oe_highlight" invisible="status != 'created' or is_field_work"/>
+                    <button name="action_assign_tech" string="Assign to Sections" type="object" class="oe_highlight"
+                            invisible="(not is_field_work and status != 'pms_checked') or (is_field_work and status not in ('created', 'proforma', 'invoiced', 'pms_checked'))"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                    <button name="action_validate_and_close_job" string="Validate &amp; Close Job" type="object" class="btn-success"
+                            invisible="(not is_field_work and status != 'inspected') or (is_field_work and status not in ('finished', 'inspected'))"/>
+                    <button name="action_finish_work"
+                            string="Technical Manager Approve"
+                            type="object"
+                            class="btn-success btn-lg"
+                            icon="fa-check-circle"
+                            invisible="status not in ('inprogress', 'section_approved')"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"
+                            confirm="Are you sure all tasks are reviewed and ready for Technical Approval?"/>
+                    <button name="action_create_quotation_from_mrcv" string="Create Quotation" type="object" class="btn-primary" invisible="sale_order_id != False or status not in ('closed', 'proforma', 'invoiced') or is_field_work"/>
+                    <button name="action_open_merge_quotation_wizard" string="Merge to Quotation" type="object" class="btn-secondary" invisible="sale_order_id != False or status not in ('closed', 'proforma', 'invoiced') or is_field_work"
+                            groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_customer_service"/>
+                    <button name="action_create_field_work_quotation" string="📱 Generate / Update Proforma Invoice" type="object" class="oe_highlight" invisible="not is_field_work or (sale_order_id != False and status in ('closed', 'invoiced'))"
+                            groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_customer_service"/>
+                    <button name="action_open_merge_quotation_wizard" string="Merge into Sales Order" type="object" class="btn-secondary" invisible="not is_field_work or (sale_order_id != False and status in ('closed', 'invoiced'))"
+                            groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_customer_service"/>
+                    <button name="action_view_perdiem_requests" string="🗓 Request Per Diem" type="object" class="btn-warning"
+                            icon="fa-plane"
+                            invisible="not is_field_work or sale_order_id == False"
+                            groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_tech_manager"/>
+                    <button name="action_return_to_technical" string="Return to Technical Manager" type="object" class="btn-danger" invisible="status != 'finished'"/>
+                    <button name="action_send_outsource_to_final_inspection"
+                            string="Send to Final Inspection"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="status != 'pms_checked' or not is_outsourced"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                    <button name="action_approve_outsource"
+                            string="Approve Outsource Request"
+                            type="object"
+                            class="btn-success"
+                            icon="fa-check"
+                            invisible="outsource_status != 'requested'"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                    <button name="action_reject_outsource"
+                            string="Reject Outsource Request"
+                            type="object"
+                            class="btn-danger"
+                            icon="fa-times"
+                            invisible="outsource_status != 'requested'"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+                    <field name="status" widget="statusbar" statusbar_visible="created,proforma,invoiced,assigned,inprogress,section_approved,finished,closed" invisible="not is_field_work"/>
+                    <field name="status" widget="statusbar" statusbar_visible="created,inspector,image_taken,pms_checked,assigned,inprogress,section_approved,finished,inspected,closed" invisible="is_field_work"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-3" role="alert" style="margin-bottom: 20px; padding: 15px;" invisible="outsource_status != 'requested'">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-external-link me-3" style="font-size: 1.6rem; color: #b45309;"/>
+                            <div>
+                                <strong>📦 Outsource Job Requested by Mechanic (<field name="outsource_requested_by" readonly="1" class="oe_inline"/>):</strong>
+                                <br/>
+                                <strong>Reason:</strong> <field name="outsource_request_reason" readonly="1" class="oe_inline"/>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <button name="action_approve_outsource" string="✅ Approve Outsource" type="object" class="btn btn-success me-2" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                            <button name="action_reject_outsource" string="❌ Reject Outsource" type="object" class="btn btn-danger" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning" role="alert" style="margin-bottom: 20px; padding: 15px;" invisible="not return_remark">
+                        <i class="fa fa-warning ms-2" style="font-size: 1.2rem;"/>
+                        <strong class="ms-2">Returned by Inspector:</strong>
+                        <field name="return_remark" readonly="1" class="ms-2" style="font-weight: bold;"/>
+                    </div>
+                    <!-- Field Work: per diem not yet approved warning -->
+                    <div class="alert alert-info d-flex align-items-center" role="alert"
+                         style="margin-bottom: 20px; padding: 15px;"
+                         invisible="not is_field_work or perdiem_approved or sale_order_id == False">
+                        <i class="fa fa-plane me-3" style="font-size: 1.6rem; color: #0c63e4;"/>
+                        <div>
+                            <strong>🗓️ Field Work Job — Per Diem Required Before Task Assignment</strong><br/>
+                            The customer invoice has been generated. Once the customer pays,
+                            please submit and get a Per Diem request approved before assigning tasks to sections.
+                        </div>
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="fa-usd" invisible="sale_order_id == False" groups="workshop_management.group_workshop_manager">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Sale Order</span>
+                            </div>
+                        </button>
+                        <button name="action_view_estimations" type="object" class="oe_stat_button" icon="fa-list-ol">
+                            <field name="estimation_count" widget="statinfo" string="Estimations"/>
+                        </button>
+                    <!-- Per Diem Smart Button -->
+                        <button name="action_view_perdiem_requests" type="object" class="oe_stat_button" icon="fa-plane"
+                                invisible="not is_field_work or perdiem_count == 0"
+                                groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_tech_manager">
+                            <field name="perdiem_count" widget="statinfo" string="Per Diem"/>
+                        </button>
+                    </div>
+                    <field name="vehicle_type" invisible="1"/>
+                    <field name="vehicle_meter_type" invisible="1"/>
+                    <field name="is_quick_job" invisible="1"/>
+                    <field name="is_outsource_requested" invisible="1"/>
+                    <field name="is_mechanic_user" invisible="1"/>
+                    <field name="is_field_work" invisible="1"/>
+                    <field name="perdiem_approved" invisible="1"/>
+                    <field name="perdiem_count" invisible="1"/>
+                    <group col="2">
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="customer_id" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                        </group>
+                        <group>
+                            <field name="status" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="🚗 Vehicle Information" col="2" invisible="vehicle_type == 'machine'">
+                        <group>
+                            <field name="vehicle_id" domain="[('customer_id', '=', customer_id)]" context="{'default_customer_id': customer_id}" string="Vehicle" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                            <field name="vehicle_driver_name" string="Driver Name" readonly="is_mechanic_user"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_driver_phone" string="Driver Phone" readonly="is_mechanic_user"/>
+                            <field name="user_allowed_branch_ids" invisible="1"/>
+                            <field name="branch_id" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group string="🚜 Machine Information" col="2" invisible="vehicle_type != 'machine'">
+                        <group>
+                            <field name="vehicle_id" domain="[('customer_id', '=', customer_id)]" context="{'default_customer_id': customer_id}" string="Machine" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                            <field name="vehicle_driver_name" string="Operator Name" readonly="is_mechanic_user"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_driver_phone" string="Operator Phone" readonly="is_mechanic_user"/>
+                            <field name="user_allowed_branch_ids" invisible="1"/>
+                            <field name="branch_id" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group string="📝 Job Details" col="2">
+                        <group>
+                            <field name="type_work" string="Work Type" required="1" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                            <field name="description" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                            <field name="is_field_work" invisible="1"/>
+                            <field name="field_work_location" invisible="not is_field_work" readonly="is_mechanic_user or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                            <field name="warehouse_id" invisible="1"/>
+                            <field name="technician_id" invisible="1"/>
+                            <field name="reading_km" required="vehicle_meter_type == 'odometer'" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))" invisible="vehicle_meter_type == 'hours'"/>
+                            <field name="machine_hours" required="vehicle_meter_type == 'hours'" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))" invisible="vehicle_meter_type == 'odometer'"/>
+                        </group>
+                        <group>
+                            <field name="service_charges" string="Field Service Charges" invisible="not is_field_work" readonly="is_mechanic_user or (not is_field_work and status != 'created') or (is_field_work and status in ('finished', 'inspected', 'closed'))"/>
+                            <field name="hours" readonly="1" force_save="1"/>
+                            <field name="hourly_rate" readonly="1" force_save="1"/>
+                            <field name="material_total" readonly="1"/>
+                            <field name="total_bill" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+                    <group string="🔧 Engine Information" col="2" readonly="status != 'created'">
+                        <group>
+                            <field name="engine_make"/>
+                            <field name="engine_model"/>
+                        </group>
+                        <group>
+                            <field name="engine_serial"/>
+                        </group>
+                    </group>
+                    <group string="⚙️ Mounted Equipment" col="2" readonly="status != 'created'" invisible="vehicle_type != 'machine'">
+                        <group>
+                            <field name="mounted_type"/>
+                            <field name="mounted_make"/>
+                        </group>
+                        <group>
+                            <field name="mounted_model"/>
+                            <field name="mounted_serial"/>
+                        </group>
+                    </group>
+                    <group string="🔍 Inspection Report" col="2" readonly="status not in ('created', 'inspector')" invisible="is_field_work or status not in ('created', 'inspector')">
+                        <group>
+                            <field name="missing_parts" readonly="status not in ('created', 'inspector')"/>
+                        </group>
+                        <group>
+                            <field name="remark" readonly="status not in ('created', 'inspector')"/>
+                        </group>
+                    </group>
+                    <group string="🏁 Final Inspection" col="2" invisible="is_field_work or status in ('created', 'inspector', 'image_taken', 'pms_checked')">
+                        <group name="inspection_return" string="Return to Technical Manager" colspan="2" invisible="status in ('inspected', 'closed')">
+                            <field name="return_remark" placeholder="Describe additional work needed or issues found..." widget="text"/>
+                        </group>
+                        <group>
+                            <field name="final_reading_km" readonly="status in ('inspected', 'closed')" invisible="vehicle_meter_type == 'hours'"/>
+                            <field name="final_machine_hours" readonly="status in ('inspected', 'closed')" invisible="vehicle_meter_type == 'odometer'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                         <page string="🧰 Accessories" invisible="is_field_work">
+                            <field name="accessory_line_ids" readonly="status != 'created'">
+                                <list editable="bottom">
+                                    <field name="accessory_id"/>
+                                    <field name="status" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="🛠 Tasks">
+                            <field name="task_ids" readonly="status in ('finished', 'inspected', 'closed')">
+                                <list editable="bottom">
+                                    <field name="description"/>
+                                    <field name="technician_id" string="Mechanic" options="{'no_create': True}" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                    <field name="workshop_section_id" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                    <field name="status"/>
+                                    <field name="company_id" readonly="1"/>
+                                    <field name="branch_id" readonly="1"/>
+                                </list>
+                                <form>
+                                    <sheet>
+                                        <group col="2">
+                                            <field name="description"/>
+                                            <field name="technician_id" string="Mechanic" options="{'no_create': True}" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                            <field name="workshop_section_id" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                            <field name="status"/>
+                                            <field name="company_id"/>
+                                            <field name="branch_id"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="📸 Pictures" invisible="is_field_work">
+                            <field name="image_ids" readonly="status != 'created'">
+                                <kanban string="Initial Inspection Images">
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="o_kanban_image">
+                                                <field name="image" widget="image" options="{'size': [150, 150], 'zoom': true, 'preview_image': 'image'}"/>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="name" placeholder="e.g. Front View, Left Side..."/>
+                                            <field name="image" widget="capture_image"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+
+                        <page string="📸 Final Pictures" invisible="is_field_work or status in ('created', 'inspector', 'image_taken', 'pms_checked')">
+                            <field name="final_image_ids" readonly="status in ('inspected', 'closed')">
+                                <kanban class="o_kanban_small">
+                                    <field name="name"/>
+                                    <field name="image"/>
+                                    <templates>
+                                        <t t-name="kanban-box">
+                                            <div class="o_kanban_card">
+                                                <div>
+                                                    <field name="image" widget="capture_image"/>
+                                                </div>
+                                                <div class="oe_kanban_details" style="text-align:center;">
+                                                    <strong><field name="name"/></strong>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="name" placeholder="E.g. Front View After Repair"/>
+                                            <field name="image" widget="capture_image" options="{'accepted_file_extensions': 'image/*'}"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="📄 MRCVs" invisible="is_field_work">
+                            <field name="mrcv_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="partner_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <!-- Field Work: Per Diem tab (only for field work jobs) -->
+                        <page string="🗓 Per Diem" name="perdiem"
+                              invisible="not is_field_work"
+                              groups="workshop_management.group_workshop_manager,workshop_management.group_workshop_tech_manager">
+                            <div class="alert alert-info mb-3" role="status" invisible="perdiem_approved">
+                                <i class="fa fa-info-circle me-2"/>
+                                <strong>Per Diem must be approved/paid before tasks can be assigned to sections.</strong>
+                            </div>
+                            <div class="alert alert-success mb-3" role="status" invisible="not perdiem_approved">
+                                <i class="fa fa-check-circle me-2"/>
+                                <strong>✅ Per Diem approved. Tasks can now be assigned.</strong>
+                            </div>
+                            <field name="perdiem_request_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="employee_id"/>
+                                    <field name="destination_location_id"/>
+                                    <field name="date_departure"/>
+                                    <field name="date_return"/>
+                                    <field name="total_amount"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'submitted'"
+                                           decoration-warning="state == 'pending_approval'"
+                                           decoration-success="state in ('approved', 'paid')"
+                                           decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="📦 Outsourcing Details" name="outsourcing" invisible="not is_outsourced and not is_outsource_requested and not outsource_request_ids">
+                            <group string="📋 Outsource Approval Requests">
+                                <field name="outsource_request_ids" readonly="1">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="requester_id"/>
+                                        <field name="date"/>
+                                        <field name="reason"/>
+                                        <field name="estimated_cost"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="💬 Inspector Feedback" invisible="is_field_work or not return_remark">
+                            <group>
+                                <field name="return_remark" readonly="1" widget="text" nolabel="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <!-- ==================== Dedicated Management Forms (Non-Inherited) ==================== -->
+    
+    <record id="view_workshop_order_manager_tree_dedicated" model="ir.ui.view">
+        <field name="name">workshop.order.manager.tree.dedicated</field>
+        <field name="model">workshop.order</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" readonly="1"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="type_work" string="Work Type"/>
+                <field name="status"/>
+                <button name="action_assign_tech" string="Assign to Section" type="object" icon="fa-arrow-right" invisible="(not is_field_work and status != 'pms_checked') or (is_field_work and status not in ('created', 'proforma', 'pms_checked'))"/>
+                <button name="action_finish_work" string="Technical Approve" type="object" icon="fa-check-circle" class="btn-success" invisible="status not in ('inprogress', 'section_approved')" confirm="Are you sure all tasks are reviewed and ready for Technical Approval?"/>
+                <field name="company_id"/>
+                <field name="branch_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_order_manager_form_dedicated" model="ir.ui.view">
+        <field name="name">workshop.order.manager.form.dedicated</field>
+        <field name="model">workshop.order</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Technical Management - Section Assignment">
+                <header>
+                    <!-- Phase 1: Assign tasks to sections and start work -->
+                    <button name="action_assign_tech"
+                            string="Assign to Sections"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="(not is_field_work and status != 'pms_checked') or (is_field_work and status not in ('created', 'proforma', 'pms_checked'))"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+                    <button name="action_send_outsource_to_final_inspection"
+                            string="Send to Final Inspection"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="status != 'pms_checked' or not is_outsourced"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+                    <!-- Phase 2: After all sections done -->
+                    <button name="action_approve_outsource"
+                            string="Approve Outsource Request"
+                            type="object"
+                            class="btn-success"
+                            icon="fa-check"
+                            invisible="outsource_status != 'requested'"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                    <button name="action_reject_outsource"
+                            string="Reject Outsource Request"
+                            type="object"
+                            class="btn-danger"
+                            icon="fa-times"
+                            invisible="outsource_status != 'requested'"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+
+                    <!-- Phase 3: Technical Manager Approval after section done -->
+                    <button name="action_finish_work"
+                            string="Technical Manager Approve"
+                            type="object"
+                            class="btn-success btn-lg"
+                            icon="fa-check-circle"
+                            invisible="status not in ('inprogress', 'section_approved')"
+                            groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"
+                            confirm="Are you sure all tasks are reviewed and ready for Technical Approval?"/>
+
+                    <button name="action_view_job_details" string="Job Details" type="object" icon="fa-eye"
+                            groups="workshop_management.group_workshop_inspector,workshop_management.group_workshop_section_manager,workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_mechanic,workshop_management.group_workshop_manager"/>
+
+                    <field name="status" widget="statusbar" statusbar_visible="created,proforma,invoiced,assigned,inprogress,section_approved,finished,closed" invisible="not is_field_work"/>
+                    <field name="status" widget="statusbar" statusbar_visible="created,pms_checked,assigned,inprogress,section_approved,finished,inspected,closed" invisible="is_field_work"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-3" role="alert" style="margin-bottom: 20px; padding: 15px;" invisible="outsource_status != 'requested'">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-external-link me-3" style="font-size: 1.6rem; color: #b45309;"/>
+                            <div>
+                                <strong>📦 Outsource Job Requested by Mechanic (<field name="outsource_requested_by" readonly="1" class="oe_inline"/>):</strong>
+                                <br/>
+                                <strong>Reason:</strong> <field name="outsource_request_reason" readonly="1" class="oe_inline"/>
+                            </div>
+                        </div>
+                        <div class="ms-3">
+                            <button name="action_approve_outsource" string="✅ Approve Outsource" type="object" class="btn btn-success me-2" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                            <button name="action_reject_outsource" string="❌ Reject Outsource" type="object" class="btn btn-danger" groups="workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_manager"/>
+                        </div>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group col="2">
+                        <group string="Customer &amp; Vehicle">
+                            <field name="customer_id" readonly="1"/>
+                            <field name="vehicle_id" readonly="1"/>
+                        </group>
+                        <group string="Job Overview">
+                            <field name="description" readonly="1"/>
+                            <field name="branch_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Section Assignment">
+                            <field name="task_ids">
+                                <list editable="bottom">
+                                    <field name="description" readonly="1"/>
+                                    <field name="workshop_section_id" required="1" options="{'no_create': True}" domain="[('branch_id', '=', parent.branch_id)]"/>
+                                    <field name="estimated_hours" widget="float_time" required="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="📦 Outsourcing Details" name="outsourcing" invisible="not is_outsourced and not is_outsource_requested and not outsource_request_ids">
+                            <group string="📋 Outsource Approval Requests">
+                                 <field name="outsource_request_ids" readonly="1">
+                                     <list string="Outsource Requests">
+                                         <field name="name"/>
+                                         <field name="requester_id"/>
+                                         <field name="task_id"/>
+                                         <field name="date"/>
+                                         <field name="reason"/>
+                                         <field name="estimated_cost"/>
+                                         <field name="state" widget="badge" decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                                     </list>
+                                 </field>
+                             </group>
+                         </page>
+                        <page string="💬 Inspector Feedback" invisible="not return_remark">
+                            <group>
+                                <field name="return_remark" readonly="1" widget="text" nolabel="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_workshop_order_section_lead_form_dedicated" model="ir.ui.view">
+        <field name="name">workshop.order.section.lead.form.dedicated</field>
+        <field name="model">workshop.order</field>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <form string="Section Assignment - Technician Assignment">
+                <header>
+                    <!-- Section Lead: assign technicians to their section tasks -->
+                    <button name="action_assign_to_tech"
+                            string="Assign Technicians"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="status != 'assigned'"
+                            groups="workshop_management.group_workshop_section_manager,workshop_management.group_workshop_manager"/>
+
+                    <!-- Section Lead: mark THEIR section's tasks done -->
+                    <button name="action_section_done"
+                            string="✅ My Section Done"
+                            type="object"
+                            class="btn-success btn-lg"
+                            invisible="status != 'inprogress' or is_my_section_done"
+                            groups="workshop_management.group_workshop_section_manager,workshop_management.group_workshop_manager"
+                            confirm="Are you sure all tasks in YOUR section are completed?"/>
+
+                    <button name="action_view_job_details" string="Job Details" type="object" icon="fa-eye"
+                            groups="workshop_management.group_workshop_inspector,workshop_management.group_workshop_section_manager,workshop_management.group_workshop_tech_manager,workshop_management.group_workshop_mechanic,workshop_management.group_workshop_manager"/>
+
+                    <field name="status" widget="statusbar" statusbar_visible="pms_checked,assigned,inprogress,finished"/>
+                </header>
+                <sheet>
+                    <field name="is_my_section_done" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Customer &amp; Vehicle">
+                            <field name="customer_id" readonly="1"/>
+                            <field name="vehicle_id" readonly="1"/>
+                        </group>
+                        <group string="Job Overview">
+                            <field name="description" readonly="1"/>
+                            <field name="branch_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Technician Assignment">
+                            <field name="task_ids" domain="[('section_manager_id', '=', uid)]">
+                                <list editable="bottom">
+                                    <field name="description" readonly="1"/>
+                                    <field name="workshop_section_id" readonly="1"/>
+                                    <field name="estimated_hours" widget="float_time" readonly="1"/>
+                                    <field name="technician_id" required="1" options="{'no_create': True}" domain="[('branch_id', '=', parent.branch_id), ('section_id', '=', workshop_section_id)]"/>
+                                    <field name="status" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="📦 Outsourcing Requests" name="outsourcing" invisible="not outsource_request_ids">
+                            <group string="📋 Outsource Approval Requests">
+                                <field name="outsource_request_ids" readonly="1">
+                                    <list string="Outsource Requests">
+                                        <field name="name"/>
+                                        <field name="requester_id"/>
+                                        <field name="task_id"/>
+                                        <field name="date"/>
+                                        <field name="reason"/>
+                                        <field name="estimated_cost"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+</odoo>

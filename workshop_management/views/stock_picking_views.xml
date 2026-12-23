@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search view for MRCV Logistics -->
+    <record id="view_mrcv_picking_search" model="ir.ui.view">
+        <field name="name">view.mrcv.picking.search</field>
+        <field name="model">stock.picking</field>
+        <field name="arch" type="xml">
+            <search>
+               <group string="Filters" expand="0">
+                <filter name="mrcv" string="MRCV" domain="[('picking_type_id.name', 'ilike', 'MRCV')]" />
+                <field name="partner_id"/>
+                <field name="name"/>
+               </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Search view for MRV Logistics -->
+    <record id="view_mrv_picking_search" model="ir.ui.view">
+        <field name="name">view.mrv.picking.search</field>
+        <field name="model">stock.picking</field>
+        <field name="arch" type="xml">
+            <search>
+               <group string="Filters" expand="0">
+                <filter name="mrv" string="MRV" domain="[('picking_type_id.name', 'ilike', 'MRV')]" />
+                <field name="partner_id"/>
+                <field name="name"/>
+               </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions for Workshop Inventory Logs -->
+    <record id="action_picking_tree_mrcv" model="ir.actions.act_window">
+        <field name="name">MRCV Inventory Logistics</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_id.name', 'ilike', 'MRCV')]</field>
+        <field name="search_view_id" ref="view_mrcv_picking_search"/>
+    </record>
+
+    <record id="action_picking_tree_mrv" model="ir.actions.act_window">
+        <field name="name">MRV Inventory Logistics</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_id.name', 'ilike', 'MRV')]</field>
+        <field name="search_view_id" ref="view_mrv_picking_search"/>
+    </record>
+
+
+
+    <!-- Add these menus to the Inventory App's 'Operations' section -->
+    <menuitem id="menu_inventory_workshop_operations_root"
+              name="Job"
+              parent="stock.menu_stock_warehouse_mgmt"
+              sequence="100"
+              groups="workshop_management.group_workshop_manager"/>
+
+    <menuitem id="menu_inventory_mrcv"
+              name="MRCV"
+              parent="menu_inventory_workshop_operations_root"
+              action="action_picking_tree_mrcv"
+              sequence="1"/>
+
+    <menuitem id="menu_inventory_mrv"
+              name="MRV"
+              parent="menu_inventory_workshop_operations_root"
+              action="action_picking_tree_mrv"
+              sequence="2"/>
+
+
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_sale_order_workshop"
+        name="Job Sales Orders"
+        action="action_orders_workshop"
+        parent="sale.sale_order_menu"
+        sequence="15"/>
+</odoo>

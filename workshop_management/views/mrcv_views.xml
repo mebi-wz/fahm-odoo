@@ -1,0 +1,104 @@
+<odoo>
+  <record id="view_mrcv_header_form" model="ir.ui.view">
+    <field name="name">mrcv.header.form</field>
+    <field name="model">mrcv.header</field>
+    <field name="arch" type="xml">
+      <form>
+        <field name="state" invisible="1" />
+        <field name="job_status" invisible="1" />
+        <field name="is_approver" invisible="1" />
+
+        <header>
+          <button name="action_submit"
+                  type="object"
+                  string="Submit"
+                  class="btn-primary"
+
+                   invisible="state != 'draft'"/>
+          <button name="action_approve"
+                  string="Approve"
+                  type="object"
+                  class="btn-success"
+                  invisible="state != 'pending' or not is_approver"/>
+          <button name="action_validate"
+                  string="Confirm Issue (Storeman)"
+                  type="object"
+                  class="btn-primary"
+                  invisible="state != 'approved'"/>
+           <button name="action_create_mrv"
+                string="Create MRV (Return)"
+                type="object"
+                class="btn-primary"
+                invisible="state != 'issued' or job_status == 'closed'"
+                />
+        </header>
+
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button name="action_view_feeding_picking"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-truck"
+                    invisible="not feeding_picking_id">
+              <field name="feeding_picking_id" string="Delivery" widget="statinfo"/>
+            </button>
+          </div>
+          <group col="2">
+            <group>
+                <field name="name" readonly="1"/>
+                <field name="workshop_order_id" readonly="1"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="mechanic_notes" readonly="1" invisible="not mechanic_notes"/>
+            </group>
+            <group>
+                <field name="date" readonly="state != 'draft'"/>
+                <field name="requester_branch_id" readonly="1"/>
+                <field name="issuer_warehouse" domain="[('branch_id', '=', requester_branch_id), ('is_workshop', '=', False)]" options="{'no_create': True}" readonly="state != 'draft'"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Items" name="items">
+              <field name="allowed_product_ids" invisible="1"/>
+              <field name="line_ids" readonly="state != 'draft'" context="{'default_branch_id': requester_branch_id}">
+                <list editable="bottom">
+                  <field name="product_id" readonly="parent.state != 'draft'" domain="[('id', 'in', parent.allowed_product_ids)]"/>
+                  <field name="quantity" readonly="parent.state != 'draft'"/>
+                  <field name="workshop_stock_qty" string="Workshop Stock" optional="show" decoration-danger="workshop_stock_qty &lt; 0"/>
+                  <field name="is_workshop_stock_negative" column_invisible="True"/>
+                  <field name="issued_qty" readonly="1"/>
+                  <field name="uom_id" force_save="1" readonly="parent.state != 'draft'"/>
+                </list>
+              </field>
+            </page>
+            <page string="Approvers" name="approvers" invisible="not approval_request_id">
+              <field name="approver_ids" readonly="1">
+                <list>
+                  <field name="name"/>
+                  <field name="login"/>
+                </list>
+              </field>
+            </page>
+
+          </notebook>
+            <field name="step_progress" widget="html" readonly="1" invisible="not approval_request_id"/>
+
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_mrcv_header_tree" model="ir.ui.view">
+    <field name="name">mrcv.header.tree</field>
+    <field name="model">mrcv.header</field>
+    <field name="arch" type="xml">
+      <list create="false">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="date"/>
+        <field name="state"/>
+      </list>
+    </field>
+  </record>
+
+</odoo>

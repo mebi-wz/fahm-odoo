@@ -1,0 +1,170 @@
+<odoo>
+    <record id="action_report_workshop_estimation" model="ir.actions.report">
+        <field name="name">Workshop Estimation</field>
+        <field name="model">workshop.estimation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_management.report_workshop_estimation_template</field>
+        <field name="report_file">workshop_management.report_workshop_estimation_template</field>
+        <field name="print_report_name">'Estimation - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_workshop_estimation"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_workshop_estimation_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or o.env.lang)"/>
+            <!-- Customer address block (rendered by the external layout) -->
+            <t t-set="address">
+                <div t-field="o.partner_id"
+                     t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone'], 'no_marker': True}"/>
+                <p t-if="o.partner_id.vat" class="mb-0">
+                    <t t-out="o.company_id.account_fiscal_country_id.vat_label or 'Tax ID'"/>: <span t-field="o.partner_id.vat"/>
+                </p>
+            </t>
+
+            <div class="page">
+                <div class="oe_structure"/>
+                <h2 class="mt-2">
+                    <span t-if="o.state == 'cancelled'">Cancelled </span>Estimation <span t-field="o.name"/>
+                </h2>
+
+                <!-- Document information -->
+                <div class="row mt-4 mb-4" id="informations">
+                    <div t-if="o.date_estimation" class="col-3 mb-2">
+                        <strong>Estimation Date</strong>
+                        <div t-field="o.date_estimation"/>
+                    </div>
+                    <div t-if="o.validity_date" class="col-3 mb-2">
+                        <strong>Valid Until</strong>
+                        <div t-field="o.validity_date"/>
+                    </div>
+                    <div t-if="o.workshop_order_id" class="col-3 mb-2">
+                        <strong>Job Order</strong>
+                        <div t-field="o.workshop_order_id.name"/>
+                    </div>
+                    <div t-if="o.user_id" class="col-3 mb-2">
+                        <strong>Prepared By</strong>
+                        <div t-field="o.user_id"/>
+                    </div>
+                </div>
+
+                <!-- Vehicle / machine information -->
+                <t t-set="vehicle" t-value="o.vehicle_id"/>
+                <table t-if="vehicle" class="table table-sm table-borderless mb-4" style="border: 1px solid #dee2e6;">
+                    <tr>
+                        <td style="width: 18%;"><strong t-out="'Machine' if vehicle.vehicle_type == 'machine' else 'Plate No.'"/></td>
+                        <td style="width: 32%;"><span t-field="vehicle.name"/></td>
+                        <td style="width: 18%;"><strong>Chassis No.</strong></td>
+                        <td style="width: 32%;"><span t-field="vehicle.chassis_number"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Make</strong></td>
+                        <td><span t-field="vehicle.make_id"/></td>
+                        <td><strong>Model</strong></td>
+                        <td><span t-field="vehicle.model_id"/></td>
+                    </tr>
+                    <tr t-if="o.workshop_order_id.reading_km or o.workshop_order_id.machine_hours">
+                        <td><strong t-out="'Working Hours' if o.workshop_order_id.vehicle_meter_type == 'hours' else 'Odometer (KM)'"/></td>
+                        <td>
+                            <span t-if="o.workshop_order_id.vehicle_meter_type == 'hours'" t-field="o.workshop_order_id.machine_hours"/>
+                            <span t-else="" t-field="o.workshop_order_id.reading_km"/>
+                        </td>
+                        <td/>
+                        <td/>
+                    </tr>
+                </table>
+
+                <!-- Lines. display_taxes must be set BEFORE the header so header and rows have the same columns. -->
+                <t t-set="display_taxes" t-value="any(line.tax_ids for line in o.estimation_line_ids)"/>
+                <table class="table table-sm o_main_table mt-2">
+                    <thead style="display: table-row-group">
+                        <tr>
+                            <th class="text-center" style="width: 5%;">#</th>
+                            <th class="text-start">Description</th>
+                            <th class="text-end" style="width: 12%;">Quantity</th>
+                            <th class="text-end" style="width: 15%;">Unit Price</th>
+                            <th t-if="display_taxes" class="text-end" style="width: 12%;">Taxes</th>
+                            <th class="text-end" style="width: 17%;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody class="estimation_tbody">
+                        <t t-foreach="o.estimation_line_ids" t-as="line">
+                            <tr>
+                                <td class="text-center"><t t-out="line_index + 1"/></td>
+                                <td><span t-field="line.name"/></td>
+                                <td class="text-end">
+                                    <span t-field="line.product_uom_qty"/>
+                                    <span t-field="line.product_uom_id" groups="uom.group_uom"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="line.price_unit"
+                                          t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                </td>
+                                <td t-if="display_taxes" class="text-end">
+                                    <span t-out="', '.join(tax.description or tax.name for tax in line.tax_ids)"/>
+                                </td>
+                                <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                            </tr>
+                        </t>
+                        <tr t-if="not o.estimation_line_ids">
+                            <td t-att-colspan="6 if display_taxes else 5" class="text-center text-muted">No lines.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Totals -->
+                <div class="clearfix" name="so_total_summary">
+                    <div id="total" class="row" name="total">
+                        <div class="col-5 ms-auto">
+                            <table class="table table-sm table-borderless">
+                                <tr class="border-black o_subtotal">
+                                    <td><strong>Untaxed Amount</strong></td>
+                                    <td class="text-end"><span t-field="o.amount_untaxed"/></td>
+                                </tr>
+                                <tr t-if="o.amount_tax">
+                                    <td>Taxes</td>
+                                    <td class="text-end"><span t-field="o.amount_tax"/></td>
+                                </tr>
+                                <tr class="border-black o_total">
+                                    <td><strong>Total</strong></td>
+                                    <td class="text-end"><strong t-field="o.amount_total"/></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <p t-if="o.payment_term_id" class="mt-3 mb-1">
+                    <strong>Payment Terms:</strong> <span t-field="o.payment_term_id"/>
+                </p>
+                <p t-if="o.validity_date" class="mb-1 text-muted">
+                    This estimation is valid until <span t-field="o.validity_date"/>.
+                    Final charges may vary based on the actual work performed.
+                </p>
+
+                <!-- Signatures -->
+                <div class="row mt-5" style="page-break-inside: avoid;">
+                    <div class="col-6">
+                        <strong>Prepared By:</strong> <span t-field="o.user_id"/>
+                        <div class="mt-4">Signature: ______________________</div>
+                    </div>
+                    <div class="col-6">
+                        <strong>Customer Approval:</strong>
+                        <div class="mt-4">Name: ______________________</div>
+                        <div class="mt-2">Signature: ______________________</div>
+                    </div>
+                </div>
+                <div class="oe_structure"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_workshop_estimation_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="workshop_management.report_workshop_estimation_document"
+                   t-lang="o.partner_id.lang or o.env.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

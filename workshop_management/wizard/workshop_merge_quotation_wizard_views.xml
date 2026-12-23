@@ -1,0 +1,60 @@
+<odoo>
+    <record id="view_workshop_merge_quotation_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.merge.quotation.wizard.form</field>
+        <field name="model">workshop.merge.quotation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Merge Job Orders into Sales Order">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <i class="fa fa-info-circle me-2"/>
+                        Consolidate multiple Workshop Job Orders into a single Sales Order quotation or invoice.
+                        All selected jobs must belong to the same customer.
+                    </div>
+                    <group>
+                        <group string="Customer &amp; Action">
+                            <field name="customer_id" options="{'no_create': True, 'no_edit': True}"/>
+                            <field name="action_type" widget="radio"/>
+                            <field name="existing_sale_order_id"
+                                   invisible="action_type != 'existing'"
+                                   required="action_type == 'existing'"
+                                   options="{'no_create': True, 'no_edit': True}"/>
+                        </group>
+                        <group string="Additional Info">
+                            <field name="notes" placeholder="Notes to appear on the sales order..."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Job Orders to Include">
+                            <field name="order_ids" domain="[('customer_id', '=', customer_id), ('status', 'not in', ('created', 'invoiced'))]">
+                                <list string="Job Orders">
+                                    <field name="name"/>
+                                    <field name="vehicle_id"/>
+                                    <field name="type_work" string="Work Type"/>
+                                    <field name="status"/>
+                                    <field name="is_field_work" string="Field Work"/>
+                                    <field name="hours" string="Labor Hours"/>
+                                    <field name="total_bill" sum="Total Estimated (ETB)"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_merge_and_create" string="Create / Merge Sales Order" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Contextual Action in Action Menu (List and Form view) -->
+    <record id="action_workshop_merge_quotation_wizard" model="ir.actions.act_window">
+        <field name="name">Merge Job Orders into Sales Order</field>
+        <field name="res_model">workshop.merge.quotation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="workshop_management.model_workshop_order"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(6, 0, [ref('workshop_management.group_workshop_customer_service')])]"/>
+    </record>
+</odoo>

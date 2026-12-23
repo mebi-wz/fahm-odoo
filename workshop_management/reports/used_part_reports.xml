@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_used_part_receive" model="ir.actions.report">
+        <field name="name">Used Part Receiving Voucher</field>
+        <field name="model">workshop.used.part.receive</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_management.report_used_part_receive_voucher</field>
+        <field name="report_file">workshop_management.report_used_part_receive_voucher</field>
+        <field name="paperformat_id" ref="paperformat_used_part_a5"/>
+        <field name="binding_model_id" ref="model_workshop_used_part_receive"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_used_part_issue" model="ir.actions.report">
+        <field name="name">Used Part Store Issue Voucher</field>
+        <field name="model">workshop.used.part.issue</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_management.report_used_part_issue_voucher</field>
+        <field name="report_file">workshop_management.report_used_part_issue_voucher</field>
+        <field name="paperformat_id" ref="paperformat_used_part_a5"/>
+        <field name="binding_model_id" ref="model_workshop_used_part_issue"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

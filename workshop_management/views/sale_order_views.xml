@@ -1,0 +1,17 @@
+<odoo>
+    <record id="view_order_form_inherit_workshop_warehouse" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.workshop.warehouse</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='warehouse_id']" position="attributes">
+                <attribute name="readonly">workshop_order_id != False or bool(workshop_order_ids)</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='warehouse_id']" position="after">
+                <field name="workshop_order_id" invisible="1"/>
+                <field name="workshop_order_ids" widget="many2many_tags" readonly="1" invisible="not workshop_order_ids"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

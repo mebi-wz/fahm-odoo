@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_spare_part" model="ir.ui.view">
+        <field name="name">product.template.form.spare.part</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='options']" position="inside">
+                <span class="d-inline-flex" name="spare_part_option">
+                    <field name="is_spare_part"/>
+                    <label for="is_spare_part"/>
+                </span>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_search_view_spare_part" model="ir.ui.view">
+        <field name="name">product.template.search.spare.part</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <filter name="services" position="after">
+                <filter string="Maintenance Spare Parts" name="spare_part" domain="[('is_spare_part', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

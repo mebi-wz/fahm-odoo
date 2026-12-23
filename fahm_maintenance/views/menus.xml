@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_fahm_maint_root" name="Maintenance"
+              web_icon="fahm_maintenance,static/description/icon.png"
+              groups="fahm_maintenance.group_maint_user" sequence="146"/>
+
+    <!-- Work -->
+    <menuitem id="menu_fahm_maint_work" name="Maintenance" parent="menu_fahm_maint_root" sequence="10"/>
+    <menuitem id="menu_fahm_maint_order" name="Maintenance Orders" parent="menu_fahm_maint_work"
+              action="action_fahm_maint_order" sequence="10"/>
+    <menuitem id="menu_fahm_maint_request" name="Material Requests" parent="menu_fahm_maint_work"
+              action="action_fahm_maint_request" sequence="15"/>
+    <menuitem id="menu_fahm_maint_task_mine" name="My Tasks" parent="menu_fahm_maint_work"
+              action="action_fahm_maint_task_mine" groups="fahm_maintenance.group_maint_technician" sequence="20"/>
+
+    <!-- Assets -->
+    <menuitem id="menu_fahm_maint_assets" name="Assets" parent="menu_fahm_maint_root" sequence="20"/>
+    <menuitem id="menu_fahm_maint_vehicle" name="Vehicles" parent="menu_fahm_maint_assets"
+              action="action_fahm_maint_vehicle" sequence="10"/>
+    <menuitem id="menu_fahm_maint_machine" name="Machines" parent="menu_fahm_maint_assets"
+              action="action_fahm_maint_machine" sequence="20"/>
+    <menuitem id="menu_fahm_maint_service_due" name="Service Due" parent="menu_fahm_maint_assets"
+              action="action_fahm_maint_service_due" sequence="30"/>
+
+    <!-- Reporting -->
+    <menuitem id="menu_fahm_maint_reporting" name="Reporting" parent="menu_fahm_maint_root"
+              groups="fahm_maintenance.group_maint_technician" sequence="30"/>
+    <menuitem id="menu_fahm_maint_analysis" name="Maintenance Analysis" parent="menu_fahm_maint_reporting"
+              action="action_fahm_maint_order_report" sequence="10"/>
+    <menuitem id="menu_fahm_maint_hours" name="Technician Hours" parent="menu_fahm_maint_reporting"
+              action="action_fahm_maint_task_hours" sequence="20"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_fahm_maint_config" name="Configuration" parent="menu_fahm_maint_root"
+              groups="fahm_maintenance.group_maint_manager" sequence="100"/>
+    <menuitem id="menu_fahm_maint_pm_chart" name="Preventive Charts" parent="menu_fahm_maint_config"
+              action="action_fahm_maint_pm_chart" sequence="10"/>
+    <menuitem id="menu_fahm_maint_category" name="Asset Categories" parent="menu_fahm_maint_config"
+              action="action_fahm_maint_category" sequence="20"/>
+</odoo>

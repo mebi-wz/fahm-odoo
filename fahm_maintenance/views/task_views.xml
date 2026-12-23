@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fahm_maint_task_list" model="ir.ui.view">
+        <field name="name">fahm.maint.task.list</field>
+        <field name="model">fahm.maint.task</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="state == 'done'">
+                <field name="order_id"/>
+                <field name="asset_id"/>
+                <field name="name"/>
+                <field name="instruction" optional="show"/>
+                <field name="technician_id" optional="show"/>
+                <field name="planned_hours" widget="float_time" optional="show"/>
+                <field name="hours_spent" widget="float_time" optional="show" sum="Total"/>
+                <field name="state" widget="badge" decoration-info="state == 'doing'"
+                       decoration-success="state == 'done'" decoration-muted="state == 'todo'"/>
+                <button name="action_start" type="object" icon="fa-play" title="Start" invisible="state != 'todo'"/>
+                <button name="action_done" type="object" icon="fa-check" title="Done" invisible="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_task_form" model="ir.ui.view">
+        <field name="name">fahm.maint.task.form</field>
+        <field name="model">fahm.maint.task</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Task">
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary"
+                            invisible="state != 'todo'" groups="fahm_maintenance.group_maint_technician"/>
+                    <button name="action_done" type="object" string="Done" class="btn-primary"
+                            invisible="state == 'done'" groups="fahm_maintenance.group_maint_technician"/>
+                    <button name="action_reset" type="object" string="Reopen"
+                            invisible="state != 'done'" groups="fahm_maintenance.group_maint_technician"/>
+                    <field name="state" widget="statusbar" statusbar_visible="todo,doing,done"/>
+                </header>
+                <sheet>
+                    <field name="order_state" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Task"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="order_id" options="{'no_create': True}" readonly="id"/>
+                            <field name="asset_id"/>
+                            <field name="technician_id" options="{'no_create': True}"/>
+                            <field name="pm_item_id" invisible="not pm_item_id"/>
+                        </group>
+                        <group>
+                            <field name="planned_hours" widget="float_time"/>
+                            <field name="date_start"/>
+                            <field name="date_done"/>
+                            <field name="hours_spent" widget="float_time"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="instruction"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_task_search" model="ir.ui.view">
+        <field name="name">fahm.maint.task.search</field>
+        <field name="model">fahm.maint.task</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="asset_id"/>
+                <field name="technician_id"/>
+                <filter string="My Tasks" name="my" domain="[('technician_id.user_id', '=', uid)]"/>
+                <filter string="Unassigned" name="unassigned" domain="[('technician_id', '=', False)]"/>
+                <separator/>
+                <filter string="To Do" name="todo" domain="[('state', '=', 'todo')]"/>
+                <filter string="In Progress" name="doing" domain="[('state', '=', 'doing')]"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Active Orders" name="active_order" domain="[('order_state', 'in', ('draft', 'planned', 'in_progress'))]"/>
+                <group>
+                    <filter string="Technician" name="group_technician" context="{'group_by': 'technician_id'}"/>
+                    <filter string="Asset" name="group_asset" context="{'group_by': 'asset_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_task_pivot" model="ir.ui.view">
+        <field name="name">fahm.maint.task.pivot</field>
+        <field name="model">fahm.maint.task</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="technician_id" type="row"/>
+                <field name="maintenance_type" type="col"/>
+                <field name="planned_hours" type="measure"/>
+                <field name="hours_spent" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_fahm_maint_task_mine" model="ir.actions.act_window">
+        <field name="name">My Tasks</field>
+        <field name="res_model">fahm.maint.task</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_my': 1, 'search_default_active_order': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No task assigned to you</p>
+            <p>Tasks that a maintenance manager assigns to you appear here.</p>
+        </field>
+    </record>
+    <record id="action_fahm_maint_task_hours" model="ir.actions.act_window">
+        <field name="name">Technician Hours</field>
+        <field name="res_model">fahm.maint.task</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+    </record>
+</odoo>

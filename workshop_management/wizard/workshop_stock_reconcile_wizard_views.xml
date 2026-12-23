@@ -1,0 +1,48 @@
+<odoo>
+    <record id="view_workshop_stock_reconcile_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.stock.reconcile.wizard.form</field>
+        <field name="model">workshop.stock.reconcile.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Workshop Stock Reconciliation">
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="not has_lines">
+                        <i class="fa fa-info-circle me-2"/>
+                        Review the unreconciled MRCVs below. Select the lines you want to fix and click <b>Apply Selected</b>.
+                        Scenario A: picking is ready — will be validated automatically.
+                        Scenario C: picking is done but MRCV state is not synced — will be synced.
+                        Scenarios B and D require manual intervention and will be skipped.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="has_lines">
+                        <i class="fa fa-check-circle me-2"/>
+                        No unreconciled MRCVs found. All feeding transfers are up to date.
+                    </div>
+                    <field name="has_lines" invisible="1"/>
+                    <field name="line_ids" invisible="not has_lines">
+                        <list string="Unreconciled MRCVs"
+                              editable="top"
+                              create="0"
+                              delete="0">
+                            <field name="selected" widget="boolean_toggle"/>
+                            <field name="mrcv_name" string="MRCV" readonly="1"/>
+                            <field name="workshop_warehouse_name" string="Workshop Warehouse" readonly="1"/>
+                            <field name="qty_requested" string="Qty Requested" readonly="1"/>
+                            <field name="qty_issued" string="Qty Issued" readonly="1"/>
+                            <field name="feeding_picking_state" string="Picking State" readonly="1"/>
+                            <field name="scenario" string="Scenario" readonly="1"/>
+                            <field name="action_label" string="Action" readonly="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_apply"
+                            string="Apply Selected"
+                            type="object"
+                            class="btn-primary"
+                            invisible="not has_lines"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

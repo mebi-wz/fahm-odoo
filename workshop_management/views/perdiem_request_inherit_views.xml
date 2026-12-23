@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit perdiem.request form view to add Field Work Job link -->
+    <record id="view_perdiem_request_form_inherit_workshop" model="ir.ui.view">
+        <field name="name">perdiem.request.form.inherit.workshop</field>
+        <field name="model">perdiem.request</field>
+        <field name="inherit_id" ref="per_diem_management.view_perdiem_request_form"/>
+        <field name="arch" type="xml">
+            <!-- Add workshop_order_id field after job_id_field in Request Information group -->
+            <field name="job_id_field" position="after">
+                <field name="workshop_order_id"
+                       string="Field Work Job"
+                       readonly="state != 'draft' or (not is_current_approver and state not in ('draft', 'returned'))"
+                       options="{'no_create': True}"
+                       domain="[('is_field_work', '=', True)]"
+                       invisible="not workshop_order_id and state != 'draft'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

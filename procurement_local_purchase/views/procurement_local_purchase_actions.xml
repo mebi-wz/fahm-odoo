@@ -42,6 +42,7 @@
         <field name="name">purchase.order.form.inherit.local</field>
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">20</field>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="local_purchase_request_id" readonly="1"/>

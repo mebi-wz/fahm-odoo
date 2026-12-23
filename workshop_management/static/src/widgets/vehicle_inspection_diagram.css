@@ -1,0 +1,290 @@
+/* ===== Vehicle Inspection Diagram Widget ===== */
+
+.vehicle-inspection-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    gap: 20px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    color: #333333;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+/* ── Description Banner ── */
+.vid-description-banner {
+    width: 100%;
+    padding: 12px 24px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 4px solid #dee2e6;
+    transition: all 0.3s ease;
+}
+
+.vid-description-banner.vid-active {
+    border-left-color: #00A09D;
+    background: #e6f6f5;
+}
+
+.vid-desc-icon {
+    font-size: 1.2rem;
+    color: #6c757d;
+}
+
+.vid-active .vid-desc-icon {
+    color: #00A09D;
+}
+
+.vid-desc-text {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* ── Main Layout (Diagram + Preview) ── */
+.vid-main-layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    width: 100%;
+}
+
+/* ── Car Container ── */
+.vid-car-container {
+    width: 320px;
+    transition: transform 0.3s ease;
+}
+
+.vid-car-svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.vid-car-body {
+    fill: #f1f3f5;
+    stroke: #adb5bd;
+    stroke-width: 2;
+}
+
+.vid-car-glass {
+    fill: #74c0fc;
+    opacity: 0.4;
+}
+
+/* ── Clickable Zones ── */
+.vid-zone {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vid-zone-area {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 3;
+}
+
+.vid-zone:hover .vid-zone-area {
+    fill: rgba(0, 160, 157, 0.05);
+    stroke: rgba(0, 160, 157, 0.3);
+}
+
+.vid-zone-active .vid-zone-area {
+    fill: rgba(0, 160, 157, 0.15) !important;
+    stroke: #00A09D !important;
+}
+
+.vid-zone-captured .vid-zone-area {
+    fill: rgba(40, 167, 69, 0.15);
+    stroke: #28a745 !important;
+}
+
+.vid-zone-captured.vid-zone-active .vid-zone-area {
+    fill: rgba(0, 160, 157, 0.2) !important;
+    stroke: #00A09D !important;
+}
+
+.vid-zone-label {
+    fill: #495057;
+    font-size: 18px;
+    font-weight: bold;
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.vid-zone-label-v {
+    font-size: 16px;
+}
+
+.vid-zone-active .vid-zone-label {
+    fill: #00A09D;
+}
+
+/* ── Preview Area ── */
+.vid-preview-area {
+    flex: 1;
+    min-width: 300px;
+    max-width: 450px;
+    display: flex;
+    flex-direction: column;
+}
+
+.vid-preview-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.vid-preview-header {
+    padding: 12px;
+    background: #f1f3f5;
+    text-align: center;
+    font-weight: bold;
+    border-bottom: 1px solid #dee2e6;
+    color: #1a7f7d;
+}
+
+.vid-preview-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    background: #f8f9fa;
+    position: relative;
+}
+
+.vid-captured-img {
+    max-width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+}
+
+.vid-no-image {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #adb5bd;
+    gap: 12px;
+}
+
+.vid-placeholder-icon {
+    font-size: 3rem;
+}
+
+.vid-capture-btn {
+    margin: 12px;
+    padding: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    background: #00A09D;
+    color: #ffffff;
+    border: none;
+}
+
+.vid-capture-btn:hover {
+    background: #008a87;
+    color: #ffffff;
+}
+
+.vid-welcome-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+    background: #f8f9fa;
+    border: 2px dashed #dee2e6;
+    border-radius: 12px;
+    height: 100%;
+    color: #adb5bd;
+}
+
+.vid-welcome-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+/* ── Legend ── */
+.vid-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.vid-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #f1f3f5;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vid-legend-item:hover {
+    background: #e9ecef;
+}
+
+.vid-legend-active {
+    background: #e6f6f5 !important;
+    border: 1px solid #00A09D;
+}
+
+.vid-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #adb5bd;
+}
+
+.vid-legend-active .vid-legend-dot {
+    background: #00A09D;
+    box-shadow: 0 0 8px rgba(0, 160, 157, 0.4);
+}
+
+.vid-legend-label {
+    font-size: 0.9rem;
+    color: #495057;
+}
+/* ── Final Stage Styles ── */
+.vid-final-stage {
+    background: #fff4e6 !important;
+    border-left-color: #fd7e14 !important;
+}
+
+.vid-final-stage.vid-active {
+    background: #fff0db !important;
+    border-left-color: #e8590c !important;
+}
+
+.vid-stage-badge {
+    background: #fd7e14;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}

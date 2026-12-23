@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================
+         Demo Vehicle Model: ISUZU NQR 75 (Heavy Truck)
+         PMS Chart with 13 KM intervals (5000 - 65000) and 14 items
+         ============================================================ -->
+
+    <!-- Vehicle Make -->
+    <record id="demo_make_isuzu" model="workshop.vehicle.make">
+        <field name="name">ISUZU</field>
+    </record>
+
+    <!-- Vehicle Model -->
+    <record id="demo_model_nqr75" model="workshop.model">
+        <field name="name">NQR 75</field>
+        <field name="manufacturer">ISUZU</field>
+        <field name="description">ISUZU NQR 75 Medium-Duty Commercial Truck</field>
+    </record>
+
+    <!-- PMS Chart linked to NQR 75 -->
+    <record id="demo_pms_chart_nqr75" model="workshop.pm.chart">
+        <field name="name">ISUZU NQR 75 - Preventive Maintenance Chart</field>
+        <field name="vehicle_model_id" ref="demo_model_nqr75"/>
+    </record>
+
+    <!-- ====== PM Items ====== -->
+
+    <!-- 1. Engine Oil & Filter -->
+    <record id="demo_pms_item_01" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Engine Oil &amp; Filter</field>
+        <field name="instruction">Replace Every 5000 KM</field>
+    </record>
+    <record id="demo_pms_interval_01_5000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">5000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">10000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_15000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">15000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">20000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_25000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">25000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">30000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_35000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">35000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">40000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_45000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">45000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">50000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_55000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">55000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">60000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_01_65000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_01"/>
+        <field name="interval">65000</field>
+        <field name="action">R</field>
+    </record>
+
+    <!-- 2. Fuel Filter -->
+    <record id="demo_pms_item_02" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Fuel Filter (Primary &amp; Secondary)</field>
+        <field name="instruction">Replace Every 10000 KM</field>
+    </record>
+    <record id="demo_pms_interval_02_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_02"/>
+        <field name="interval">10000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_02_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_02"/>
+        <field name="interval">20000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_02_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_02"/>
+        <field name="interval">30000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_02_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_02"/>
+        <field name="interval">40000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_02_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_02"/>
+        <field name="interval">50000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_02_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_02"/>
+        <field name="interval">60000</field>
+        <field name="action">R</field>
+    </record>
+
+    <!-- 3. Air Cleaner / Air Filter -->
+    <record id="demo_pms_item_03" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Air Cleaner / Air Filter</field>
+        <field name="instruction">Inspect Every 10000, Replace Every 30000</field>
+    </record>
+    <record id="demo_pms_interval_03_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_03"/>
+        <field name="interval">10000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_03_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_03"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_03_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_03"/>
+        <field name="interval">30000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_03_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_03"/>
+        <field name="interval">40000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_03_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_03"/>
+        <field name="interval">50000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_03_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_03"/>
+        <field name="interval">60000</field>
+        <field name="action">R</field>
+    </record>
+
+    <!-- 4. Brake & Clutch Fluid -->
+    <record id="demo_pms_item_04" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Brake &amp; Clutch Fluid - Level &amp; Leak Check</field>
+        <field name="instruction">Inspect At 5000 &amp; Every 20000, Replace Every 40000</field>
+    </record>
+    <record id="demo_pms_interval_04_5000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_04"/>
+        <field name="interval">5000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_04_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_04"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_04_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_04"/>
+        <field name="interval">40000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_04_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_04"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+
+    <!-- 5. Brake Pads / Calipers -->
+    <record id="demo_pms_item_05" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Brake Pads / Calipers</field>
+        <field name="instruction">Inspect Every 10000</field>
+    </record>
+    <record id="demo_pms_interval_05_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_05"/>
+        <field name="interval">10000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_05_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_05"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_05_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_05"/>
+        <field name="interval">30000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_05_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_05"/>
+        <field name="interval">40000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_05_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_05"/>
+        <field name="interval">50000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_05_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_05"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+
+    <!-- 6. Brake Drum and Lining -->
+    <record id="demo_pms_item_06" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Brake Drum and Lining</field>
+        <field name="instruction">Inspect Every 10000</field>
+    </record>
+    <record id="demo_pms_interval_06_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_06"/>
+        <field name="interval">10000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_06_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_06"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_06_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_06"/>
+        <field name="interval">30000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_06_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_06"/>
+        <field name="interval">40000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_06_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_06"/>
+        <field name="interval">50000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_06_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_06"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+
+    <!-- 7. Hand Brake -->
+    <record id="demo_pms_item_07" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Hand Brake</field>
+        <field name="instruction">Adjust At 5000 &amp; At 10000 &amp; Every 30000</field>
+    </record>
+    <record id="demo_pms_interval_07_5000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_07"/>
+        <field name="interval">5000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_07_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_07"/>
+        <field name="interval">10000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_07_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_07"/>
+        <field name="interval">30000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_07_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_07"/>
+        <field name="interval">60000</field>
+        <field name="action">A</field>
+    </record>
+
+    <!-- 8. Clutch Pedal Free Play -->
+    <record id="demo_pms_item_08" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Clutch Pedal Free Play</field>
+        <field name="instruction">Adjust At 5000 &amp; Every 10000</field>
+    </record>
+    <record id="demo_pms_interval_08_5000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">5000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_08_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">10000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_08_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">20000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_08_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">30000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_08_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">40000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_08_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">50000</field>
+        <field name="action">A</field>
+    </record>
+    <record id="demo_pms_interval_08_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_08"/>
+        <field name="interval">60000</field>
+        <field name="action">A</field>
+    </record>
+
+    <!-- 9. Gearbox Oil -->
+    <record id="demo_pms_item_09" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Gearbox / Transmission Oil</field>
+        <field name="instruction">Inspect Every 20000, Replace Every 40000</field>
+    </record>
+    <record id="demo_pms_interval_09_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_09"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_09_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_09"/>
+        <field name="interval">40000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_09_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_09"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+
+    <!-- 10. Differential / Rear Axle Oil -->
+    <record id="demo_pms_item_10" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Differential / Rear Axle Oil</field>
+        <field name="instruction">Inspect Every 20000, Replace Every 40000</field>
+    </record>
+    <record id="demo_pms_interval_10_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_10"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_10_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_10"/>
+        <field name="interval">40000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_10_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_10"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+
+    <!-- 11. Cooling System - Coolant Level -->
+    <record id="demo_pms_item_11" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Cooling System - Coolant Level</field>
+        <field name="instruction">Inspect Every 5000, Replace Every 40000</field>
+    </record>
+    <record id="demo_pms_interval_11_5000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">5000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_11_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">10000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_11_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_11_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">30000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_11_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">40000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_11_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">50000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_11_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_11"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+
+    <!-- 12. V-Belt / Drive Belts -->
+    <record id="demo_pms_item_12" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">V-Belt / Fan &amp; Alternator Belts</field>
+        <field name="instruction">Inspect Every 10000, Replace Every 30000</field>
+    </record>
+    <record id="demo_pms_interval_12_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_12"/>
+        <field name="interval">10000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_12_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_12"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_12_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_12"/>
+        <field name="interval">30000</field>
+        <field name="action">R</field>
+    </record>
+    <record id="demo_pms_interval_12_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_12"/>
+        <field name="interval">40000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_12_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_12"/>
+        <field name="interval">50000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_12_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_12"/>
+        <field name="interval">60000</field>
+        <field name="action">R</field>
+    </record>
+
+    <!-- 13. Battery - Electrolyte Level -->
+    <record id="demo_pms_item_13" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Battery - Electrolyte Level &amp; Terminals</field>
+        <field name="instruction">Inspect &amp; Clean Every 10000</field>
+    </record>
+    <record id="demo_pms_interval_13_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_13"/>
+        <field name="interval">10000</field>
+        <field name="action">C</field>
+    </record>
+    <record id="demo_pms_interval_13_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_13"/>
+        <field name="interval">20000</field>
+        <field name="action">C</field>
+    </record>
+    <record id="demo_pms_interval_13_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_13"/>
+        <field name="interval">30000</field>
+        <field name="action">C</field>
+    </record>
+    <record id="demo_pms_interval_13_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_13"/>
+        <field name="interval">40000</field>
+        <field name="action">C</field>
+    </record>
+    <record id="demo_pms_interval_13_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_13"/>
+        <field name="interval">50000</field>
+        <field name="action">C</field>
+    </record>
+    <record id="demo_pms_interval_13_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_13"/>
+        <field name="interval">60000</field>
+        <field name="action">C</field>
+    </record>
+
+    <!-- 14. Tire Rotation &amp; Pressure -->
+    <record id="demo_pms_item_14" model="workshop.pm.item">
+        <field name="chart_id" ref="demo_pms_chart_nqr75"/>
+        <field name="description">Tire Rotation &amp; Pressure Check</field>
+        <field name="instruction">Every 5000 KM</field>
+    </record>
+    <record id="demo_pms_interval_14_5000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">5000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_10000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">10000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_15000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">15000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_20000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">20000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_25000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">25000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_30000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">30000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_35000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">35000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_40000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">40000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_45000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">45000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_50000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">50000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_55000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">55000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_60000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">60000</field>
+        <field name="action">I</field>
+    </record>
+    <record id="demo_pms_interval_14_65000" model="workshop.pm.interval.line">
+        <field name="item_id" ref="demo_pms_item_14"/>
+        <field name="interval">65000</field>
+        <field name="action">I</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fahm_maint_order_list" model="ir.ui.view">
+        <field name="name">fahm.maint.order.list</field>
+        <field name="model">fahm.maint.order</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="priority == '2' and state not in ('done', 'cancel')"
+                  decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="asset_id"/>
+                <field name="category_id" optional="hide"/>
+                <field name="maintenance_type"/>
+                <field name="description" optional="show"/>
+                <field name="priority" widget="priority" optional="show"/>
+                <field name="requested_by_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="planned_hours" optional="hide" sum="Total"/>
+                <field name="hours_spent" optional="show" sum="Total"/>
+                <field name="parts_cost" optional="show" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'planned'" decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'" decoration-muted="state in ('draft', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_order_kanban" model="ir.ui.view">
+        <field name="name">fahm.maint.order.kanban</field>
+        <field name="model">fahm.maint.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="0" records_draggable="0">
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <div class="fs-5"><field name="asset_id"/></div>
+                        <div class="text-muted small text-truncate"><field name="description"/></div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <field name="maintenance_type" widget="badge"
+                                   decoration-info="maintenance_type == 'preventive'"
+                                   decoration-warning="maintenance_type == 'corrective'"/>
+                            <field name="requested_by_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_order_form" model="ir.ui.view">
+        <field name="name">fahm.maint.order.form</field>
+        <field name="model">fahm.maint.order</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Order">
+                <header>
+                    <button name="action_plan" type="object" string="Plan" class="btn-primary"
+                            invisible="state != 'draft'" groups="fahm_maintenance.group_maint_manager"/>
+                    <button name="action_start" type="object" string="Start Work"
+                            invisible="state not in ('draft', 'planned')" groups="fahm_maintenance.group_maint_technician"/>
+                    <button name="action_done" type="object" string="Complete" class="btn-primary"
+                            invisible="state not in ('planned', 'in_progress')" groups="fahm_maintenance.group_maint_technician"/>
+                    <button name="action_new_request" type="object" string="Request Materials"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_generate_tasks" type="object" string="Add Service Tasks"
+                            invisible="state in ('done', 'cancel') or maintenance_type != 'preventive'"
+                            groups="fahm_maintenance.group_maint_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')" groups="fahm_maintenance.group_maint_manager"
+                            confirm="Cancel this maintenance order?"/>
+                    <button name="action_draft" type="object" string="Back to Requested"
+                            invisible="state != 'cancel'" groups="fahm_maintenance.group_maint_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,planned,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_requests" type="object" class="oe_stat_button" icon="fa-cubes">
+                            <field name="request_count" widget="statinfo" string="Material Requests"/>
+                        </button>
+                        <button name="action_view_asset" type="object" class="oe_stat_button" icon="fa-truck">
+                            <div class="o_stat_info"><span class="o_stat_text">Asset</span></div>
+                        </button>
+                    </div>
+                    <field name="all_tasks_done" invisible="1"/>
+                    <field name="requests_pending" invisible="1"/>
+                    <field name="asset_type" invisible="1"/>
+                    <field name="meter_unit" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group name="request">
+                            <field name="asset_id" options="{'no_create': True}" readonly="state in ('done', 'cancel')"/>
+                            <field name="maintenance_type" widget="radio" options="{'horizontal': true}"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <field name="priority" widget="priority"/>
+                            <label for="meter_reading"/>
+                            <div class="o_row">
+                                <field name="meter_reading" readonly="state in ('done', 'cancel')"/>
+                                <field name="meter_unit" class="oe_inline"/>
+                            </div>
+                        </group>
+                        <group name="dates">
+                            <field name="requested_by_id" widget="many2one_avatar_user"/>
+                            <field name="request_date"/>
+                            <field name="date_start"/>
+                            <field name="date_done"/>
+                            <field name="downtime_hours" widget="float_time" invisible="state != 'done'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Describe the problem or the work to be done..."
+                               readonly="state in ('done', 'cancel')"/>
+                    </group>
+                    <notebook>
+                        <page string="Tasks" name="tasks">
+                            <field name="task_ids" readonly="state in ('done', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="instruction" optional="show"/>
+                                    <field name="technician_id" options="{'no_create': True}"/>
+                                    <field name="planned_hours" widget="float_time" sum="Total"/>
+                                    <field name="hours_spent" widget="float_time" sum="Total" readonly="state != 'done'"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'doing'"
+                                           decoration-success="state == 'done'" decoration-muted="state == 'todo'"/>
+                                    <button name="action_start" type="object" icon="fa-play" title="Start"
+                                            invisible="state != 'todo'" groups="fahm_maintenance.group_maint_technician"/>
+                                    <button name="action_done" type="object" icon="fa-check" title="Done"
+                                            invisible="state == 'done'" groups="fahm_maintenance.group_maint_technician"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Preventive Chart" name="pm_chart" invisible="maintenance_type != 'preventive'">
+                            <group>
+                                <group>
+                                    <field name="pm_chart_id" options="{'no_create': True}" readonly="state in ('done', 'cancel')"/>
+                                    <field name="service_interval" readonly="state in ('done', 'cancel')" string="Service Point"/>
+                                </group>
+                                <group>
+                                    <button name="action_open_chart" type="object" class="btn-link"
+                                            string="Open the full chart" invisible="not pm_chart_id"/>
+                                    <button name="action_generate_tasks" type="object" class="btn-secondary"
+                                            string="Add the tasks of this service point to the order"
+                                            invisible="state in ('done', 'cancel') or not pm_chart_id"
+                                            groups="fahm_maintenance.group_maint_manager"/>
+                                </group>
+                            </group>
+                            <div class="alert alert-warning" role="alert" invisible="pm_chart_id">
+                                The category of this asset has no preventive maintenance chart. Choose a chart above,
+                                or create one in Configuration / Preventive Charts.
+                            </div>
+                            <field name="pm_chart_html" nolabel="1" readonly="1"/>
+                            <separator string="To do at this service point"/>
+                            <field name="pm_line_ids" readonly="1">
+                                <list>
+                                    <field name="item_name"/>
+                                    <field name="action" widget="badge" decoration-danger="action == 'R'"
+                                           decoration-info="action == 'I'" decoration-warning="action in ('A', 'C')"/>
+                                    <field name="instruction"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Material Requests" name="requests">
+                            <field name="request_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="request_date"/>
+                                    <field name="warehouse_id"/>
+                                    <field name="requested_by_id" widget="many2one_avatar_user"/>
+                                    <field name="total" sum="Total"/>
+                                    <field name="state" widget="badge" decoration-info="state in ('requested', 'picking')"
+                                           decoration-success="state == 'issued'"
+                                           decoration-danger="state in ('rejected', 'cancel')"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="parts_cost" string="Materials Used (issued - returned)"/>
+                            </group>
+                        </page>
+                        <page string="Result" name="result">
+                            <group>
+                                <group>
+                                    <label for="meter_reading_done"/>
+                                    <div class="o_row">
+                                        <field name="meter_reading_done" readonly="state in ('done', 'cancel')"/>
+                                        <field name="meter_unit" class="oe_inline"/>
+                                    </div>
+                                    <field name="planned_hours" widget="float_time"/>
+                                    <field name="hours_spent" widget="float_time"/>
+                                </group>
+                            </group>
+                            <field name="resolution" placeholder="Findings, work done, recommendations..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_order_search" model="ir.ui.view">
+        <field name="name">fahm.maint.order.search</field>
+        <field name="model">fahm.maint.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="asset_id"/>
+                <field name="category_id"/>
+                <field name="requested_by_id"/>
+                <field name="task_ids" string="Technician" filter_domain="[('task_ids.technician_id', 'ilike', self)]"/>
+                <filter string="My Requests" name="my" domain="[('requested_by_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Requested" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Planned" name="planned" domain="[('state', '=', 'planned')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Open" name="open" domain="[('state', 'in', ('draft', 'planned', 'in_progress'))]"/>
+                <filter string="Done" name="done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Breakdown / Repair" name="corrective" domain="[('maintenance_type', '=', 'corrective')]"/>
+                <filter string="Preventive" name="preventive" domain="[('maintenance_type', '=', 'preventive')]"/>
+                <filter string="Urgent" name="urgent" domain="[('priority', '=', '2')]"/>
+                <separator/>
+                <filter string="Requested On" name="filter_date" date="request_date"/>
+                <group>
+                    <filter string="Asset" name="group_asset" context="{'group_by': 'asset_id'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'maintenance_type'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'request_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fahm_maint_order_pivot" model="ir.ui.view">
+        <field name="name">fahm.maint.order.pivot</field>
+        <field name="model">fahm.maint.order</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="asset_id" type="row"/>
+                <field name="maintenance_type" type="col"/>
+                <field name="downtime_hours" type="measure"/>
+                <field name="hours_spent" type="measure"/>
+                <field name="parts_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_fahm_maint_order_graph" model="ir.ui.view">
+        <field name="name">fahm.maint.order.graph</field>
+        <field name="model">fahm.maint.order</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="asset_id"/>
+                <field name="parts_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_fahm_maint_order" model="ir.actions.act_window">
+        <field name="name">Maintenance Orders</field>
+        <field name="res_model">fahm.maint.order</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Request maintenance</p>
+            <p>Report a breakdown or schedule a preventive service for a machine or a vehicle.</p>
+        </field>
+    </record>
+    <record id="action_fahm_maint_order_report" model="ir.actions.act_window">
+        <field name="name">Maintenance Analysis</field>
+        <field name="res_model">fahm.maint.order</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="context">{'search_default_filter_date': 1}</field>
+    </record>
+</odoo>

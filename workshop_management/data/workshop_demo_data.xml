@@ -1,0 +1,83 @@
+<odoo>
+    <data noupdate="1">
+        <!-- Vehicle Category Types -->
+        <record id="vehicle_category_type_road" model="workshop.vehicle.category.type">
+            <field name="name">Road Vehicle</field>
+        </record>
+
+        <!-- Vehicle Categories -->
+        <record id="vehicle_category_common" model="workshop.vehicle.category">
+            <field name="name">Common</field>
+            <field name="type" ref="vehicle_category_type_road"/>
+        </record>
+
+        <record id="vehicle_category_light" model="workshop.vehicle.category">
+            <field name="name">Light Vehicle</field>
+            <field name="type" ref="vehicle_category_type_road"/>
+        </record>
+
+        <record id="vehicle_category_heavy" model="workshop.vehicle.category">
+            <field name="name">Heavy Truck</field>
+            <field name="type" ref="vehicle_category_type_road"/>
+        </record>
+
+        <!-- Accessories -->
+        <!-- Common Accessories -->
+        <record id="accessory_spare_tire" model="workshop.accessory">
+            <field name="name">Spare Tire</field>
+            <field name="accessory_type">Exterior</field>
+            <field name="categories" ref="vehicle_category_common"/>
+        </record>
+
+        <record id="accessory_jack" model="workshop.accessory">
+            <field name="name">Jack &amp; Tool Kit</field>
+            <field name="accessory_type">Interior</field>
+            <field name="categories" ref="vehicle_category_common"/>
+        </record>
+
+        <record id="accessory_fire_extinguisher" model="workshop.accessory">
+            <field name="name">Fire Extinguisher</field>
+            <field name="accessory_type">Interior</field>
+            <field name="categories" ref="vehicle_category_common"/>
+        </record>
+
+        <record id="accessory_first_aid" model="workshop.accessory">
+            <field name="name">First Aid Kit</field>
+            <field name="accessory_type">Interior</field>
+            <field name="categories" ref="vehicle_category_common"/>
+        </record>
+
+        <record id="accessory_side_mirrors" model="workshop.accessory">
+            <field name="name">Side Mirrors</field>
+            <field name="accessory_type">Exterior</field>
+            <field name="categories" ref="vehicle_category_common"/>
+        </record>
+
+        <!-- Light Vehicle Specific -->
+        <record id="accessory_radio" model="workshop.accessory">
+            <field name="name">Radio / Audio System</field>
+            <field name="accessory_type">Interior</field>
+            <field name="categories" ref="vehicle_category_light"/>
+        </record>
+
+        <record id="accessory_floor_mats" model="workshop.accessory">
+            <field name="name">Floor Mats</field>
+            <field name="accessory_type">Interior</field>
+            <field name="categories" ref="vehicle_category_light"/>
+        </record>
+
+        <!-- Heavy Truck Specific -->
+        <record id="accessory_triangle" model="workshop.accessory">
+            <field name="name">Warning Triangle</field>
+            <field name="accessory_type">Exterior</field>
+            <field name="categories" ref="vehicle_category_heavy"/>
+        </record>
+
+        <record id="accessory_wheel_chocks" model="workshop.accessory">
+            <field name="name">Wheel Chocks</field>
+            <field name="accessory_type">Exterior</field>
+            <field name="categories" ref="vehicle_category_heavy"/>
+        </record>
+
+    </data>
+</odoo>

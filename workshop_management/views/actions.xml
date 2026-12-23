@@ -1,0 +1,347 @@
+<odoo>
+    <!-- Target of the dashboard tiles. The OWL dashboard referenced this id
+         before it existed, so every tile click raised "action not found". -->
+    <record id="action_workshop_order_all" model="ir.actions.act_window">
+        <field name="name">Job Orders</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_workshop_order_new" model="ir.actions.act_window">
+        <field name="name">New Job Orders</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('status', '=', 'created'), ('is_quick_job', '=', False), ('is_field_work', '=', False)]</field>
+    </record>
+
+    <record id="action_workshop_order" model="ir.actions.act_window">
+        <field name="name">Pending Jobs</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="domain">[('status', 'not in', ('closed', 'proforma', 'invoiced')), ('is_quick_job', '=', False), ('is_field_work', '=', False)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_workshop_order_history" model="ir.actions.act_window">
+        <field name="name">Job History</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="domain">[('status', 'in', ('closed', 'proforma', 'invoiced')), ('is_quick_job', '=', False), ('is_field_work', '=', False)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_workshop_order_manager" model="ir.actions.act_window">
+        <field name="name">Technical Management</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_workshop_order_manager_tree_dedicated')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_workshop_order_manager_form_dedicated')})]"/>
+        <field name="domain">[('status', 'in', ['pms_checked', 'assigned', 'inprogress', 'section_approved', 'finished']), ('is_quick_job', '=', False), ('is_field_work', '=', False)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         FIELD WORK ACTIONS
+         Same structure as regular workshop but filtered to is_field_work = True
+         ═══════════════════════════════════════════════════════════════════════ -->
+
+    <record id="action_field_work_order_new" model="ir.actions.act_window">
+        <field name="name">New Field Work Jobs</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('status', '=', 'created'), ('is_field_work', '=', True)]</field>
+        <field name="context">{'default_is_field_work': True}</field>
+    </record>
+
+    <record id="action_field_work_order_pending" model="ir.actions.act_window">
+        <field name="name">Pending Field Work</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="domain">[('status', 'not in', ('closed', 'proforma', 'invoiced')), ('is_field_work', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_field_work_order_history" model="ir.actions.act_window">
+        <field name="name">Field Work History</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="domain">[('status', 'in', ('closed', 'proforma', 'invoiced')), ('is_field_work', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_field_work_order_manager" model="ir.actions.act_window">
+        <field name="name">Field Work - Technical Management</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_workshop_order_manager_tree_dedicated')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_workshop_order_manager_form_dedicated')})]"/>
+        <field name="domain">[('status', 'in', ['pms_checked', 'assigned', 'inprogress', 'section_approved', 'finished']), ('is_field_work', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_field_work_perdiem_requests" model="ir.actions.act_window">
+        <field name="name">Field Work Per Diem</field>
+        <field name="res_model">perdiem.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('workshop_order_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No per diem requests linked to field work jobs yet.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_field_work_quotations" model="ir.actions.act_window">
+        <field name="name">Field Work Invoices</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('workshop_order_id.is_field_work', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No proforma invoices for field work jobs yet.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_workshop_task_section_lead" model="ir.actions.act_window">
+        <field name="name">Section Task Assignment</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_workshop_order_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_workshop_order_section_lead_form_dedicated')})]"/>
+        <field name="domain">[('status', 'in', ['assigned', 'inprogress']), ('is_quick_job', '=', False)]</field>
+               <field name="context">{'create': False}</field>
+
+    </record>
+
+    <record id="action_workshop_order_inspector" model="ir.actions.act_window">
+        <field name="name">Vehicle Inspections</field>
+        <field name="res_model">workshop.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_workshop_order_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('workshop_management.view_workshop_order_inspector_form')})]"/>
+        <field name="domain">[('status', 'in', ('inspector', 'image_taken', 'finished')), ('is_quick_job', '=', False)]</field>
+                <field name="context">{'create': False}</field>
+
+    </record>
+
+    <record id="action_workshop_section" model="ir.actions.act_window">
+        <field name="name">Workshop Sections</field>
+        <field name="res_model">workshop.section</field>
+        <field name="view_mode">list,form,kanban</field>
+        
+    </record>
+
+    <record id="action_workshop_vehicle" model="ir.actions.act_window">
+        <field name="name">Machines / Vehicles</field>
+        <field name="res_model">workshop.vehicle</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+    <record id="action_workshop_task" model="ir.actions.act_window">
+        <field name="name">My Tasks</field>
+        <field name="res_model">workshop.task</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('technician_id.user_id', '=', uid), ('status', 'not in', ('completed', 'reviewed', 'closed'))]</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            No active tasks assigned to you. Great job!
+          </p>
+        </field>
+        <field name="context">{'create': False}</field>
+
+    </record>
+
+    <record id="action_workshop_task_available" model="ir.actions.act_window">
+        <field name="name">Available Pool</field>
+        <field name="res_model">workshop.task</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('technician_id', '=', False), ('status', 'in', ('created', 'assigned')), '|', '|', ('workshop_section_id', '=', False), ('workshop_section_id.manager_id', '=', uid), ('workshop_section_id.technician_ids.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            No tasks available to claim right now.
+          </p>
+        </field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_workshop_task_history" model="ir.actions.act_window">
+        <field name="name">Task History</field>
+        <field name="res_model">workshop.task</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('technician_id.user_id', '=', uid), ('status', 'in', ('completed', 'reviewed', 'closed'))]</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Your task history is empty.
+          </p>
+        </field>
+                <field name="context">{'create': False}</field>
+
+    </record>
+
+    <record id="action_workshop_task_all" model="ir.actions.act_window">
+        <field name="name">All Tasks</field>
+        <field name="res_model">workshop.task</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            No tasks found in the system.
+          </p>
+        </field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_workshop_model" model="ir.actions.act_window">
+        <field name="name">Vehicle / Machine Models</field>
+        <field name="res_model">workshop.model</field>
+        <field name="view_mode">graph,list,form</field>
+    </record>
+
+    <record id="action_mrcv_header" model="ir.actions.act_window">
+        <field name="name">MRCVs</field>
+        <field name="res_model">mrcv.header</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('workshop_order_id', '!=', False)]</field>
+    </record>
+
+    <record id="action_mrv_header" model="ir.actions.act_window">
+        <field name="name">MRVs</field>
+        <field name="res_model">mrv.header</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_vehicle_category" model="ir.actions.act_window">
+        <field name="name">Vehicle Categories</field>
+        <field name="res_model">workshop.vehicle.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_vehicle_category_type" model="ir.actions.act_window">
+        <field name="name">Vehicle Categories Types</field>
+        <field name="res_model">workshop.vehicle.category.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_vehicle_make" model="ir.actions.act_window">
+        <field name="name">Vehicle / Machine Makes</field>
+        <field name="res_model">workshop.vehicle.make</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_workshop_accessory" model="ir.actions.act_window">
+        <field name="name">Accessories</field>
+        <field name="res_model">workshop.accessory</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="workshop_pm_chart_action" model="ir.actions.act_window">
+        <field name="name">Preventive Maintenance Charts</field>
+        <field name="res_model">workshop.pm.chart</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_workshop_estimation" model="ir.actions.act_window">
+        <field name="name">Estimations</field>
+        <field name="res_model">workshop.estimation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Estimation!
+            </p>
+        </field>
+    </record>
+
+    <record id="action_workshop_job_request" model="ir.actions.act_window">
+        <field name="name">Job Requests</field>
+        <field name="res_model">workshop.job.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Job Request!
+            </p>
+        </field>
+    </record>
+
+    <record id="action_workshop_customers" model="ir.actions.act_window">
+        <field name="name">Workshop Customers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('customer_rank','>',0)]</field>
+        <field name="context">{'default_customer_rank': 1}</field>
+    </record>
+
+    <record id="action_workshop_quotations" model="ir.actions.act_window">
+        <field name="name">Workshop Quotations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="domain">[('workshop_order_id', '!=', False)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Create a new quotation from a Job Order!
+          </p><p>
+            You will only see quotations linked to Workshop Jobs here.
+          </p>
+        </field>
+    </record>
+
+    <record id="action_orders_workshop" model="ir.actions.act_window">
+        <field name="name">Job Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="domain">[('workshop_order_id', '!=', False)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            No Job Sales Orders or Quotations found!
+          </p><p>
+            When a Workshop Quotation is generated, it will appear here.
+          </p>
+        </field>
+    </record>
+
+    <record id="action_approval_mrcv" model="ir.actions.act_window">
+        <field name="name">MRCV Approvals</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('res_model', '=', 'mrcv.header'), ('approver_ids', 'in', [uid]), ('status', '=', 'pending')]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_approval_mrv" model="ir.actions.act_window">
+        <field name="name">MRV Approvals</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('res_model', '=', 'mrv.header'), ('approver_ids', 'in', [uid]), ('status', '=', 'pending')]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_workshop_idle_reason" model="ir.actions.act_window">
+        <field name="name">Idle Track Reasons</field>
+        <field name="res_model">workshop.idle.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Create your first Idle Track Reason!
+          </p>
+        </field>
+    </record>
+
+    <!-- Stock Reconciliation wizard action — defined here (before menu.xml)
+         so the menuitem reference in menu.xml resolves at load time. -->
+    <record id="action_workshop_stock_reconcile_wizard" model="ir.actions.act_window">
+        <field name="name">Stock Reconciliation</field>
+        <field name="res_model">workshop.stock.reconcile.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

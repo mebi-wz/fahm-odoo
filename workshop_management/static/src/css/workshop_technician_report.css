@@ -1,0 +1,88 @@
+/* Read-only technician directory ------------------------------------------------ */
+
+.o_workshop_technician_report .o_kanban_record {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .08) !important;
+    overflow: hidden;
+}
+
+.o_workshop_technician_report .o_kanban_record:hover {
+    box-shadow: 0 14px 32px rgba(15, 23, 42, .14) !important;
+    transform: translateY(-2px);
+}
+
+.wt-card {
+    min-height: 260px;
+    padding: 18px;
+    border-top: 4px solid #94a3b8;
+    background: #fff;
+    color: #172033;
+}
+.wt-card--working { border-top-color: #16a34a; }
+.wt-card--idle { border-top-color: #d97706; }
+.wt-card--on_leave { border-top-color: #2563eb; }
+.wt-card--inactive { border-top-color: #94a3b8; opacity: .72; }
+
+.wt-card__top { display: flex; align-items: center; gap: 11px; }
+.wt-avatar {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #dbeafe, #ede9fe);
+    color: #4338ca;
+    font-size: 1.05rem;
+}
+.wt-avatar--lg { width: 58px; height: 58px; flex-basis: 58px; border-radius: 17px; font-size: 1.35rem; }
+.wt-identity { min-width: 0; flex: 1; }
+.wt-identity h3 { margin: 0; overflow: hidden; font-size: .98rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.wt-identity p { margin: 3px 0 0; color: #64748b; font-size: .73rem; }
+.wt-identity p .fa { margin-right: 5px; }
+
+.wt-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 99px; font-size: .67rem; font-weight: 700; white-space: nowrap; }
+.wt-status__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.wt-status--working { background: #dcfce7; color: #15803d; }
+.wt-status--idle { background: #fef3c7; color: #b45309; }
+.wt-status--on_leave { background: #dbeafe; color: #1d4ed8; }
+.wt-status--inactive { background: #f1f5f9; color: #64748b; }
+
+.wt-location { display: flex; gap: 14px; margin: 16px 0; padding-bottom: 14px; border-bottom: 1px solid #edf0f4; color: #64748b; font-size: .72rem; }
+.wt-location span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-location .fa { margin-right: 5px; color: #94a3b8; }
+
+.wt-util__head { display: flex; justify-content: space-between; margin-bottom: 7px; color: #64748b; font-size: .7rem; }
+.wt-util__head strong { color: #172033; }
+.wt-util__track { height: 7px; overflow: hidden; border-radius: 99px; background: #eef2f7; }
+.wt-util__track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2563eb, #16a34a); }
+
+.wt-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 16px; }
+.wt-metric { display: flex; align-items: center; gap: 7px; padding: 9px 8px; border-radius: 10px; background: #f8fafc; }
+.wt-metric > .fa { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; font-size: .7rem; }
+.wt-metric--task > .fa { background: #dcfce7; color: #15803d; }
+.wt-metric--idle > .fa { background: #fef3c7; color: #b45309; }
+.wt-metric--done > .fa { background: #dbeafe; color: #1d4ed8; }
+.wt-metric span { min-width: 0; display: flex; flex-direction: column; }
+.wt-metric small { color: #94a3b8; font-size: .57rem; line-height: 1.2; text-transform: uppercase; }
+.wt-metric strong { margin-top: 2px; color: #172033; font-size: .78rem; }
+
+.wt-form-hero { display: flex; align-items: center; gap: 15px; margin-bottom: 22px; padding: 18px 20px; border: 1px solid #e5eaf2; border-radius: 16px; background: linear-gradient(135deg, #f8fafc, #eff6ff); }
+.wt-form-hero .oe_title { margin: 0; }
+.wt-form-hero .oe_title h1 { margin: 0 0 5px; }
+
+.dark .wt-card { background: #1a2333; color: #f8fafc; }
+.dark .wt-identity p, .dark .wt-location, .dark .wt-util__head { color: #94a3b8; }
+.dark .wt-location { border-color: #2a3547; }
+.dark .wt-util__head strong, .dark .wt-metric strong { color: #f8fafc; }
+.dark .wt-util__track, .dark .wt-metric { background: #202c3e; }
+.dark .wt-form-hero { border-color: #2a3547; background: linear-gradient(135deg, #1a2333, #172554); }
+
+@media (max-width: 575.98px) {
+    .wt-metrics { grid-template-columns: 1fr; }
+    .wt-card { min-height: 0; }
+}

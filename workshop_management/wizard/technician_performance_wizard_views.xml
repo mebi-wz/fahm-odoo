@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_technician_performance_wizard_form" model="ir.ui.view">
+        <field name="name">technician.performance.wizard.form</field>
+        <field name="model">technician.performance.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Technician Performance Report">
+                <group>
+                    <group>
+                        <field name="technician_id"/>
+                    </group>
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view_report_html" string="View on Screen" type="object" class="btn-primary"/>
+                    <button name="action_print_report" string="Print to PDF" type="object" class="btn-secondary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_technician_performance_wizard" model="ir.actions.act_window">
+        <field name="name">Technician Job Performance Sheet</field>
+        <field name="res_model">technician.performance.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_technician_performance_report"
+              name="Technician Performance Sheet"
+              parent="workshop_management.menu_workshop_reporting"
+              action="action_technician_performance_wizard"
+              sequence="20"/>
+</odoo>

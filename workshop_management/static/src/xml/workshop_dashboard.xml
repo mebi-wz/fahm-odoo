@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Reusable KPI tile -->
+    <t t-name="workshop_management.KpiCard">
+        <button type="button"
+                t-attf-class="wd-kpi wd-kpi--{{accent}}"
+                t-on-click="() => onClick()">
+            <div class="wd-kpi__top">
+                <span t-attf-class="wd-kpi__icon wd-kpi__icon--{{accent}}">
+                    <i t-attf-class="fa {{icon}}"/>
+                </span>
+                <span class="wd-kpi__label" t-esc="label"/>
+                <span class="wd-kpi__arrow"><i class="fa fa-arrow-up"/></span>
+            </div>
+            <div class="wd-kpi__value" t-esc="value"/>
+            <div class="wd-kpi__foot" t-esc="hint"/>
+        </button>
+    </t>
+
+    <t t-name="workshop_management.WorkshopDashboard">
+        <div class="o_workshop_dashboard">
+            <div class="wd-container">
+
+                <!-- ── Header ─────────────────────────────────────────── -->
+                <header class="wd-header">
+                    <div class="wd-header__titles">
+                        <span class="wd-header__eyebrow">
+                            <i class="fa fa-circle"/>
+                            Live operations
+                        </span>
+                        <h1 class="wd-header__title">Workshop Dashboard</h1>
+                        <p class="wd-header__subtitle">
+                            <span t-esc="todayLabel"/> · jobs, materials and technician activity
+                            <span t-if="state.lastUpdated" class="wd-header__stamp">
+                                · updated <t t-esc="state.lastUpdated"/>
+                            </span>
+                        </p>
+                        <div class="wd-header__summary">
+                            <span><strong t-esc="state.stats.open_jobs"/> open jobs</span>
+                            <span><strong t-esc="state.stats.working_count"/> technicians working</span>
+                            <span><strong t-esc="totalPendingVouchers"/> pending vouchers</span>
+                            <span><strong t-esc="totalPendingUsedPartActions"/> used-part actions</span>
+                        </div>
+                    </div>
+                    <div class="wd-header__actions">
+                        <button class="wd-btn wd-btn--ghost"
+                                t-att-class="{ 'wd-btn--active': state.autoRefresh }"
+                                t-on-click="toggleAutoRefresh"
+                                t-attf-title="Auto refresh is {{ state.autoRefresh ? 'on' : 'off' }}">
+                            <i class="fa fa-refresh" t-att-class="{ 'fa-spin': state.loading }"/>
+                            <span>Auto</span>
+                        </button>
+                        <button class="wd-btn wd-btn--ghost" t-on-click="() => this.fetchData()">
+                            <i class="fa fa-rotate-right"/>
+                            <span>Refresh</span>
+                        </button>
+                        <button class="wd-btn wd-btn--ghost" t-on-click="viewAllJobs">
+                            <i class="fa fa-list-ul"/>
+                            <span>All Jobs</span>
+                        </button>
+                        <button class="wd-btn wd-btn--ghost" t-on-click="viewPerformance">
+                            <i class="fa fa-line-chart"/>
+                            <span>Performance</span>
+                        </button>
+                        <button class="wd-btn wd-btn--primary" t-on-click="createJob">
+                            <i class="fa fa-plus"/>
+                            <span>New Job Order</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ── Error ──────────────────────────────────────────── -->
+                <div t-if="state.error" class="wd-alert" role="alert">
+                    <i class="fa fa-exclamation-triangle"/>
+                    <span>Could not load the dashboard data: <t t-esc="state.error"/></span>
+                    <button class="wd-btn wd-btn--danger" t-on-click="() => this.fetchData()">Retry</button>
+                </div>
+
+                <!-- ── Loading skeleton ───────────────────────────────── -->
+                <div t-if="state.loading and !state.lastUpdated" class="wd-skeleton-grid">
+                    <t t-foreach="[1,2,3,4,5]" t-as="n" t-key="n">
+                        <div class="wd-skeleton wd-skeleton--kpi"/>
+                    </t>
+                    <div class="wd-skeleton wd-skeleton--panel"/>
+                    <div class="wd-skeleton wd-skeleton--panel"/>
+                </div>
+
+                <t t-else="">
+                    <!-- ── KPI row ────────────────────────────────────── -->
+                    <div class="wd-kpi-grid wd-section">
+                        <t t-call="workshop_management.KpiCard">
+                            <t t-set="accent" t-value="'violet'"/>
+                            <t t-set="icon" t-value="'fa-car'"/>
+                            <t t-set="label" t-value="'Total Jobs'"/>
+                            <t t-set="value" t-value="state.stats.total_jobs"/>
+                            <t t-set="hint" t-value="'All time'"/>
+                            <t t-set="onClick" t-value="() => this.viewAllJobs()"/>
+                        </t>
+                        <t t-call="workshop_management.KpiCard">
+                            <t t-set="accent" t-value="'blue'"/>
+                            <t t-set="icon" t-value="'fa-wrench'"/>
+                            <t t-set="label" t-value="'Open Jobs'"/>
+                            <t t-set="value" t-value="state.stats.open_jobs"/>
+                            <t t-set="hint" t-value="formatPercent(openJobsPct) + ' of total'"/>
+                            <t t-set="onClick" t-value="() => this.viewOpenJobs()"/>
+                        </t>
+                        <t t-call="workshop_management.KpiCard">
+                            <t t-set="accent" t-value="'green'"/>
+                            <t t-set="icon" t-value="'fa-check-circle'"/>
+                            <t t-set="label" t-value="'Closed Jobs'"/>
+                            <t t-set="value" t-value="state.stats.closed_jobs"/>
+                            <t t-set="hint" t-value="'Completed'"/>
+                            <t t-set="onClick" t-value="() => this.viewClosedJobs()"/>
+                        </t>
+                        <t t-call="workshop_management.KpiCard">
+                            <t t-set="accent" t-value="'amber'"/>
+                            <t t-set="icon" t-value="'fa-file-text-o'"/>
+                            <t t-set="label" t-value="'Pending MRCVs'"/>
+                            <t t-set="value" t-value="state.stats.pending_mrcvs"/>
+                            <t t-set="hint" t-value="'Draft or awaiting approval'"/>
+                            <t t-set="onClick" t-value="() => this.viewPendingMRCVs()"/>
+                        </t>
+                        <t t-call="workshop_management.KpiCard">
+                            <t t-set="accent" t-value="'rose'"/>
+                            <t t-set="icon" t-value="'fa-reply'"/>
+                            <t t-set="label" t-value="'Pending MRVs'"/>
+                            <t t-set="value" t-value="state.stats.pending_mrvs"/>
+                            <t t-set="hint" t-value="'Draft or awaiting approval'"/>
+                            <t t-set="onClick" t-value="() => this.viewPendingMRVs()"/>
+                        </t>
+                    </div>
+
+                    <!-- ── Today + Utilisation ────────────────────────── -->
+                    <div class="wd-main-grid wd-section">
+                        <section class="wd-panel h-100">
+                                <div class="wd-panel__head">
+                                    <div>
+                                        <h2 class="wd-panel__title">Today's Operations</h2>
+                                        <p class="wd-panel__subtitle">Activity recorded since midnight</p>
+                                    </div>
+                                    <span class="wd-chip wd-chip--blue">Today</span>
+                                </div>
+
+                                <div class="wd-tiles">
+                                    <button class="wd-tile wd-tile--blue" t-on-click="viewJobsCreatedToday">
+                                        <span class="wd-tile__icon"><i class="fa fa-plus"/></span>
+                                        <span class="wd-tile__value" t-esc="state.stats.jobs_created_today"/>
+                                        <span class="wd-tile__label">Created Jobs</span>
+                                    </button>
+                                    <button class="wd-tile wd-tile--green" t-on-click="viewJobsFinishedToday">
+                                        <span class="wd-tile__icon"><i class="fa fa-flag-checkered"/></span>
+                                        <span class="wd-tile__value" t-esc="state.stats.jobs_finished_today"/>
+                                        <span class="wd-tile__label">Finished Jobs</span>
+                                    </button>
+                                    <button class="wd-tile wd-tile--violet" t-on-click="viewTasksCompletedToday">
+                                        <span class="wd-tile__icon"><i class="fa fa-check"/></span>
+                                        <span class="wd-tile__value" t-esc="state.stats.tasks_completed_today"/>
+                                        <span class="wd-tile__label">Tasks Completed</span>
+                                    </button>
+                                </div>
+
+                                <div class="wd-progress-block">
+                                    <div class="wd-progress-block__head">
+                                        <span>Open vs closed jobs</span>
+                                        <span class="wd-progress-block__val">
+                                            <t t-esc="state.stats.open_jobs"/> open ·
+                                            <t t-esc="state.stats.closed_jobs"/> closed
+                                        </span>
+                                    </div>
+                                    <div class="wd-bar">
+                                        <div class="wd-bar__fill wd-bar__fill--blue"
+                                             t-attf-style="width: {{ openJobsPct }}%"/>
+                                    </div>
+                                </div>
+                        </section>
+
+                        <section class="wd-panel h-100">
+                                <div class="wd-panel__head">
+                                    <div>
+                                        <h2 class="wd-panel__title">Time Distribution</h2>
+                                        <p class="wd-panel__subtitle">Workshop-wide task vs idle time today</p>
+                                    </div>
+                                    <span class="wd-chip wd-chip--amber">Today</span>
+                                </div>
+
+                                <div class="wd-gauge-wrap">
+                                    <div class="wd-gauge" t-attf-style="--wd-value: {{ utilisationPct }}%">
+                                        <div class="wd-gauge__inner">
+                                            <div class="wd-gauge__value" t-esc="formatPercent(utilisationPct)"/>
+                                            <div class="wd-gauge__caption">Utilisation</div>
+                                        </div>
+                                    </div>
+                                    <div class="wd-gauge-copy">
+                                        <strong>Tracked workshop time</strong>
+                                        <span>Share of today's recorded time spent on productive tasks.</span>
+                                    </div>
+                                </div>
+
+                                <div class="wd-bar wd-bar--split">
+                                    <div class="wd-bar__fill wd-bar__fill--green"
+                                         t-attf-style="width: {{ utilisationPct }}%"/>
+                                    <div class="wd-bar__fill wd-bar__fill--amber"
+                                         t-attf-style="width: {{ idlePct }}%"/>
+                                </div>
+
+                                <div class="wd-legend">
+                                    <div class="wd-legend__item">
+                                        <span class="wd-dot wd-dot--green"/>
+                                        <span class="wd-legend__label">Task Time</span>
+                                        <span class="wd-legend__value" t-esc="formatHours(state.stats.total_task_time)"/>
+                                    </div>
+                                    <div class="wd-legend__item">
+                                        <span class="wd-dot wd-dot--amber"/>
+                                        <span class="wd-legend__label">Idle Time</span>
+                                        <span class="wd-legend__value" t-esc="formatHours(state.stats.total_idle_time)"/>
+                                    </div>
+                                </div>
+                        </section>
+                    </div>
+
+                    <!-- ── Used Parts Workflow ───────────────────────── -->
+                    <section class="wd-panel wd-section">
+                        <div class="wd-panel__head">
+                            <div>
+                                <h2 class="wd-panel__title">Used Parts Workflow</h2>
+                                <p class="wd-panel__subtitle">
+                                    Reception and issuance vouchers requiring action
+                                </p>
+                            </div>
+                            <span class="wd-chip wd-chip--blue">
+                                <t t-esc="totalPendingUsedPartActions"/> open
+                            </span>
+                        </div>
+
+                        <div class="wd-workflow-grid">
+                            <article class="wd-workflow">
+                                <div class="wd-workflow__head">
+                                    <span class="wd-workflow__icon wd-workflow__icon--green">
+                                        <i class="fa fa-sign-in"/>
+                                    </span>
+                                    <div>
+                                        <h3>Part Reception</h3>
+                                        <p>Returned parts entering the used-parts store</p>
+                                    </div>
+                                    <button class="wd-link"
+                                            t-on-click="() => this.viewUsedPartReceptions()">
+                                        View all <i class="fa fa-arrow-right"/>
+                                    </button>
+                                </div>
+                                <div class="wd-workflow__stages">
+                                    <button t-on-click="() => this.viewUsedPartReceptions([['state', '=', 'draft']])">
+                                        <span class="wd-stage__value" t-esc="state.stats.used_part_receptions.draft"/>
+                                        <span class="wd-stage__label">Draft</span>
+                                    </button>
+                                    <button t-on-click="() => this.viewUsedPartReceptions([['state', '=', 'pending']])">
+                                        <span class="wd-stage__value wd-text-blue" t-esc="state.stats.used_part_receptions.pending"/>
+                                        <span class="wd-stage__label">Approval</span>
+                                    </button>
+                                    <button t-on-click="() => this.viewUsedPartReceptions([['state', '=', 'approved']])">
+                                        <span class="wd-stage__value wd-text-amber" t-esc="state.stats.used_part_receptions.approved"/>
+                                        <span class="wd-stage__label">To Confirm</span>
+                                    </button>
+                                    <button t-on-click="() => this.viewUsedPartReceptions([['state', '=', 'confirmed'], ['date', '=', todayStr]])">
+                                        <span class="wd-stage__value wd-text-green" t-esc="state.stats.used_part_receptions.confirmed_today"/>
+                                        <span class="wd-stage__label">Done Today</span>
+                                    </button>
+                                </div>
+                            </article>
+
+                            <article class="wd-workflow">
+                                <div class="wd-workflow__head">
+                                    <span class="wd-workflow__icon wd-workflow__icon--violet">
+                                        <i class="fa fa-sign-out"/>
+                                    </span>
+                                    <div>
+                                        <h3>Part Issuance</h3>
+                                        <p>Used parts leaving the store for disposal or transfer</p>
+                                    </div>
+                                    <button class="wd-link"
+                                            t-on-click="() => this.viewUsedPartIssues()">
+                                        View all <i class="fa fa-arrow-right"/>
+                                    </button>
+                                </div>
+                                <div class="wd-workflow__stages">
+                                    <button t-on-click="() => this.viewUsedPartIssues([['state', '=', 'draft']])">
+                                        <span class="wd-stage__value" t-esc="state.stats.used_part_issues.draft"/>
+                                        <span class="wd-stage__label">Draft</span>
+                                    </button>
+                                    <button t-on-click="() => this.viewUsedPartIssues([['state', '=', 'pending']])">
+                                        <span class="wd-stage__value wd-text-blue" t-esc="state.stats.used_part_issues.pending"/>
+                                        <span class="wd-stage__label">Approval</span>
+                                    </button>
+                                    <button t-on-click="() => this.viewUsedPartIssues([['state', '=', 'approved']])">
+                                        <span class="wd-stage__value wd-text-amber" t-esc="state.stats.used_part_issues.approved"/>
+                                        <span class="wd-stage__label">To Confirm</span>
+                                    </button>
+                                    <button t-on-click="() => this.viewUsedPartIssues([['state', '=', 'confirmed'], ['date', '=', todayStr]])">
+                                        <span class="wd-stage__value wd-text-green" t-esc="state.stats.used_part_issues.confirmed_today"/>
+                                        <span class="wd-stage__label">Done Today</span>
+                                    </button>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- ── Technicians ────────────────────────────────── -->
+                    <section class="wd-panel wd-section">
+                        <div class="wd-panel__head">
+                            <div>
+                                <h2 class="wd-panel__title">Live Technician Status</h2>
+                                <p class="wd-panel__subtitle">
+                                    <t t-esc="state.stats.technician_count"/> active technicians ·
+                                    today's accumulated time
+                                </p>
+                            </div>
+                            <div class="wd-panel__badges">
+                                <span class="wd-chip wd-chip--green">
+                                    <span class="wd-dot wd-dot--green"/>
+                                    <t t-esc="state.stats.working_count"/> Working
+                                </span>
+                                <span class="wd-chip wd-chip--amber">
+                                    <span class="wd-dot wd-dot--amber"/>
+                                    <t t-esc="state.stats.idle_count"/> Idle
+                                </span>
+                                <button class="wd-btn wd-btn--compact" t-on-click="viewTechnicians">
+                                    <i class="fa fa-address-book-o"/>
+                                    <span>Directory</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div t-if="!hasTechnicians" class="wd-empty">
+                            <i class="fa fa-users"/>
+                            <p class="wd-empty__title">No active technicians yet</p>
+                            <p class="wd-empty__text">
+                                Technician activity appears here once technicians are assigned to a
+                                section and start logging time.
+                            </p>
+                            <button class="wd-btn wd-btn--ghost" t-on-click="viewTechnicians">
+                                <i class="fa fa-address-book-o"/>
+                                <span>View Technician Directory</span>
+                            </button>
+                        </div>
+
+                        <t t-else="">
+                            <t t-foreach="state.stats.sections" t-as="section" t-key="section.name">
+                                <div class="wd-sectiongroup">
+                                    <div class="wd-sectiongroup__head">
+                                        <h3 class="wd-sectiongroup__title" t-esc="section.name"/>
+                                        <span t-attf-class="wd-mini-chip wd-mini-chip--{{ utilisationTone(section.section_utilisation) }}">
+                                            <t t-esc="formatPercent(section.section_utilisation)"/> utilised
+                                        </span>
+                                        <span class="wd-mini-chip wd-mini-chip--green">
+                                            <t t-esc="section.working_count"/> working
+                                        </span>
+                                        <span class="wd-mini-chip wd-mini-chip--amber">
+                                            <t t-esc="section.idle_count"/> idle
+                                        </span>
+                                        <span class="wd-sectiongroup__rule"/>
+                                    </div>
+
+                                    <div class="wd-tech-grid">
+                                        <t t-foreach="section.technicians" t-as="tech" t-key="tech.id">
+                                            <div t-attf-class="wd-tech {{ tech.is_on_leave ? 'wd-tech--leave' : (tech.is_idle ? 'wd-tech--idle' : 'wd-tech--working') }}">
+                                                    <div class="wd-tech__head">
+                                                        <span class="wd-avatar" t-esc="initials(tech.name)"/>
+                                                        <div class="wd-tech__ident">
+                                                            <span class="wd-tech__name"
+                                                                  t-esc="tech.name"
+                                                                  t-att-title="tech.name"/>
+                                                            <span class="wd-tech__meta">
+                                                                <t t-esc="tech.completed_tasks"/> tasks done today
+                                                            </span>
+                                                        </div>
+                                                        <span t-if="tech.is_on_leave" class="wd-status wd-status--warning">On Leave</span>
+                                                        <span t-elif="tech.is_idle" class="wd-status wd-status--idle">Idle</span>
+                                                        <span t-else="" class="wd-status wd-status--working">Working</span>
+                                                    </div>
+
+                                                    <div class="wd-tech__progress-head">
+                                                        <span>Utilisation</span>
+                                                        <strong t-esc="formatPercent(techUtilisation(tech))"/>
+                                                    </div>
+                                                    <div class="wd-bar wd-bar--sm">
+                                                        <div class="wd-bar__fill wd-bar__fill--green"
+                                                             t-attf-style="width: {{ techUtilisation(tech) }}%"/>
+                                                    </div>
+
+                                                    <div class="wd-tech__times">
+                                                        <div>
+                                                            <span class="wd-tech__timelabel">Task</span>
+                                                            <span class="wd-tech__timeval wd-text-green"
+                                                                  t-esc="formatHours(tech.task_time)"/>
+                                                        </div>
+                                                        <div class="text-end">
+                                                            <span class="wd-tech__timelabel">Idle</span>
+                                                            <span class="wd-tech__timeval wd-text-amber"
+                                                                  t-esc="formatHours(tech.idle_time)"/>
+                                                        </div>
+                                                    </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </t>
+                    </section>
+                </t>
+
+            </div>
+        </div>
+    </t>
+</templates>

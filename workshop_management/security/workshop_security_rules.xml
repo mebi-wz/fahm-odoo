@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Record rules are intentionally NOT marked noupdate so that corrections
+        to a domain are applied when the module is upgraded.
+    -->
+    <data>
+        <!-- ==================== Multi-Company Rules ==================== -->
+        <record id="workshop_order_comp_rule" model="ir.rule">
+            <field name="name">Workshop Order: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_order"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_job_request_company_rule" model="ir.rule">
+            <field name="name">Workshop Job Request: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_job_request"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_estimation_company_rule" model="ir.rule">
+            <field name="name">Workshop Estimation: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_estimation"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_vehicle_comp_rule" model="ir.rule">
+            <field name="name">Workshop Vehicle: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_vehicle"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrcv_header_comp_rule" model="ir.rule">
+            <field name="name">MRCV Header: Multi-Company</field>
+            <field name="model_id" ref="model_mrcv_header"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="mrv_header_comp_rule" model="ir.rule">
+            <field name="name">MRV Header: Multi-Company</field>
+            <field name="model_id" ref="model_mrv_header"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_task_comp_rule" model="ir.rule">
+            <field name="name">Workshop Task: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_task"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_section_comp_rule" model="ir.rule">
+            <field name="name">Workshop Section: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_section"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_accessory_comp_rule" model="ir.rule">
+            <field name="name">Workshop Accessory: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_accessory"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_technician_comp_rule" model="ir.rule">
+            <field name="name">Workshop Technician: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_technician"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_used_part_receive_comp_rule" model="ir.rule">
+            <field name="name">Used Part Reception: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_used_part_receive"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_used_part_issue_comp_rule" model="ir.rule">
+            <field name="name">Used Part Issuance: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_used_part_issue"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_duty_log_comp_rule" model="ir.rule">
+            <field name="name">Duty Log: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_duty_log"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_vehicle_category_comp_rule" model="ir.rule">
+            <field name="name">Vehicle Category: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_vehicle_category"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_vehicle_make_comp_rule" model="ir.rule">
+            <field name="name">Vehicle Make: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_vehicle_make"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_model_comp_rule" model="ir.rule">
+            <field name="name">Vehicle Model: Multi-Company</field>
+            <field name="model_id" ref="model_workshop_model"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- ==================== Multi-Branch Rules ==================== -->
+        <record id="workshop_order_branch_rule" model="ir.rule">
+            <field name="name">Workshop Order: Branch Security</field>
+            <field name="model_id" ref="model_workshop_order"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_job_request_branch_rule" model="ir.rule">
+            <field name="name">Workshop Job Request: Multi-Branch</field>
+            <field name="model_id" ref="model_workshop_job_request"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_estimation_branch_rule" model="ir.rule">
+            <field name="name">Workshop Estimation: Multi-Branch</field>
+            <field name="model_id" ref="model_workshop_estimation"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_vehicle_branch_rule" model="ir.rule">
+            <field name="name">Workshop Vehicle: Branch Security</field>
+            <field name="model_id" ref="model_workshop_vehicle"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="mrcv_header_branch_rule" model="ir.rule">
+            <field name="name">MRCV Header: Branch Security</field>
+            <field name="model_id" ref="model_mrcv_header"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('requester_branch_id', '=', False), ('requester_branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="mrv_header_branch_rule" model="ir.rule">
+            <field name="name">MRV Header: Branch Security</field>
+            <field name="model_id" ref="model_mrv_header"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('requester_branch_id', '=', False), ('requester_branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_task_branch_rule" model="ir.rule">
+            <field name="name">Workshop Task: Branch Security</field>
+            <field name="model_id" ref="model_workshop_task"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_section_branch_rule" model="ir.rule">
+            <field name="name">Workshop Section: Branch Security</field>
+            <field name="model_id" ref="model_workshop_section"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_accessory_branch_rule" model="ir.rule">
+            <field name="name">Workshop Accessory: Branch Security</field>
+            <field name="model_id" ref="model_workshop_accessory"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_technician_branch_rule" model="ir.rule">
+            <field name="name">Workshop Technician: Branch Security</field>
+            <field name="model_id" ref="model_workshop_technician"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_duty_log_branch_rule" model="ir.rule">
+            <field name="name">Duty Log: Branch Security</field>
+            <field name="model_id" ref="model_workshop_duty_log"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_used_part_store_branch_rule" model="ir.rule">
+            <field name="name">Used Part Store: Branch Security</field>
+            <field name="model_id" ref="model_workshop_used_part_store"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_used_part_branch_rule" model="ir.rule">
+            <field name="name">Used Part: Branch Security</field>
+            <field name="model_id" ref="model_workshop_used_part"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_used_part_receive_branch_rule" model="ir.rule">
+            <field name="name">Used Part Reception: Branch Security</field>
+            <field name="model_id" ref="model_workshop_used_part_receive"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <record id="workshop_used_part_issue_branch_rule" model="ir.rule">
+            <field name="name">Used Part Issuance: Branch Security</field>
+            <field name="model_id" ref="model_workshop_used_part_issue"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('branch_id', '=', False), ('branch_id', 'in', user.allowed_branch_ids.ids)]</field>
+        </record>
+
+        <!-- ==================== Group Rules on Workshop Order ==================== -->
+        <!--
+            Group rules are OR'ed together and AND'ed with the global rules above,
+            so each one only ever widens visibility within the user's own branches.
+        -->
+        <record id="workshop_order_section_lead_rule" model="ir.rule">
+            <field name="name">Workshop Order: Section Lead</field>
+            <field name="model_id" ref="model_workshop_order"/>
+            <field name="groups" eval="[(4, ref('workshop_management.group_workshop_section_manager'))]"/>
+            <field name="domain_force">['|', ('status', 'in', ('created', 'inspector', 'image_taken', 'pms_checked')), ('task_ids.workshop_section_id.manager_id', '=', user.id)]</field>
+        </record>
+
+        <record id="workshop_order_manager_rule" model="ir.rule">
+            <field name="name">Workshop Order: Manager</field>
+            <field name="model_id" ref="model_workshop_order"/>
+            <field name="groups" eval="[(4, ref('workshop_management.group_workshop_manager')), (4, ref('workshop_management.group_workshop_tech_manager'))]"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_order_finance_rule" model="ir.rule">
+            <field name="name">Workshop Order: Finance - Quick Jobs Only</field>
+            <field name="model_id" ref="model_workshop_order"/>
+            <field name="groups" eval="[(4, ref('workshop_management.group_workshop_finance'))]"/>
+            <field name="domain_force">[('is_quick_job', '=', True)]</field>
+        </record>
+
+        <record id="workshop_task_manager_rule" model="ir.rule">
+            <field name="name">Workshop Task: Manager Security</field>
+            <field name="model_id" ref="model_workshop_task"/>
+            <field name="groups" eval="[(4, ref('workshop_management.group_workshop_manager')), (4, ref('workshop_management.group_workshop_tech_manager'))]"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="workshop_task_section_lead_rule" model="ir.rule">
+            <field name="name">Workshop Task: Section Lead Security</field>
+            <field name="model_id" ref="model_workshop_task"/>
+            <field name="groups" eval="[(4, ref('workshop_management.group_workshop_section_manager'))]"/>
+            <field name="domain_force">['|', '|', ('workshop_section_id.manager_id', '=', user.id), ('technician_id.user_id', '=', user.id), ('technician_id', '=', False)]</field>
+        </record>
+
+        <record id="workshop_task_mechanic_rule" model="ir.rule">
+            <field name="name">Workshop Task: Mechanic Security</field>
+            <field name="model_id" ref="model_workshop_task"/>
+            <field name="groups" eval="[(4, ref('workshop_management.group_workshop_mechanic'))]"/>
+            <field name="domain_force">['|', '|', '|', ('technician_id', '=', False), ('technician_id.user_id', '=', user.id), ('workshop_section_id.manager_id', '=', user.id), '&amp;', ('technician_id', '=', False), ('workshop_section_id.technician_ids.user_id', '=', user.id)]</field>
+        </record>
+    </data>
+</odoo>

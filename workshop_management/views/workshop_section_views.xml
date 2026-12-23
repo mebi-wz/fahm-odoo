@@ -1,0 +1,56 @@
+<odoo>
+    <!-- Workshop Section Views -->
+    <record id="view_workshop_section_tree" model="ir.ui.view">
+        <field name="name">workshop.section.tree</field>
+        <field name="model">workshop.section</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="department_id"/>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="manager_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_workshop_section_form" model="ir.ui.view">
+        <field name="name">workshop.section.form</field>
+        <field name="model">workshop.section</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_fetch_technicians" 
+                            type="object" 
+                            string="Fetch Technicians" 
+                            class="oe_highlight" 
+                            icon="fa-refresh"
+                            help="Automatically pull matching employees from HR into this section's technicians list."/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="department_id" required="1"/>
+                            <field name="name"/>
+                            <field name="branch_id"/>
+                        </group>
+                        <group>
+                            <field name="manager_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Technicians">
+                            <field name="technician_ids" context="{'default_branch_id': branch_id, 'default_department_id': department_id}">
+                                <list editable="bottom">
+                                    <field name="employee_id"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

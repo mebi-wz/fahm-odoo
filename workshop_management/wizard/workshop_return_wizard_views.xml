@@ -1,0 +1,26 @@
+<odoo>
+    <record id="view_workshop_return_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.return.wizard.form</field>
+        <field name="model">workshop.return.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Return to Technical Manager">
+                <sheet>
+                    <group>
+                        <field name="reason" placeholder="Explain why the job is being returned (e.g., failed inspection, more work needed)..." class="oe_inline"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" string="⚠️ Return Job" type="object" class="btn-danger" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_return_wizard" model="ir.actions.act_window">
+        <field name="name">Return to Technical Manager</field>
+        <field name="res_model">workshop.return.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

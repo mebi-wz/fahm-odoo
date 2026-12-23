@@ -1,0 +1,36 @@
+<odoo>
+<!-- Workshop Accessory Tree View -->
+<record id="view_workshop_accessory_tree" model="ir.ui.view">
+    <field name="name">workshop.accessory.tree</field>
+    <field name="model">workshop.accessory</field>
+    <field name="arch" type="xml">
+        <list>
+            <field name="name"/>
+            <field name="accessory_type"/>
+            <field name="categories"/>
+            <field name="company_id"/>
+            <field name="branch_id"/>
+        </list>
+    </field>
+</record>
+
+<!-- Workshop Accessory Form View -->
+<record id="view_workshop_accessory_form" model="ir.ui.view">
+    <field name="name">workshop.accessory.form</field>
+    <field name="model">workshop.accessory</field>
+    <field name="arch" type="xml">
+        <form>
+            <sheet>
+                <group>
+                    <field name="name"/>
+                    <field name="accessory_type"/>
+                    <field name="categories"/>
+                    <field name="company_id"/>
+                    <field name="branch_id"/>
+                </group>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+</odoo>

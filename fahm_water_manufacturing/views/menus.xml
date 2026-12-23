@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Top-level groups of the Manufacturing app (next to Operations) -->
+    <menuitem id="menu_fahm_materials_root"
+              name="Materials"
+              parent="mrp.menu_mrp_root"
+              sequence="11"/>
+    <menuitem id="menu_fahm_finished_goods_root"
+              name="Finished Goods"
+              parent="mrp.menu_mrp_root"
+              sequence="12"/>
+
     <!-- Operations -->
     <menuitem id="menu_fahm_water_production"
               name="Water Production"
@@ -10,28 +20,28 @@
               name="Bottle Blowing"
               parent="mrp.menu_mrp_manufacturing"
               action="action_fahm_bottle_blowing"
-              sequence="5"/>
+              sequence="6"/>
     <menuitem id="menu_fahm_material_request"
               name="Material Requests"
-              parent="mrp.menu_mrp_manufacturing"
+              parent="menu_fahm_materials_root"
               action="action_fahm_material_request"
-              sequence="6"/>
+              sequence="1"/>
     <menuitem id="menu_fahm_material_request_to_approve"
               name="Requests to Approve"
-              parent="mrp.menu_mrp_manufacturing"
+              parent="menu_fahm_materials_root"
               action="action_fahm_material_request_to_approve"
               groups="fahm_water_manufacturing.group_water_manager"
-              sequence="7"/>
+              sequence="2"/>
     <menuitem id="menu_fahm_fg_release"
               name="Finished Goods Release"
-              parent="mrp.menu_mrp_manufacturing"
+              parent="menu_fahm_finished_goods_root"
               action="action_fahm_fg_release"
-              sequence="8"/>
+              sequence="1"/>
     <menuitem id="menu_fahm_fg_handover"
               name="Finished Goods Handovers"
-              parent="mrp.menu_mrp_manufacturing"
+              parent="menu_fahm_finished_goods_root"
               action="action_fahm_fg_handover"
-              sequence="9"/>
+              sequence="2"/>
     <menuitem id="menu_fahm_fg_handover_to_receive"
               name="Finished Goods to Receive"
               parent="stock.menu_stock_warehouse_mgmt"
@@ -42,17 +52,17 @@
               name="Line Downtime"
               parent="mrp.menu_mrp_manufacturing"
               action="action_fahm_production_downtime"
-              sequence="9"/>
+              sequence="8"/>
     <menuitem id="menu_fahm_treated_water_stock"
               name="Treated Water Stock"
-              parent="mrp.menu_mrp_manufacturing"
+              parent="menu_fahm_materials_root"
               action="action_fahm_treated_water_stock"
-              sequence="7"/>
+              sequence="3"/>
     <menuitem id="menu_fahm_water_treatment"
               name="Water Treatment"
               parent="mrp.menu_mrp_manufacturing"
               action="action_fahm_water_treatment"
-              sequence="8"/>
+              sequence="7"/>
 
     <!-- Store: materials to issue (Inventory > Operations) -->
     <menuitem id="menu_fahm_material_request_to_issue"

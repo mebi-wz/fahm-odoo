@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- MRCV Approval Flow -->
+        <record id="approval_flow_mrcv" model="approval.flow">
+            <field name="name">MRCV Approval Flow</field>
+            <field name="request_type">MRCV</field>
+            <field name="request_model_id" ref="workshop_management.model_mrcv_header"/>
+        </record>
+
+        <!-- MRCV Steps -->
+        <record id="step_mrcv_initiator" model="approval.step">
+            <field name="name">Initiator</field>
+            <field name="sequence">1</field>
+            <field name="flow_id" ref="approval_flow_mrcv"/>
+            <field name="is_initiator">True</field>
+
+        </record>
+
+        <record id="step_mrcv_section_manager" model="approval.step">
+            <field name="name">Section Manager</field>
+            <field name="sequence">2</field>
+            <field name="flow_id" ref="approval_flow_mrcv"/>
+            <field name="role_id" ref="workshop_management.group_workshop_section_manager"/>
+        </record>
+
+        <record id="step_mrcv_tech_manager" model="approval.step">
+            <field name="name">Technical Manager</field>
+            <field name="sequence">3</field>
+            <field name="flow_id" ref="approval_flow_mrcv"/>
+            <field name="role_id" ref="workshop_management.group_workshop_tech_manager"/>
+        </record>
+
+        <record id="step_mrcv_general_manager" model="approval.step">
+            <field name="name">General Manager</field>
+            <field name="sequence">4</field>
+            <field name="flow_id" ref="approval_flow_mrcv"/>
+            <field name="role_id" ref="workshop_management.group_workshop_general_manager"/>
+        </record>
+
+        <record id="step_mrcv_final" model="approval.step">
+            <field name="name">Final Approval</field>
+            <field name="sequence">5</field>
+            <field name="flow_id" ref="approval_flow_mrcv"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <!-- MRCV Actions -->
+        <record id="action_mrcv_init_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_initiator"/>
+            <field name="action_id" ref="approval_central.approval_action_auto_initiate"/>
+            <field name="next_step_id" ref="step_mrcv_section_manager"/>
+        </record>
+
+        <record id="action_mrcv_sm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_section_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrcv_tech_manager"/>
+        </record>
+
+        <record id="action_mrcv_tm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_tech_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrcv_general_manager"/>
+        </record>
+
+        <record id="action_mrcv_gm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_general_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrcv_final"/>
+        </record>
+
+        <!-- MRV Approval Flow (Same as MRCV) -->
+        <record id="approval_flow_mrv" model="approval.flow">
+            <field name="name">MRV Approval Flow</field>
+            <field name="request_type">MRV</field>
+            <field name="request_model_id" ref="workshop_management.model_mrv_header"/>
+        </record>
+
+        <record id="step_mrv_initiator" model="approval.step">
+            <field name="name">Initiator</field>
+            <field name="sequence">1</field>
+            <field name="flow_id" ref="approval_flow_mrv"/>
+            <field name="is_initiator">True</field>
+        </record>
+
+        <record id="step_mrv_section_manager" model="approval.step">
+            <field name="name">Section Manager</field>
+            <field name="sequence">2</field>
+            <field name="flow_id" ref="approval_flow_mrv"/>
+            <field name="role_id" ref="workshop_management.group_workshop_section_manager"/>
+        </record>
+
+        <record id="step_mrv_tech_manager" model="approval.step">
+            <field name="name">Technical Manager</field>
+            <field name="sequence">3</field>
+            <field name="flow_id" ref="approval_flow_mrv"/>
+            <field name="role_id" ref="workshop_management.group_workshop_tech_manager"/>
+        </record>
+
+        <record id="step_mrv_general_manager" model="approval.step">
+            <field name="name">General Manager</field>
+            <field name="sequence">4</field>
+            <field name="flow_id" ref="approval_flow_mrv"/>
+            <field name="role_id" ref="workshop_management.group_workshop_general_manager"/>
+        </record>
+
+        <record id="step_mrv_final" model="approval.step">
+            <field name="name">Final Approval</field>
+            <field name="sequence">5</field>
+            <field name="flow_id" ref="approval_flow_mrv"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <!-- MRV Actions -->
+        <record id="action_mrv_init_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_initiator"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrv_section_manager"/>
+        </record>
+
+        <record id="action_mrv_sm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_section_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrv_tech_manager"/>
+        </record>
+
+        <record id="action_mrv_tm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_tech_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrv_general_manager"/>
+        </record>
+
+        <record id="action_mrv_gm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_general_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_mrv_final"/>
+        </record>
+
+        <!-- Job Request Approval Flow -->
+        <record id="approval_flow_job_request" model="approval.flow">
+            <field name="name">Job Request Approval Flow</field>
+            <field name="request_type">Job Request</field>
+            <field name="request_model_id" ref="workshop_management.model_workshop_job_request"/>
+        </record>
+
+        <record id="step_jr_initiator" model="approval.step">
+            <field name="name">Initiator</field>
+            <field name="sequence">1</field>
+            <field name="flow_id" ref="approval_flow_job_request"/>
+            <field name="is_initiator">True</field>
+        </record>
+
+        <record id="step_jr_general_manager" model="approval.step">
+            <field name="name">General Manager</field>
+            <field name="sequence">2</field>
+            <field name="flow_id" ref="approval_flow_job_request"/>
+            <field name="role_id" ref="workshop_management.group_workshop_general_manager"/>
+        </record>
+
+        <record id="step_jr_final" model="approval.step">
+            <field name="name">Final Approval</field>
+            <field name="sequence">3</field>
+            <field name="flow_id" ref="approval_flow_job_request"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <!-- Job Request Actions -->
+        <record id="action_jr_init_approve" model="approval.step.action">
+            <field name="step_id" ref="step_jr_initiator"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_jr_general_manager"/>
+        </record>
+
+        <record id="action_jr_gm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_jr_general_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_jr_final"/>
+        </record>
+
+        <!-- Outsource Request Approval Flow -->
+        <record id="approval_flow_outsource_request" model="approval.flow">
+            <field name="name">Outsource Request Approval Flow</field>
+            <field name="request_type">Outsource Request</field>
+            <field name="request_model_id" ref="workshop_management.model_workshop_outsource_request"/>
+        </record>
+
+        <record id="step_outsource_initiator" model="approval.step">
+            <field name="name">Initiator</field>
+            <field name="sequence">1</field>
+            <field name="flow_id" ref="approval_flow_outsource_request"/>
+            <field name="is_initiator">True</field>
+        </record>
+
+        <record id="step_outsource_section_manager" model="approval.step">
+            <field name="name">Section Manager</field>
+            <field name="sequence">2</field>
+            <field name="flow_id" ref="approval_flow_outsource_request"/>
+            <field name="role_id" ref="workshop_management.group_workshop_section_manager"/>
+        </record>
+
+        <record id="step_outsource_tech_manager" model="approval.step">
+            <field name="name">Technical Manager</field>
+            <field name="sequence">3</field>
+            <field name="flow_id" ref="approval_flow_outsource_request"/>
+            <field name="role_id" ref="workshop_management.group_workshop_tech_manager"/>
+        </record>
+
+        <record id="step_outsource_final" model="approval.step">
+            <field name="name">Final Approval</field>
+            <field name="sequence">4</field>
+            <field name="flow_id" ref="approval_flow_outsource_request"/>
+            <field name="is_final">True</field>
+        </record>
+
+        <!-- Outsource Request Actions -->
+        <record id="action_outsource_init_approve" model="approval.step.action">
+            <field name="step_id" ref="step_outsource_initiator"/>
+            <field name="action_id" ref="approval_central.approval_action_auto_initiate"/>
+            <field name="next_step_id" ref="step_outsource_section_manager"/>
+        </record>
+
+        <record id="action_outsource_sm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_outsource_section_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_outsource_tech_manager"/>
+        </record>
+
+        <record id="action_outsource_tm_approve" model="approval.step.action">
+            <field name="step_id" ref="step_outsource_tech_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_approve"/>
+            <field name="next_step_id" ref="step_outsource_final"/>
+        </record>
+
+        <record id="action_outsource_sm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_outsource_section_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+            <field name="next_step_id" ref="step_outsource_final"/>
+        </record>
+
+        <record id="action_outsource_tm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_outsource_tech_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+            <field name="next_step_id" ref="step_outsource_final"/>
+        </record>
+
+        <!-- Reject Actions for all non-final, non-initiator steps (Optional but good practice) -->
+        <!-- MRCV Rejects -->
+        <record id="action_mrcv_sm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_section_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+            <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+        <record id="action_mrcv_tm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_tech_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+            <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+        <record id="action_mrcv_gm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_mrcv_general_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+             <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+
+        <!-- MRV Rejects -->
+        <record id="action_mrv_sm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_section_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+             <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+        <record id="action_mrv_tm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_tech_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+             <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+        <record id="action_mrv_gm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_mrv_general_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+             <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+
+        <!-- Job Request Rejects -->
+        <record id="action_jr_gm_reject" model="approval.step.action">
+            <field name="step_id" ref="step_jr_general_manager"/>
+            <field name="action_id" ref="approval_central.approval_action_reject"/>
+             <field name="next_step_id" ref="step_jr_final"/>
+
+        </record>
+    </data>
+</odoo>
