@@ -1,6 +1,6 @@
 {
     "name": "Maintenance",
-    "version": "19.0.2.2.1",
+    "version": "19.0.2.2.2",
     "category": "Operations/Maintenance",
     "summary": "Maintenance of the company's own machines and vehicles: orders, tasks, spare parts, preventive schedules",
     "description": """

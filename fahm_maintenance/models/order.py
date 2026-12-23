@@ -67,8 +67,8 @@ class MaintOrder(models.Model):
     pm_line_ids = fields.Many2many(
         "fahm.maint.pm.interval", compute="_compute_pm_chart", string="To Do at this Service Point")
     task_count = fields.Integer(compute="_compute_totals")
-    planned_hours = fields.Float(compute="_compute_totals", string="Planned Hours")
-    hours_spent = fields.Float(compute="_compute_totals", string="Hours Spent")
+    planned_hours = fields.Float(compute="_compute_hours", store=True, string="Planned Hours")
+    hours_spent = fields.Float(compute="_compute_hours", store=True, string="Hours Spent")
     parts_cost = fields.Monetary(
         compute="_compute_parts_cost", store=True, string="Parts Cost", currency_field="currency_id",
         help="Cost of the materials issued and not returned: it is an expense once the order is completed.")
@@ -119,13 +119,16 @@ class MaintOrder(models.Model):
         for order in self:
             order.parts_cost = sum(order.part_ids.mapped("net_cost"))
 
-    @api.depends("task_ids.state", "task_ids.planned_hours", "task_ids.hours_spent",
-                 "request_ids.state")
+    @api.depends("task_ids.planned_hours", "task_ids.hours_spent")
+    def _compute_hours(self):
+        for order in self:
+            order.planned_hours = sum(order.task_ids.mapped("planned_hours"))
+            order.hours_spent = sum(order.task_ids.mapped("hours_spent"))
+
+    @api.depends("task_ids.state", "request_ids.state")
     def _compute_totals(self):
         for order in self:
             order.task_count = len(order.task_ids)
-            order.planned_hours = sum(order.task_ids.mapped("planned_hours"))
-            order.hours_spent = sum(order.task_ids.mapped("hours_spent"))
             order.all_tasks_done = all(t.state == "done" for t in order.task_ids)
             order.request_count = len(order.request_ids)
             order.requests_pending = any(r.state in ("draft", "requested", "picking") for r in order.request_ids)
