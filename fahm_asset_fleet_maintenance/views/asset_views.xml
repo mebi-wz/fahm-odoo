@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_asset_form_inherit_fleet_maintenance" model="ir.ui.view">
+        <field name="name">am.asset.form.inherit.fleet.maintenance</field>
+        <field name="model">am.asset</field>
+        <field name="inherit_id" ref="asset_management.view_asset_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_sync_asset_links"
+                        string="Sync to Fleet / Maintenance"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'open' or (not is_vehicle and not is_machine) or (is_vehicle and fleet_vehicle_id) or (is_machine and maintenance_equipment_id)"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_fleet_vehicle"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-car"
+                        invisible="not fleet_vehicle_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Fleet</span>
+                        <span class="o_stat_text">Vehicle</span>
+                    </div>
+                </button>
+                <button name="action_view_maintenance_equipment"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-cogs"
+                        invisible="not maintenance_equipment_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Maintenance</span>
+                        <span class="o_stat_text">Machine</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//field[@name='is_vehicle']" position="after">
+                <field name="is_machine" widget="boolean_toggle" readonly="state != 'draft'"/>
+                <field name="fleet_vehicle_id" invisible="1"/>
+                <field name="maintenance_equipment_id" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//page[@name='vehicle_info']" position="after">
+                <page string="Machine Details" name="machine_info" invisible="not is_machine">
+                    <field name="machine_id" nolabel="1"
+                           readonly="state != 'draft'"
+                           context="{'default_branch_id': branch_id, 'default_company_id': company_id}">
+                        <form>
+                            <sheet>
+                                <group>
+                                    <group>
+                                        <field name="machine_type_id" required="1"/>
+                                        <field name="manufacturer"/>
+                                        <field name="model_name"/>
+                                        <field name="workcenter_id"/>
+                                        <field name="branch_id" invisible="1"/>
+                                        <field name="company_id" invisible="1"/>
+                                    </group>
+                                    <group>
+                                        <field name="power_kw"/>
+                                        <field name="rated_capacity"/>
+                                        <field name="warranty_date"/>
+                                        <field name="maintenance_team_id"/>
+                                        <field name="technician_user_id"/>
+                                    </group>
+                                </group>
+                                <group string="Technical Notes">
+                                    <field name="notes" nolabel="1"/>
+                                </group>
+                            </sheet>
+                        </form>
+                        <list>
+                            <field name="machine_type_id"/>
+                            <field name="manufacturer"/>
+                            <field name="model_name"/>
+                            <field name="workcenter_id"/>
+                            <field name="power_kw"/>
+                            <field name="rated_capacity"/>
+                            <field name="warranty_date"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_asset_list_inherit_fleet_maintenance" model="ir.ui.view">
+        <field name="name">am.asset.list.inherit.fleet.maintenance</field>
+        <field name="model">am.asset</field>
+        <field name="inherit_id" ref="asset_management.view_asset_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='status_id']" position="after">
+                <field name="is_vehicle" optional="hide"/>
+                <field name="is_machine" optional="hide"/>
+                <field name="fleet_vehicle_id" optional="hide"/>
+                <field name="maintenance_equipment_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_asset_search_inherit_fleet_maintenance" model="ir.ui.view">
+        <field name="name">am.asset.search.inherit.fleet.maintenance</field>
+        <field name="model">am.asset</field>
+        <field name="inherit_id" ref="asset_management.view_asset_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='vehicles']" position="after">
+                <filter string="Machines" name="machines" domain="[('is_machine', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

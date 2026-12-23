@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Machine Type List & Form -->
+    <record id="view_asset_machine_type_list" model="ir.ui.view">
+        <field name="name">am.asset.machine_type.list</field>
+        <field name="model">am.asset.machine_type</field>
+        <field name="arch" type="xml">
+            <list string="Machine Types" editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="equipment_category_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_asset_machine_type_form" model="ir.ui.view">
+        <field name="name">am.asset.machine_type.form</field>
+        <field name="model">am.asset.machine_type</field>
+        <field name="arch" type="xml">
+            <form string="Machine Type">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="equipment_category_id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Machine List (Single-Source: created via Asset Registration) -->
+    <record id="view_asset_machine_list" model="ir.ui.view">
+        <field name="name">am.asset.machine.list</field>
+        <field name="model">am.asset.machine</field>
+        <field name="arch" type="xml">
+            <list string="Asset Machines" create="0">
+                <header>
+                    <button name="action_print_tag" string="Print Tag(s)" type="object" class="btn-secondary"/>
+                </header>
+                <field name="tag_number" string="Tag Number" decoration-bf="1"/>
+                <field name="asset_id" readonly="1"/>
+                <field name="machine_type_id"/>
+                <field name="manufacturer" optional="show"/>
+                <field name="model_name" optional="show"/>
+                <field name="serial_number" optional="show"/>
+                <field name="workcenter_id" string="Production Line" optional="show"/>
+                <field name="power_kw" optional="hide"/>
+                <field name="rated_capacity" optional="hide"/>
+                <field name="warranty_date" optional="show"/>
+                <field name="maintenance_equipment_id" string="Maintenance Machine" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Machine Form -->
+    <record id="view_asset_machine_form" model="ir.ui.view">
+        <field name="name">am.asset.machine.form</field>
+        <field name="model">am.asset.machine</field>
+        <field name="arch" type="xml">
+            <form string="Asset Machine" create="0">
+                <header>
+                    <button name="action_print_tag" string="Print Tag" type="object" class="btn-secondary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_source_asset" type="object" class="oe_stat_button" icon="fa-cube">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Source</span>
+                                <span class="o_stat_text">Asset</span>
+                            </div>
+                        </button>
+                        <button name="action_open_maintenance_equipment" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Maintenance</span>
+                                <span class="o_stat_text">Machine</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Source Asset &amp; Classification">
+                            <field name="asset_id" readonly="1"/>
+                            <field name="tag_number" readonly="1"/>
+                            <field name="serial_number"/>
+                            <field name="machine_type_id"/>
+                            <field name="manufacturer"/>
+                            <field name="model_name"/>
+                        </group>
+                        <group string="Plant &amp; Maintenance">
+                            <field name="workcenter_id"/>
+                            <field name="power_kw"/>
+                            <field name="rated_capacity"/>
+                            <field name="warranty_date"/>
+                            <field name="maintenance_team_id"/>
+                            <field name="technician_user_id"/>
+                            <field name="branch_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Technical Notes">
+                        <field name="notes" nolabel="1" placeholder="Electrical, capacity, or installation notes..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Machine Kanban -->
+    <record id="view_asset_machine_kanban" model="ir.ui.view">
+        <field name="name">am.asset.machine.kanban</field>
+        <field name="model">am.asset.machine</field>
+        <field name="arch" type="xml">
+            <kanban create="false">
+                <field name="tag_number"/>
+                <field name="asset_id"/>
+                <field name="machine_type_id"/>
+                <field name="workcenter_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <strong class="fs-6"><field name="name"/></strong>
+                                <span class="badge text-bg-light border text-primary fw-bold" t-if="record.tag_number.raw_value">
+                                    <i class="fa fa-tag me-1" title="Tag Number"/> <field name="tag_number"/>
+                                </span>
+                            </div>
+                            <div class="text-muted"><strong>Type:</strong> <field name="machine_type_id"/></div>
+                            <div t-if="record.model_name.raw_value"><strong>Model:</strong> <field name="manufacturer"/> <field name="model_name"/></div>
+                            <div t-if="record.workcenter_id.raw_value"><strong>Line:</strong> <field name="workcenter_id"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_asset_machine_types" model="ir.actions.act_window">
+        <field name="name">Machine Types</field>
+        <field name="res_model">am.asset.machine_type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_asset_machines" model="ir.actions.act_window">
+        <field name="name">Asset Machines</field>
+        <field name="res_model">am.asset.machine</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'create': False}</field>
+    </record>
+</odoo>

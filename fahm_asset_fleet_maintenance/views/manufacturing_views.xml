@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Water Production Lines: Machines stat button + tab -->
+    <record id="mrp_workcenter_view_inherit_machines" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.inherit.machines</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_fahm_machines"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-cogs">
+                    <field name="fahm_machine_count" widget="statinfo" string="Machines"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Machines" name="fahm_machines">
+                    <field name="fahm_machine_ids" context="{'default_workcenter_id': id}">
+                        <list>
+                            <field name="asset_tag_number"/>
+                            <field name="name"/>
+                            <field name="category_id"/>
+                            <field name="model"/>
+                            <field name="serial_no"/>
+                            <field name="power_kw"/>
+                            <field name="rated_capacity"/>
+                            <field name="maintenance_open_count" string="Open Requests"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Line Downtime: link Machine & create Maintenance Request -->
+    <record id="view_fahm_production_downtime_form_inherit_machine" model="ir.ui.view">
+        <field name="name">fahm.production.downtime.form.inherit.machine</field>
+        <field name="model">fahm.production.downtime</field>
+        <field name="inherit_id" ref="fahm_water_manufacturing.view_fahm_production_downtime_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button name="action_create_maintenance_request"
+                        type="object"
+                        string="Create Maintenance Request"
+                        class="btn-secondary"
+                        invisible="not equipment_id or maintenance_request_id"/>
+            </xpath>
+            <xpath expr="//field[@name='line_id']" position="after">
+                <field name="equipment_id"/>
+                <field name="maintenance_request_id" invisible="not maintenance_request_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_fahm_production_downtime_list_inherit_machine" model="ir.ui.view">
+        <field name="name">fahm.production.downtime.list.inherit.machine</field>
+        <field name="model">fahm.production.downtime</field>
+        <field name="inherit_id" ref="fahm_water_manufacturing.view_fahm_production_downtime_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_id']" position="after">
+                <field name="equipment_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
