@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fahm_stock_summary_form" model="ir.ui.view">
+        <field name="name">fahm.stock.summary.form</field>
+        <field name="model">fahm.stock.summary</field>
+        <field name="arch" type="xml">
+            <form string="Stock Movement Summary">
+                <header>
+                    <button name="action_compute" type="object" string="Compute" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_print" type="object" string="Print"/>
+                    <button name="action_export_xlsx" type="object" string="Export to Excel"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group name="period">
+                            <field name="period" widget="radio" options="{'horizontal': true}"/>
+                            <label for="date_from" string="Period"/>
+                            <div class="o_row">
+                                <field name="date_from" readonly="period != 'custom'"/>
+                                <span>to</span>
+                                <field name="date_to" readonly="period != 'custom'"/>
+                            </div>
+                        </group>
+                        <group name="scope">
+                            <field name="warehouse_id" options="{'no_create': True}"/>
+                            <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="show_all"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list default_group_by="category_id" create="0" delete="0">
+                            <field name="category_id" column_invisible="1"/>
+                            <field name="product_id"/>
+                            <field name="uom_id"/>
+                            <field name="beginning" sum="Total"/>
+                            <field name="received" sum="Total"/>
+                            <field name="produced" sum="Total"/>
+                            <field name="issued_production" sum="Total"/>
+                            <field name="sold" sum="Total"/>
+                            <field name="reject" sum="Total"/>
+                            <field name="promotion" sum="Total"/>
+                            <field name="adjustment" sum="Total" optional="show"/>
+                            <field name="other" sum="Total" optional="hide"/>
+                            <field name="ending" sum="Total" decoration-bf="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fahm_stock_summary" model="ir.actions.act_window">
+        <field name="name">Stock Movement Summary</field>
+        <field name="res_model">fahm.stock.summary</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

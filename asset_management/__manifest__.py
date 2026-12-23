@@ -36,6 +36,7 @@ Asset Management System
         'views/asset_temporary_request_views.xml',
         'views/account_asset_views_inherit.xml',
         'views/asset_menus.xml',
+        'views/asset_machine_views.xml',
         'data/ir_sequence_data.xml',
         'reports/asset_handover_report.xml',
         'reports/asset_store_request_report.xml',

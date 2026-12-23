@@ -7,10 +7,19 @@ from odoo.tests.common import TransactionCase
 @tagged("post_install", "-at_install")
 class TestMaintenancePurchaseRequest(TransactionCase):
 
+    def _machine(self):
+        major = self.env["am.asset.category"].create({"name": "PR Test"})
+        branch = self.env["account.analytic.account"].search([], limit=1) or self.env["account.analytic.account"].create({
+            "name": "Main", "plan_id": self.env["account.analytic.plan"].create({"name": "Branches"}).id})
+        machine_type = self.env["am.asset.machine_type"].create({"name": "Press"})
+        return self.env["am.asset"].create({
+            "name": "PR-TEST-1", "major_category_id": major.id, "branch_id": branch.id, "is_machine": True,
+            "machine_id": [(0, 0, {"machine_type_id": machine_type.id})]})
+
     def test_purchase_request_for_missing_materials(self):
         warehouse = self.env["stock.warehouse"].search([("company_id", "=", self.env.company.id)], limit=1)
-        asset = self.env["fahm.maint.asset"].create({"name": "PR-TEST-1", "asset_type": "machine"})
-        order = self.env["fahm.maint.order"].create({"asset_id": asset.id, "maintenance_type": "corrective"})
+        asset = self._machine()
+        order = self.env["fahm.maint.order"].create({"machine_id": asset.machine_id.id, "maintenance_type": "corrective"})
         part = self.env["product.product"].create({
             "name": "Hydraulic hose", "type": "consu", "is_storable": True, "is_spare_part": True,
             "standard_price": 30.0, "default_code": "HOSE-1",

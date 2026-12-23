@@ -1,4 +1,5 @@
 from . import asset
+from . import vehicle_machine
 from . import pm_chart
 from . import order
 from . import task

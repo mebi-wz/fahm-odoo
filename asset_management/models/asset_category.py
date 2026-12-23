@@ -72,6 +72,7 @@ class AssetCategory(models.Model):
                     'journal_id': vals.get('journal_id'),
                     'company_id': vals.get('company_id') or self.env.company.id,
                     'type': 'purchase',
+                    'price': 0.0,
                 })
                 vals['accounting_category_id'] = acc_cat.id
         return super(AssetCategory, self).create(vals_list)
@@ -89,6 +90,7 @@ class AssetCategory(models.Model):
                         'journal_id': rec.journal_id.id,
                         'company_id': rec.company_id.id or self.env.company.id,
                         'type': 'purchase',
+                        'price': 0.0,
                     })
                     super(AssetCategory, rec).write({'accounting_category_id': acc_cat.id})
             else:

@@ -18,188 +18,294 @@
         <field name="view_mode">list</field>
     </record>
 
-    <!-- Assets -->
-    <record id="view_fahm_maint_asset_list" model="ir.ui.view">
-        <field name="name">fahm.maint.asset.list</field>
-        <field name="model">fahm.maint.asset</field>
+    <!-- Assets: vehicles and machines come from the Asset module (am.asset) -->
+    <record id="view_am_asset_maint_list" model="ir.ui.view">
+        <field name="name">am.asset.maintenance.list</field>
+        <field name="model">am.asset</field>
+        <field name="priority">30</field>
         <field name="arch" type="xml">
-            <list decoration-danger="service_due" decoration-warning="in_maintenance">
+            <list create="0" decoration-danger="maint_service_due" decoration-warning="maint_in_maintenance">
+                <field name="tag_number" decoration-bf="1"/>
                 <field name="name"/>
-                <field name="asset_type" optional="hide"/>
-                <field name="category_id"/>
-                <field name="make" optional="show"/>
-                <field name="model_name" optional="show"/>
-                <field name="department_id" optional="show"/>
-                <field name="responsible_id" widget="many2one_avatar_user" optional="show"/>
-                <field name="meter_reading" optional="show"/>
-                <field name="meter_unit" optional="show"/>
-                <field name="next_service_meter" optional="show"/>
-                <field name="service_due" column_invisible="1"/>
-                <field name="in_maintenance" column_invisible="1"/>
+                <field name="maint_asset_type"/>
+                <field name="maint_category_id"/>
+                <field name="employee_id" optional="show"/>
+                <field name="branch_id" optional="show"/>
+                <field name="maint_meter_reading" optional="show"/>
+                <field name="maint_meter_unit" optional="show"/>
+                <field name="maint_next_service" optional="show"/>
+                <field name="maint_service_due" column_invisible="1"/>
+                <field name="maint_in_maintenance" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
     </record>
 
-    <record id="view_fahm_maint_asset_kanban" model="ir.ui.view">
-        <field name="name">fahm.maint.asset.kanban</field>
-        <field name="model">fahm.maint.asset</field>
+    <record id="view_am_asset_maint_search" model="ir.ui.view">
+        <field name="name">am.asset.maintenance.search</field>
+        <field name="model">am.asset</field>
+        <field name="priority">30</field>
         <field name="arch" type="xml">
-            <kanban>
-                <field name="in_maintenance"/>
-                <field name="service_due"/>
-                <templates>
-                    <t t-name="card">
-                        <div class="d-flex gap-2">
-                            <field name="image_1920" widget="image" options="{'preview_image': 'image_1920', 'size': [64, 64]}"
-                                   invisible="not image_1920"/>
-                            <div class="flex-grow-1">
-                                <field name="name" class="fw-bold fs-5"/>
-                                <div class="text-muted"><field name="category_id"/></div>
-                                <div class="text-muted"><field name="make"/> <field name="model_name"/></div>
-                            </div>
-                        </div>
-                        <div class="mt-2">
-                            <field name="meter_reading"/> <field name="meter_unit"/>
-                        </div>
-                        <div class="mt-1 d-flex gap-1">
-                            <span t-if="record.in_maintenance.raw_value" class="badge text-bg-warning">In maintenance</span>
-                            <span t-if="record.service_due.raw_value" class="badge text-bg-danger">Service due</span>
-                        </div>
-                    </t>
-                </templates>
-            </kanban>
+            <search>
+                <field name="name" string="Asset" filter_domain="['|', '|', ('name', 'ilike', self), ('tag_number', 'ilike', self), ('serial_number', 'ilike', self)]"/>
+                <field name="maint_category_id"/>
+                <field name="employee_id"/>
+                <filter string="Vehicles" name="vehicles" domain="[('maint_asset_type', '=', 'vehicle')]"/>
+                <filter string="Machines" name="machines" domain="[('maint_asset_type', '=', 'machine')]"/>
+                <separator/>
+                <filter string="Service Due" name="service_due" domain="[('maint_service_due', '=', True)]"/>
+                <filter string="In Maintenance" name="in_maintenance" domain="[('maint_in_maintenance', '=', True)]"/>
+                <group>
+                    <filter string="Maintenance Category" name="group_category" context="{'group_by': 'maint_category_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'maint_asset_type'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
-    <record id="view_fahm_maint_asset_form" model="ir.ui.view">
-        <field name="name">fahm.maint.asset.form</field>
-        <field name="model">fahm.maint.asset</field>
+    <!-- Maintenance tab on the asset form -->
+    <record id="view_am_asset_form_maintenance" model="ir.ui.view">
+        <field name="name">am.asset.form.maintenance</field>
+        <field name="model">am.asset</field>
+        <field name="inherit_id" ref="asset_management.view_asset_form"/>
         <field name="arch" type="xml">
-            <form string="Asset">
+            <xpath expr="//header" position="inside">
+                <button name="action_new_maint_order" type="object" string="New Maintenance Order"
+                        invisible="not maint_asset_type or state == 'close'"
+                        groups="fahm_maintenance.group_maint_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_maint_orders" type="object" class="oe_stat_button" icon="fa-wrench"
+                        invisible="not maint_asset_type" groups="fahm_maintenance.group_maint_user">
+                    <field name="maint_order_count" widget="statinfo" string="Maintenance"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="maint_service_due" invisible="1"/>
+                <field name="maint_in_maintenance" invisible="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Maintenance" name="maintenance" invisible="not maint_asset_type"
+                      groups="fahm_maintenance.group_maint_user">
+                    <group>
+                        <group name="maint_setup">
+                            <field name="maint_asset_type"/>
+                            <field name="maint_category_id" options="{'no_create': True}"
+                                   groups="fahm_maintenance.group_maint_manager"/>
+                            <field name="maint_category_id" options="{'no_create': True}" readonly="1"
+                                   groups="!fahm_maintenance.group_maint_manager"/>
+                        </group>
+                        <group name="maint_meter">
+                            <label for="maint_meter_reading"/>
+                            <div class="o_row">
+                                <field name="maint_meter_reading"/>
+                                <field name="maint_meter_unit" class="oe_inline"/>
+                            </div>
+                            <label for="maint_last_service"/>
+                            <div class="o_row"><field name="maint_last_service"/> <field name="maint_meter_unit" class="oe_inline"/></div>
+                            <label for="maint_next_service"/>
+                            <div class="o_row"><field name="maint_next_service"/> <field name="maint_meter_unit" class="oe_inline"/></div>
+                        </group>
+                    </group>
+                    <field name="maint_order_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="request_date"/>
+                            <field name="maintenance_type"/>
+                            <field name="description"/>
+                            <field name="hours_spent" sum="Total"/>
+                            <field name="parts_cost" sum="Total"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vehicles and machines of the Asset module -->
+    <record id="view_am_asset_vehicle_maint_list" model="ir.ui.view">
+        <field name="name">am.asset.vehicle.maintenance.list</field>
+        <field name="model">am.asset.vehicle</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="maint_service_due" decoration-warning="maint_in_maintenance">
+                <field name="tag_number" decoration-bf="1"/>
+                <field name="plate_number"/>
+                <field name="asset_id"/>
+                <field name="maint_category_id"/>
+                <field name="maint_meter_reading"/>
+                <field name="maint_meter_unit"/>
+                <field name="maint_next_service"/>
+                <field name="maint_service_due" column_invisible="1"/>
+                <field name="maint_in_maintenance" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_am_asset_vehicle_maint_form" model="ir.ui.view">
+        <field name="name">am.asset.vehicle.maintenance.form</field>
+        <field name="model">am.asset.vehicle</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
                 <header>
-                    <button name="action_new_order" type="object" string="New Maintenance Order" class="btn-primary"/>
+                    <button name="action_new_maint_order" type="object" string="New Maintenance Order" class="btn-primary"/>
+                    <button name="action_open_asset" type="object" string="Open Asset"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_orders" type="object" class="oe_stat_button" icon="fa-wrench">
-                            <field name="order_count" widget="statinfo" string="Orders"/>
+                        <button name="action_view_maint_orders" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="maint_order_count" widget="statinfo" string="Orders"/>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
-                    <widget name="web_ribbon" title="Service Due" bg_color="text-bg-warning" invisible="not service_due or not active"/>
-                    <field name="image_1920" widget="image" class="oe_avatar"/>
-                    <div class="oe_title">
-                        <label for="name" string="Plate No. / Tag"/>
-                        <h1><field name="name" placeholder="e.g. AA 2-12345 or Filling Machine 2"/></h1>
-                    </div>
-                    <field name="active" invisible="1"/>
-                    <field name="service_due" invisible="1"/>
-                    <field name="in_maintenance" invisible="1"/>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
                     <group>
-                        <group name="identity">
-                            <field name="asset_type" widget="radio" options="{'horizontal': true}"/>
-                            <field name="category_id" options="{'no_create': True}"/>
-                            <field name="make"/>
-                            <field name="model_name"/>
-                            <field name="year" options="{'format': false}"/>
-                            <field name="serial_number"/>
-                            <field name="engine_info"/>
+                        <group name="vehicle">
+                            <field name="asset_id"/>
+                            <field name="tag_number"/>
+                            <field name="plate_number"/>
+                            <field name="chassis_number"/>
+                            <field name="engine_number"/>
+                            <field name="brand"/>
                         </group>
-                        <group name="usage">
-                            <field name="department_id"/>
-                            <field name="responsible_id" widget="many2one_avatar_user"/>
-                            <field name="location"/>
-                            <label for="meter_reading"/>
-                            <div class="o_row">
-                                <field name="meter_reading"/> <field name="meter_unit" class="oe_inline"/>
-                            </div>
-                            <label for="last_service_meter"/>
-                            <div class="o_row">
-                                <field name="last_service_meter"/> <field name="meter_unit" class="oe_inline"/>
-                            </div>
-                            <label for="next_service_meter"/>
-                            <div class="o_row">
-                                <field name="next_service_meter"/> <field name="meter_unit" class="oe_inline"/>
-                            </div>
-                            <field name="company_id" groups="base.group_multi_company"/>
+                        <group name="maintenance">
+                            <field name="maint_category_id"/>
+                            <field name="maint_meter_unit" invisible="1"/>
+                            <label for="maint_meter_reading"/>
+                            <div class="o_row"><field name="maint_meter_reading"/> <field name="maint_meter_unit"/></div>
+                            <label for="maint_last_service"/>
+                            <div class="o_row"><field name="maint_last_service"/> <field name="maint_meter_unit"/></div>
+                            <label for="maint_next_service"/>
+                            <div class="o_row"><field name="maint_next_service"/> <field name="maint_meter_unit"/></div>
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Maintenance History" name="history">
-                            <field name="order_ids" readonly="1">
-                                <list>
-                                    <field name="name"/>
-                                    <field name="request_date"/>
-                                    <field name="maintenance_type"/>
-                                    <field name="description"/>
-                                    <field name="hours_spent" sum="Total"/>
-                                    <field name="parts_cost" sum="Total"/>
-                                    <field name="state" widget="badge"/>
-                                </list>
-                            </field>
-                        </page>
-                        <page string="Notes" name="notes">
-                            <field name="note"/>
-                        </page>
-                    </notebook>
                 </sheet>
-                <chatter/>
             </form>
         </field>
     </record>
-
-    <record id="view_fahm_maint_asset_search" model="ir.ui.view">
-        <field name="name">fahm.maint.asset.search</field>
-        <field name="model">fahm.maint.asset</field>
+    <record id="view_am_asset_vehicle_maint_search" model="ir.ui.view">
+        <field name="name">am.asset.vehicle.maintenance.search</field>
+        <field name="model">am.asset.vehicle</field>
+        <field name="priority">30</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name" string="Asset" filter_domain="['|', '|', ('name', 'ilike', self), ('serial_number', 'ilike', self), ('model_name', 'ilike', self)]"/>
-                <field name="category_id"/>
-                <field name="department_id"/>
-                <field name="responsible_id"/>
-                <filter string="Vehicles" name="vehicles" domain="[('asset_type', '=', 'vehicle')]"/>
-                <filter string="Machines" name="machines" domain="[('asset_type', '=', 'machine')]"/>
-                <separator/>
-                <filter string="Service Due" name="service_due" domain="[('service_due', '=', True)]"/>
-                <filter string="In Maintenance" name="in_maintenance" domain="[('in_maintenance', '=', True)]"/>
-                <separator/>
-                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
-                <group>
-                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
-                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
-                    <filter string="Type" name="group_type" context="{'group_by': 'asset_type'}"/>
-                </group>
+                <field name="plate_number"/>
+                <field name="tag_number"/>
+                <field name="asset_id"/>
+                <field name="maint_category_id"/>
+                <filter string="Service Due" name="service_due" domain="[('maint_service_due', '=', True)]"/>
+                <filter string="In Maintenance" name="in_maintenance" domain="[('maint_in_maintenance', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_am_asset_machine_maint_list" model="ir.ui.view">
+        <field name="name">am.asset.machine.maintenance.list</field>
+        <field name="model">am.asset.machine</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="maint_service_due" decoration-warning="maint_in_maintenance">
+                <field name="tag_number" decoration-bf="1"/>
+                <field name="name"/>
+                <field name="machine_type_id"/>
+                <field name="maint_category_id"/>
+                <field name="maint_meter_reading"/>
+                <field name="maint_meter_unit"/>
+                <field name="maint_next_service"/>
+                <field name="maint_service_due" column_invisible="1"/>
+                <field name="maint_in_maintenance" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_am_asset_machine_maint_form" model="ir.ui.view">
+        <field name="name">am.asset.machine.maintenance.form</field>
+        <field name="model">am.asset.machine</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_new_maint_order" type="object" string="New Maintenance Order" class="btn-primary"/>
+                    <button name="action_open_asset" type="object" string="Open Asset"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_maint_orders" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="maint_order_count" widget="statinfo" string="Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <group>
+                        <group name="machine">
+                            <field name="asset_id"/>
+                            <field name="tag_number"/>
+                            <field name="serial_number"/>
+                            <field name="machine_type_id"/>
+                            <field name="manufacturer"/>
+                            <field name="model_name"/>
+                        </group>
+                        <group name="maintenance">
+                            <field name="maint_category_id"/>
+                            <field name="maint_meter_unit" invisible="1"/>
+                            <label for="maint_meter_reading"/>
+                            <div class="o_row"><field name="maint_meter_reading"/> <field name="maint_meter_unit"/></div>
+                            <label for="maint_last_service"/>
+                            <div class="o_row"><field name="maint_last_service"/> <field name="maint_meter_unit"/></div>
+                            <label for="maint_next_service"/>
+                            <div class="o_row"><field name="maint_next_service"/> <field name="maint_meter_unit"/></div>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_am_asset_machine_maint_search" model="ir.ui.view">
+        <field name="name">am.asset.machine.maintenance.search</field>
+        <field name="model">am.asset.machine</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="tag_number"/>
+                <field name="serial_number"/>
+                <field name="maint_category_id"/>
+                <filter string="Service Due" name="service_due" domain="[('maint_service_due', '=', True)]"/>
+                <filter string="In Maintenance" name="in_maintenance" domain="[('maint_in_maintenance', '=', True)]"/>
             </search>
         </field>
     </record>
 
     <record id="action_fahm_maint_vehicle" model="ir.actions.act_window">
         <field name="name">Vehicles</field>
-        <field name="res_model">fahm.maint.asset</field>
-        <field name="view_mode">kanban,list,form</field>
-        <field name="domain">[('asset_type', '=', 'vehicle')]</field>
-        <field name="context">{'default_asset_type': 'vehicle'}</field>
+        <field name="res_model">am.asset.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="False"/>
+        <field name="context">{}</field>
+        <field name="view_id" ref="view_am_asset_vehicle_maint_list"/>
+        <field name="search_view_id" ref="view_am_asset_vehicle_maint_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Register a vehicle</p>
-            <p>Trucks, cars and other vehicles of the company. The odometer drives their preventive services.</p>
+            <p class="o_view_nocontent_smiling_face">No vehicle yet</p>
+            <p>Vehicles are registered in the Asset module (tick "Is Vehicle Asset" and fill the vehicle details).</p>
         </field>
     </record>
     <record id="action_fahm_maint_machine" model="ir.actions.act_window">
         <field name="name">Machines</field>
-        <field name="res_model">fahm.maint.asset</field>
-        <field name="view_mode">kanban,list,form</field>
-        <field name="domain">[('asset_type', '=', 'machine')]</field>
-        <field name="context">{'default_asset_type': 'machine'}</field>
+        <field name="res_model">am.asset.machine</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="False"/>
+        <field name="context">{}</field>
+        <field name="view_id" ref="view_am_asset_machine_maint_list"/>
+        <field name="search_view_id" ref="view_am_asset_machine_maint_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Register a machine</p>
-            <p>Production and plant machines. Their working hours drive the preventive services.</p>
+            <p class="o_view_nocontent_smiling_face">No machine yet</p>
+            <p>Machines are registered in the Asset module (tick "Is Machine Asset" and fill the machine details).</p>
         </field>
     </record>
     <record id="action_fahm_maint_service_due" model="ir.actions.act_window">
         <field name="name">Service Due</field>
-        <field name="res_model">fahm.maint.asset</field>
-        <field name="view_mode">list,kanban,form</field>
-        <field name="domain">[('service_due', '=', True)]</field>
+        <field name="res_model">am.asset</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_am_asset_maint_list"/>
+        <field name="search_view_id" ref="view_am_asset_maint_search"/>
+        <field name="domain">[('maint_service_due', '=', True)]</field>
     </record>
 </odoo>

@@ -45,11 +45,6 @@
     </record>
 
     <!-- Multi-company -->
-    <record id="rule_maint_asset_company" model="ir.rule">
-        <field name="name">Maintenance asset: multi-company</field>
-        <field name="model_id" ref="model_fahm_maint_asset"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-    </record>
     <record id="rule_maint_order_company" model="ir.rule">
         <field name="name">Maintenance order: multi-company</field>
         <field name="model_id" ref="model_fahm_maint_order"/>

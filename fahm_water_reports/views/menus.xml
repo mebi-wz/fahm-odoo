@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_fahm_stock_summary" name="Stock Movement Summary"
+              parent="mrp.menu_mrp_reporting" action="fahm_water_reports.action_fahm_stock_summary"
+              groups="stock.group_stock_user" sequence="30"/>
+    <menuitem id="menu_fahm_stock_summary_inventory" name="Stock Movement Summary"
+              parent="stock.menu_warehouse_report" action="fahm_water_reports.action_fahm_stock_summary"
+              groups="stock.group_stock_user" sequence="30"/>
+    <menuitem id="menu_fahm_daily_production" name="Daily Production Report"
+              parent="mrp.menu_mrp_reporting" action="fahm_water_reports.action_fahm_daily_production"
+              sequence="10"/>
+    <menuitem id="menu_fahm_reject_report" name="Daily Reject Report"
+              parent="mrp.menu_mrp_reporting" action="fahm_water_reports.action_fahm_reject_report"
+              sequence="20"/>
+</odoo>

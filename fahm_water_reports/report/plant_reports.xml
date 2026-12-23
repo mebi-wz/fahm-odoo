@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_reject" model="ir.actions.report">
+        <field name="name">Daily Reject Report</field>
+        <field name="model">fahm.reject.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fahm_water_reports.report_reject</field>
+        <field name="report_file">fahm_water_reports.report_reject</field>
+        <field name="paperformat_id" ref="paperformat_stock_summary"/>
+    </record>
+    <record id="action_report_daily_production" model="ir.actions.report">
+        <field name="name">Daily Production Report</field>
+        <field name="model">fahm.daily.production</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fahm_water_reports.report_daily_production</field>
+        <field name="report_file">fahm_water_reports.report_daily_production</field>
+        <field name="paperformat_id" ref="paperformat_stock_summary"/>
+    </record>
+
+    <template id="report_reject">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page" style="font-size: 11px;">
+                    <h3 class="text-center" t-out="doc.env.company.name"/>
+                    <h4 class="text-center">Daily Reject Report</h4>
+                    <p class="text-center"><span t-field="doc.date_from"/> to <span t-field="doc.date_to"/></p>
+                    <table class="table table-sm table-bordered">
+                        <thead style="background-color: #FFE600;">
+                            <tr>
+                                <th>Material</th><th>SKU</th><th>Unit</th>
+                                <th class="text-end">Standard</th>
+                                <th class="text-end">Shift 1</th><th class="text-end">Shift 2</th><th class="text-end">Shift 3</th>
+                                <th class="text-end">Total</th><th class="text-end">Consumption</th><th class="text-end">Defect %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="doc.line_ids" t-as="line">
+                                <tr>
+                                    <td t-out="line.material_id.display_name"/>
+                                    <td t-out="line.sku_id.display_name"/>
+                                    <td t-out="line.uom_id.name"/>
+                                    <td class="text-end"><t t-out="'%.2f' % line.standard"/>%</td>
+                                    <td class="text-end" t-out="line.reject_1" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.reject_2" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.reject_3" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.reject_total" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.consumption" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-att-style="'color: #C00000;' if line.over_standard else 'color: #198754;'">
+                                        <strong><t t-out="'%.2f' % line.defect"/>%</strong>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_daily_production">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="totals" t-value="doc._totals()"/>
+                <div class="page" style="font-size: 12px;">
+                    <h3 class="text-center" t-out="doc.env.company.name"/>
+                    <h4 class="text-center">Daily Production Report</h4>
+                    <p class="text-center"><span t-field="doc.date_from"/> to <span t-field="doc.date_to"/></p>
+                    <table class="table table-sm table-bordered">
+                        <thead style="background-color: #1F3F7A; color: white;">
+                            <tr>
+                                <th>Item</th><th>Unit</th><th class="text-end">Planned</th>
+                                <th class="text-end">Shift 1</th><th class="text-end">Shift 2</th><th class="text-end">Shift 3</th>
+                                <th class="text-end">Total</th><th class="text-end">Efficiency (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="doc.line_ids" t-as="line">
+                                <td t-out="line.product_id.display_name"/>
+                                <td t-out="line.uom_id.name"/>
+                                <td class="text-end" t-out="line.planned" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="line.shift_1" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="line.shift_2" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="line.shift_3" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="line.total" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end"><t t-out="'%.2f' % line.efficiency"/></td>
+                            </tr>
+                            <tr style="background-color: #1F3F7A; color: white; font-weight: bold;">
+                                <td colspan="2">TOTAL</td>
+                                <td class="text-end" t-out="totals['planned']" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="totals['shifts'][0]" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="totals['shifts'][1]" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="totals['shifts'][2]" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end" t-out="totals['total']" t-options="{'widget': 'float', 'precision': 0}"/>
+                                <td class="text-end"><t t-out="'%.2f' % totals['efficiency']"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-out="doc.shift_note"/>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

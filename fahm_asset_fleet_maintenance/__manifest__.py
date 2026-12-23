@@ -22,13 +22,11 @@ Single-Source Registry for Vehicles & Machines:
         'fahm_water_manufacturing',
     ],
     'data': [
-        'security/ir.model.access.csv',
         'views/asset_machine_views.xml',
         'views/asset_views.xml',
         'views/fleet_vehicle_views.xml',
         'views/maintenance_views.xml',
         'views/manufacturing_views.xml',
-        'views/menus.xml',
     ],
     'installable': True,
     'application': False,

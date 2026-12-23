@@ -253,6 +253,7 @@ class AssetRegistration(models.Model):
                         'journal_id': major_cat.journal_id.id,
                         'company_id': major_cat.company_id.id or self.env.company.id,
                         'type': 'purchase',
+                        'price': 0.0,
                     })
                     major_cat.write({'accounting_category_id': accounting_cat.id})
                 # else: no accounting configured — asset validates without a financial entry

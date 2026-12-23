@@ -1,6 +1,6 @@
 {
     "name": "Maintenance",
-    "version": "19.0.1.11.0",
+    "version": "19.0.2.1.0",
     "category": "Operations/Maintenance",
     "summary": "Maintenance of the company's own machines and vehicles: orders, tasks, spare parts, preventive schedules",
     "description": """
@@ -8,7 +8,7 @@ Maintenance
 ===========
 Keeps the company's own machines and vehicles running:
 
-* Assets: vehicles (odometer in km) and machines (working hours)
+* Assets: the vehicles (odometer in km) and machines (working hours) of the Asset module
 * Maintenance orders: breakdown repairs and preventive services
 * Tasks for technicians with planned and spent hours
 * Spare parts issued from the warehouse
@@ -18,7 +18,7 @@ Keeps the company's own machines and vehicles running:
 """,
     "author": "Mehbuba",
     "license": "LGPL-3",
-    "depends": ["base", "mail", "hr", "product", "stock"],
+    "depends": ["base", "mail", "hr", "product", "stock", "asset_management"],
     "data": [
         "security/maintenance_security.xml",
         "security/ir.model.access.csv",

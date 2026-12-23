@@ -8,6 +8,22 @@ def _category(env):
     return env["product.category"].search([], limit=1) or env["product.category"].create({"name": "All"})
 
 
+def _make_asset(env, name, kind):
+    """A vehicle ('vehicle'), a machine ('machine') or a plain asset (None) of the Asset module."""
+    major = env["am.asset.category"].search([("name", "=", "Maintenance Test")], limit=1) \
+        or env["am.asset.category"].create({"name": "Maintenance Test"})
+    branch = env["account.analytic.account"].search([], limit=1) or env["account.analytic.account"].create({
+        "name": "Main", "plan_id": env["account.analytic.plan"].create({"name": "Branches"}).id})
+    vals = {"name": name, "major_category_id": major.id, "branch_id": branch.id}
+    if kind == "vehicle":
+        vals.update(is_vehicle=True, vehicle_id=[Command.create({"plate_number": name})])
+    elif kind == "machine":
+        machine_type = env["am.asset.machine_type"].search([], limit=1) \
+            or env["am.asset.machine_type"].create({"name": "Filler"})
+        vals.update(is_machine=True, machine_id=[Command.create({"machine_type_id": machine_type.id})])
+    return env["am.asset"].create(vals)
+
+
 @tagged("post_install", "-at_install")
 class TestMaintenance(TransactionCase):
 
@@ -25,8 +41,8 @@ class TestMaintenance(TransactionCase):
                     Command.create({"interval": 10000, "action": "I"})]}),
             ],
         })
-        cls.asset = cls.env["fahm.maint.asset"].create({
-            "name": "AA-1234", "asset_type": "vehicle", "category_id": cls.category.id, "meter_reading": 4800})
+        cls.asset = _make_asset(cls.env, "AA-1234", "vehicle")
+        cls.asset.write({"maint_category_id": cls.category.id, "maint_meter_reading": 4800})
         cls.warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
         cls.part = cls.env["product.product"].create({
             "name": "Oil filter", "type": "consu", "is_storable": True, "is_spare_part": True, "standard_price": 12.0,
@@ -34,7 +50,7 @@ class TestMaintenance(TransactionCase):
         cls.env["stock.quant"]._update_available_quantity(cls.part, cls.warehouse.lot_stock_id, 5)
 
     def _order(self, **vals):
-        vals = {"asset_id": self.asset.id, "maintenance_type": "preventive", **vals}
+        vals = {"asset_type": "vehicle", "vehicle_id": self.asset.vehicle_id.id, "maintenance_type": "preventive", **vals}
         return self.env["fahm.maint.order"].create(vals)
 
     def _request(self, order, qty):
@@ -82,7 +98,7 @@ class TestMaintenance(TransactionCase):
         manager = self.env["res.users"].create({
             "name": "Mgr", "login": "n_mgr", "group_ids": [Command.set([group("manager")])]})
         order = self.env["fahm.maint.order"].with_user(requester).create({
-            "asset_id": self.asset.id, "maintenance_type": "corrective", "description": "Noise"})
+            "vehicle_id": self.asset.vehicle_id.id, "maintenance_type": "corrective", "description": "Noise"})
         # a new request is a to-do for the managers
         self.assertIn(manager, order.activity_ids.user_id)
         self.env["fahm.maint.task"].create({"order_id": order.id, "name": "Check"})
@@ -176,15 +192,28 @@ class TestMaintenance(TransactionCase):
                 "line_ids": []}).action_submit()
 
     def test_asset_service_due(self):
-        self.assertEqual(self.asset.next_service_meter, 5000)
-        self.assertFalse(self.asset.service_due)
-        self.asset.meter_reading = 5100
-        self.assertTrue(self.asset.service_due)
-        self.assertEqual(self.asset.meter_unit, "km")
+        self.assertEqual(self.asset.maint_next_service, 5000)
+        self.assertFalse(self.asset.maint_service_due)
+        self.asset.maint_meter_reading = 5100
+        self.assertTrue(self.asset.maint_service_due)
+        self.assertEqual(self.asset.maint_meter_unit, "km")
+        self.assertEqual(self.asset.maint_asset_type, "vehicle")
 
-    def test_unique_asset_and_interval(self):
-        with self.assertRaises(Exception), self.env.cr.savepoint():
-            self.env["fahm.maint.asset"].create({"name": "AA-1234"})
+    def test_machine_vehicle_and_plain_asset(self):
+        machine = _make_asset(self.env, "Filling Machine", "machine")
+        self.assertEqual((machine.maint_asset_type, machine.maint_meter_unit), ("machine", "h"))
+        plain = _make_asset(self.env, "Office Desk", None)
+        self.assertFalse(plain.maint_asset_type)
+        order = self.env["fahm.maint.order"].create({
+            "machine_id": machine.machine_id.id, "maintenance_type": "corrective"})   # type follows the machine
+        self.assertEqual((order.asset_type, order.asset_id), ("machine", machine))
+        self.assertEqual(machine.machine_id.maint_order_count, 1)
+        self.assertIn("Filling Machine", machine.machine_id.display_name)
+        self.assertEqual(self.asset.vehicle_id.display_name, "AA-1234")
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():   # the vehicle is missing
+            self.env["fahm.maint.order"].create({"asset_type": "vehicle", "maintenance_type": "corrective"})
+
+    def test_unique_interval(self):
         item = self.chart.item_ids[0]
         with self.assertRaises(Exception), self.env.cr.savepoint():
             self.env["fahm.maint.pm.interval"].create({"item_id": item.id, "interval": 5000})
@@ -250,10 +279,10 @@ class TestMaintenance(TransactionCase):
         self.assertEqual(request.line_ids.qty_expensed, 2)
         self.assertEqual(request.line_ids.qty_in_hand, 0)
         self.assertEqual(order.parts_cost, 24.0)
-        self.assertEqual(self.asset.meter_reading, 5050)
-        self.assertEqual(self.asset.last_service_meter, 5000)
-        self.assertEqual(self.asset.next_service_meter, 10000)
-        self.assertFalse(self.asset.service_due)
+        self.assertEqual(self.asset.maint_meter_reading, 5050)
+        self.assertEqual(self.asset.maint_last_service, 5000)
+        self.assertEqual(self.asset.maint_next_service, 10000)
+        self.assertFalse(self.asset.maint_service_due)
         with self.assertRaises(UserError):
             request.line_ids.unlink()              # issued lines are locked
         with self.assertRaises(UserError):
@@ -293,7 +322,7 @@ class TestMaintenance(TransactionCase):
             "name": "Requester", "login": "maint_req",
             "group_ids": [Command.set([self.env.ref("fahm_maintenance.group_maint_user").id])]})
         order = self.env["fahm.maint.order"].with_user(user).create({
-            "asset_id": self.asset.id, "description": "Engine noise"})
+            "vehicle_id": self.asset.vehicle_id.id, "description": "Engine noise"})
         self.assertTrue(order.name.startswith("MNT/"))
         self.assertEqual(order.state, "draft")
         with self.assertRaises(AccessError):

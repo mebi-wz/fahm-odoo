@@ -17,81 +17,64 @@ class MaintAssetCategory(models.Model):
         "unique(name, asset_type)", "This category already exists for that type of asset.")
 
     def _compute_asset_count(self):
-        data = self.env["fahm.maint.asset"]._read_group(
-            [("category_id", "in", self.ids)], ["category_id"], ["__count"])
+        data = self.env["am.asset"]._read_group(
+            [("maint_category_id", "in", self.ids)], ["maint_category_id"], ["__count"])
         counts = {category.id: count for category, count in data}
         for category in self:
             category.asset_count = counts.get(category.id, 0)
 
 
 class MaintAsset(models.Model):
-    _name = "fahm.maint.asset"
-    _description = "Maintenance Asset (Vehicle or Machine)"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
-    _order = "name"
+    """Vehicles and machines are the assets of the Asset module (am.asset); this adds what maintenance needs."""
+    _inherit = "am.asset"
 
-    name = fields.Char(string="Plate No. / Tag", required=True, tracking=True)
-    active = fields.Boolean(default=True)
-    asset_type = fields.Selection(
-        [("vehicle", "Vehicle"), ("machine", "Machine")], string="Type", required=True,
-        default=lambda self: self.env.context.get("default_asset_type", "vehicle"), tracking=True)
-    category_id = fields.Many2one(
-        "fahm.maint.category", string="Category", tracking=True,
-        domain="[('asset_type', '=', asset_type)]")
-    make = fields.Char()
-    model_name = fields.Char(string="Model")
-    year = fields.Integer(string="Year")
-    serial_number = fields.Char(string="Chassis / Serial No.")
-    engine_info = fields.Char(string="Engine", help="Engine make, model and serial number.")
-    image_1920 = fields.Image()
-    department_id = fields.Many2one("hr.department", string="Department")
-    responsible_id = fields.Many2one(
-        "res.users", string="Driver / Operator",
-        domain=lambda self: [("share", "=", False)])
-    location = fields.Char(help="Where the asset normally is (site, yard, production hall...).")
-    company_id = fields.Many2one("res.company", default=lambda self: self.env.company, required=True)
-    note = fields.Text()
-
-    meter_unit = fields.Selection(
-        [("km", "km"), ("h", "h")], compute="_compute_meter_unit", string="Unit")
-    meter_reading = fields.Float(
+    maint_asset_type = fields.Selection(
+        [("vehicle", "Vehicle"), ("machine", "Machine")], string="Maintenance Type",
+        compute="_compute_maint_asset_type", store=True,
+        help="Only vehicles and machines are maintained.")
+    maint_category_id = fields.Many2one(
+        "fahm.maint.category", string="Maintenance Category", tracking=True,
+        domain="[('asset_type', '=', maint_asset_type)]",
+        help="Decides the preventive maintenance chart of the asset.")
+    maint_meter_unit = fields.Selection(
+        [("km", "km"), ("h", "h")], compute="_compute_maint_asset_type", string="Unit")
+    maint_meter_reading = fields.Float(
         string="Current Reading", tracking=True,
         help="Odometer (km) for a vehicle, working hours for a machine.")
-    last_service_meter = fields.Float(
-        string="Last Service At", tracking=True,
-        help="Reading at the last preventive service.")
-    next_service_meter = fields.Float(
+    maint_last_service = fields.Float(
+        string="Last Service At", tracking=True, help="Reading at the last preventive service.")
+    maint_next_service = fields.Float(
         string="Next Service At", compute="_compute_next_service", store=True,
         help="Next service point of the preventive chart after the last service.")
-    meter_to_service = fields.Float(string="Left to Next Service", compute="_compute_next_service", store=True)
-    service_due = fields.Boolean(string="Service Due", compute="_compute_next_service", store=True)
+    maint_meter_to_service = fields.Float(
+        string="Left to Next Service", compute="_compute_next_service", store=True)
+    maint_service_due = fields.Boolean(string="Service Due", compute="_compute_next_service", store=True)
 
-    order_ids = fields.One2many("fahm.maint.order", "asset_id", string="Maintenance Orders")
-    order_count = fields.Integer(compute="_compute_order_count", string="Orders")
-    open_order_count = fields.Integer(compute="_compute_order_count")
-    in_maintenance = fields.Boolean(compute="_compute_order_count", string="In Maintenance", store=True)
+    maint_order_ids = fields.One2many("fahm.maint.order", "asset_id", string="Maintenance Orders")
+    maint_order_count = fields.Integer(compute="_compute_maint_order_count", string="Orders", compute_sudo=True)
+    maint_in_maintenance = fields.Boolean(
+        compute="_compute_maint_order_count", string="In Maintenance", store=True, compute_sudo=True)
 
-    _name_company_uniq = models.Constraint(
-        "unique(name, company_id)", "An asset with this plate number / tag already exists.")
-
-    @api.depends("asset_type")
-    def _compute_meter_unit(self):
+    @api.depends("is_vehicle", "is_machine")
+    def _compute_maint_asset_type(self):
         for asset in self:
-            asset.meter_unit = "km" if asset.asset_type == "vehicle" else "h"
+            asset.maint_asset_type = "vehicle" if asset.is_vehicle else "machine" if asset.is_machine else False
+            asset.maint_meter_unit = "km" if asset.is_vehicle else "h" if asset.is_machine else False
 
-    @api.depends("meter_reading", "last_service_meter", "category_id.pm_chart_ids.item_ids.interval_ids.interval")
+    @api.depends("maint_meter_reading", "maint_last_service",
+                 "maint_category_id.pm_chart_ids.item_ids.interval_ids.interval")
     def _compute_next_service(self):
         for asset in self:
-            points = sorted(set(asset.category_id.pm_chart_ids.item_ids.interval_ids.mapped("interval")))
-            upcoming = [p for p in points if p > asset.last_service_meter]
+            points = sorted(set(asset.maint_category_id.pm_chart_ids.item_ids.interval_ids.mapped("interval")))
+            upcoming = [p for p in points if p > asset.maint_last_service]
             nxt = upcoming[0] if upcoming else 0.0
-            asset.next_service_meter = nxt
-            asset.meter_to_service = nxt - asset.meter_reading if nxt else 0.0
-            asset.service_due = bool(nxt) and asset.meter_reading >= nxt
+            asset.maint_next_service = nxt
+            asset.maint_meter_to_service = nxt - asset.maint_meter_reading if nxt else 0.0
+            asset.maint_service_due = bool(nxt) and asset.maint_meter_reading >= nxt
 
-    @api.depends("order_ids.state")
-    def _compute_order_count(self):
-        data = self.env["fahm.maint.order"]._read_group(
+    @api.depends("maint_order_ids.state")
+    def _compute_maint_order_count(self):
+        data = self.env["fahm.maint.order"].sudo()._read_group(
             [("asset_id", "in", self.ids)], ["asset_id", "state"], ["__count"])
         total, open_ = {}, {}
         for asset, state, count in data:
@@ -99,16 +82,16 @@ class MaintAsset(models.Model):
             if state in ("planned", "in_progress"):
                 open_[asset.id] = open_.get(asset.id, 0) + count
         for asset in self:
-            asset.order_count = total.get(asset.id, 0)
-            asset.open_order_count = open_.get(asset.id, 0)
-            asset.in_maintenance = bool(open_.get(asset.id))
+            asset.maint_order_count = total.get(asset.id, 0)
+            asset.maint_in_maintenance = bool(open_.get(asset.id))
 
-    @api.onchange("asset_type")
-    def _onchange_asset_type(self):
-        if self.category_id and self.category_id.asset_type != self.asset_type:
-            self.category_id = False
+    @api.onchange("is_vehicle", "is_machine")
+    def _onchange_maint_asset_type(self):
+        if self.maint_category_id and self.maint_category_id.asset_type != (
+                "vehicle" if self.is_vehicle else "machine"):
+            self.maint_category_id = False
 
-    def action_view_orders(self):
+    def action_view_maint_orders(self):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
@@ -116,14 +99,15 @@ class MaintAsset(models.Model):
             "res_model": "fahm.maint.order",
             "view_mode": "list,form",
             "domain": [("asset_id", "=", self.id)],
-            "context": {"default_asset_id": self.id},
         }
 
-    def action_new_order(self):
+    def action_new_maint_order(self):
         self.ensure_one()
+        field, asset_type = ("vehicle_id", "vehicle") if self.is_vehicle else ("machine_id", "machine")
+        detail = self.vehicle_id[:1] if self.is_vehicle else self.machine_id[:1]
         return {
             "type": "ir.actions.act_window",
             "res_model": "fahm.maint.order",
             "view_mode": "form",
-            "context": {"default_asset_id": self.id},
+            "context": {"default_asset_type": asset_type, "default_" + field: detail.id},
         }

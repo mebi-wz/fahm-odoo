@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Goods given away free for promotion leave the stock to this location -->
+    <record id="stock_location_promotion" model="stock.location">
+        <field name="name">Promotion</field>
+        <field name="usage">customer</field>
+        <field name="location_id" ref="stock.stock_location_customers"/>
+        <field name="fahm_is_promotion" eval="True"/>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

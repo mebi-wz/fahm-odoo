@@ -1,5 +1,5 @@
 from odoo import Command, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from .pm_chart import _render_matrix
 
@@ -11,12 +11,20 @@ class MaintOrder(models.Model):
     _order = "priority desc, request_date desc, id desc"
 
     name = fields.Char(string="Reference", default="New", copy=False, readonly=True, tracking=True)
+    asset_type = fields.Selection(
+        [("vehicle", "Vehicle"), ("machine", "Machine")], string="Asset Type", required=True, tracking=True,
+        default=lambda self: self.env.context.get("default_asset_type", "vehicle"))
+    vehicle_id = fields.Many2one(
+        "am.asset.vehicle", string="Vehicle", tracking=True, index=True, ondelete="restrict",
+        domain="[('asset_id.company_id', 'in', (company_id, False))]")
+    machine_id = fields.Many2one(
+        "am.asset.machine", string="Machine", tracking=True, index=True, ondelete="restrict",
+        domain="[('asset_id.company_id', 'in', (company_id, False))]")
     asset_id = fields.Many2one(
-        "fahm.maint.asset", string="Asset", required=True, tracking=True, index=True,
-        domain="[('company_id', 'in', (company_id, False))]")
-    asset_type = fields.Selection(related="asset_id.asset_type", store=True, string="Asset Type")
-    category_id = fields.Many2one(related="asset_id.category_id", store=True, string="Category")
-    meter_unit = fields.Selection(related="asset_id.meter_unit")
+        "am.asset", string="Asset", compute="_compute_asset_id", store=True, precompute=True, index=True,
+        help="The asset record of the selected vehicle or machine.")
+    category_id = fields.Many2one(related="asset_id.maint_category_id", store=True, string="Category")
+    meter_unit = fields.Selection(related="asset_id.maint_meter_unit")
     maintenance_type = fields.Selection(
         [("corrective", "Breakdown / Repair"), ("preventive", "Preventive Service")],
         string="Type", required=True, default="corrective", tracking=True)
@@ -68,10 +76,23 @@ class MaintOrder(models.Model):
     all_tasks_done = fields.Boolean(compute="_compute_totals")
     requests_pending = fields.Boolean(compute="_compute_totals")
 
-    @api.depends("asset_id.category_id")
+    @api.depends("asset_type", "vehicle_id.asset_id", "machine_id.asset_id")
+    def _compute_asset_id(self):
+        for order in self:
+            order.asset_id = (order.vehicle_id if order.asset_type == "vehicle" else order.machine_id).asset_id
+
+    @api.constrains("asset_type", "vehicle_id", "machine_id")
+    def _check_vehicle_or_machine(self):
+        for order in self:
+            if order.asset_type == "vehicle" and not order.vehicle_id:
+                raise ValidationError(self.env._("Select the vehicle to maintain."))
+            if order.asset_type == "machine" and not order.machine_id:
+                raise ValidationError(self.env._("Select the machine to maintain."))
+
+    @api.depends("asset_id.maint_category_id")
     def _compute_pm_chart_id(self):
         for order in self:
-            order.pm_chart_id = order.asset_id.category_id.pm_chart_ids[:1]
+            order.pm_chart_id = order.asset_id.maint_category_id.pm_chart_ids[:1]
 
     @api.depends("pm_chart_id.item_ids", "service_interval", "maintenance_type")
     def _compute_pm_chart(self):
@@ -91,7 +112,7 @@ class MaintOrder(models.Model):
             else:
                 order.pm_chart_html = _render_matrix(
                     chart, order.meter_unit or "", order.service_interval,
-                    chart.nearest_interval(order.meter_reading or order.asset_id.meter_reading))
+                    chart.nearest_interval(order.meter_reading or order.asset_id.maint_meter_reading))
 
     @api.depends("part_ids.net_cost")
     def _compute_parts_cost(self):
@@ -117,11 +138,19 @@ class MaintOrder(models.Model):
             else:
                 order.downtime_hours = 0.0
 
-    @api.onchange("asset_id")
-    def _onchange_asset_id(self):
-        if self.asset_id:
-            self.meter_reading = self.asset_id.meter_reading
-            if self.asset_id.service_due and self.maintenance_type == "corrective" and not self.description:
+    @api.onchange("asset_type")
+    def _onchange_asset_type(self):
+        if self.asset_type == "vehicle":
+            self.machine_id = False
+        else:
+            self.vehicle_id = False
+
+    @api.onchange("vehicle_id", "machine_id")
+    def _onchange_vehicle_machine(self):
+        asset = (self.vehicle_id if self.asset_type == "vehicle" else self.machine_id).asset_id
+        if asset:
+            self.meter_reading = asset.maint_meter_reading
+            if asset.maint_service_due and self.maintenance_type == "corrective" and not self.description:
                 self.maintenance_type = "preventive"
             self.service_interval = self._default_service_interval()
 
@@ -157,18 +186,23 @@ class MaintOrder(models.Model):
 
     def _default_service_interval(self):
         """The chart point closest to the reading, so the two always agree."""
-        chart = self.pm_chart_id or self.asset_id.category_id.pm_chart_ids[:1]
+        chart = self.pm_chart_id or self.asset_id.maint_category_id.pm_chart_ids[:1]
         if not chart:
             return 0
-        return chart.nearest_interval(self.meter_reading or self.asset_id.meter_reading)
+        return chart.nearest_interval(self.meter_reading or self.asset_id.maint_meter_reading)
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get("name", "New") == "New":
                 vals["name"] = self.env["ir.sequence"].next_by_code("fahm.maint.order") or "New"
-            if vals.get("asset_id") and "meter_reading" not in vals:
-                vals["meter_reading"] = self.env["fahm.maint.asset"].browse(vals["asset_id"]).meter_reading
+            if vals.get("machine_id") and not vals.get("vehicle_id") and "asset_type" not in vals:
+                vals["asset_type"] = "machine"
+            if "meter_reading" not in vals:
+                asset_type = vals.get("asset_type", self.env.context.get("default_asset_type", "vehicle"))
+                record = self.env["am.asset.machine" if asset_type == "machine" else "am.asset.vehicle"].browse(
+                    vals.get("machine_id" if asset_type == "machine" else "vehicle_id"))
+                vals["meter_reading"] = record.asset_id.maint_meter_reading
         orders = super().create(vals_list)
         for order in orders.filtered(lambda o: o.maintenance_type == "preventive" and not o.service_interval):
             order.service_interval = order.pm_chart_id.nearest_interval(order.meter_reading) if order.pm_chart_id else 0
@@ -255,13 +289,13 @@ class MaintOrder(models.Model):
 
     def _update_asset_after_service(self):
         for order in self:
-            asset = order.asset_id
+            asset = order.asset_id.sudo()
             reading = order.meter_reading_done or order.meter_reading
             vals = {}
-            if reading and reading > asset.meter_reading:
-                vals["meter_reading"] = reading
+            if reading and reading > asset.maint_meter_reading:
+                vals["maint_meter_reading"] = reading
             if order.maintenance_type == "preventive":
-                vals["last_service_meter"] = order.service_interval or reading or asset.meter_reading
+                vals["maint_last_service"] = order.service_interval or reading or asset.maint_meter_reading
             if vals:
                 asset.write(vals)
 
@@ -332,7 +366,7 @@ class MaintOrder(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "res_model": "fahm.maint.asset",
+            "res_model": "am.asset",
             "res_id": self.asset_id.id,
             "view_mode": "form",
         }

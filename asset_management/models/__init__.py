@@ -5,6 +5,7 @@ from . import account_asset_inherit
 from . import asset
 from . import asset_transaction
 from . import asset_vehicle
+from . import asset_machine
 from . import asset_status
 from . import asset_employee
 from . import asset_warehouse

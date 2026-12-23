@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_stock_summary" model="report.paperformat">
+        <field name="name">Stock Summary (A4 landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_stock_summary" model="ir.actions.report">
+        <field name="name">Stock Movement Summary</field>
+        <field name="model">fahm.stock.summary</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fahm_water_reports.report_stock_summary</field>
+        <field name="report_file">fahm_water_reports.report_stock_summary</field>
+        <field name="paperformat_id" ref="paperformat_stock_summary"/>
+    </record>
+
+    <template id="report_stock_summary">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page" style="font-size: 11px;">
+                    <h3 class="text-center" t-out="doc.warehouse_id.company_id.name"/>
+                    <h4 class="text-center">Stock Movement Summary</h4>
+                    <p class="text-center">
+                        <t t-out="doc.warehouse_id.name"/> -
+                        <span t-field="doc.date_from"/> to <span t-field="doc.date_to"/>
+                    </p>
+                    <table class="table table-sm table-bordered">
+                        <thead style="background-color: #1F3F7A; color: white;">
+                            <tr>
+                                <th>Item</th><th>Unit</th>
+                                <th class="text-end">Beginning</th><th class="text-end">Received</th>
+                                <th class="text-end">From Production</th><th class="text-end">Issued to Production</th>
+                                <th class="text-end">Sold / Others</th><th class="text-end">Reject</th>
+                                <th class="text-end">Promotion</th><th class="text-end">Count Adj.</th>
+                                <th class="text-end">Other</th><th class="text-end">Ending</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="category" t-value="False"/>
+                            <t t-foreach="doc.line_ids" t-as="line">
+                                <tr t-if="line.category_id != category" style="background-color: #DCE6F5;">
+                                    <t t-set="category" t-value="line.category_id"/>
+                                    <td colspan="12"><strong t-out="line.category_id.complete_name"/></td>
+                                </tr>
+                                <tr>
+                                    <td t-out="line.product_id.display_name"/>
+                                    <td t-out="line.uom_id.name"/>
+                                    <td class="text-end" t-out="line.beginning" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.received" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.produced" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.issued_production" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.sold" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.reject" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.promotion" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.adjustment" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end" t-out="line.other" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <td class="text-end"><strong t-out="line.ending" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -86,7 +86,6 @@
                     </div>
                     <field name="all_tasks_done" invisible="1"/>
                     <field name="requests_pending" invisible="1"/>
-                    <field name="asset_type" invisible="1"/>
                     <field name="meter_unit" invisible="1"/>
                     <field name="currency_id" invisible="1"/>
                     <div class="oe_title">
@@ -94,7 +93,13 @@
                     </div>
                     <group>
                         <group name="request">
-                            <field name="asset_id" options="{'no_create': True}" readonly="state in ('done', 'cancel')"/>
+                            <field name="asset_type" widget="radio" options="{'horizontal': true}"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <field name="vehicle_id" options="{'no_create': True}" invisible="asset_type != 'vehicle'"
+                                   required="asset_type == 'vehicle'" readonly="state in ('done', 'cancel')"/>
+                            <field name="machine_id" options="{'no_create': True}" invisible="asset_type != 'machine'"
+                                   required="asset_type == 'machine'" readonly="state in ('done', 'cancel')"/>
+                            <field name="asset_id" invisible="1"/>
                             <field name="maintenance_type" widget="radio" options="{'horizontal': true}"
                                    readonly="state in ('done', 'cancel')"/>
                             <field name="priority" widget="priority"/>
@@ -211,6 +216,8 @@
             <search>
                 <field name="name"/>
                 <field name="asset_id"/>
+                <field name="vehicle_id"/>
+                <field name="machine_id"/>
                 <field name="category_id"/>
                 <field name="requested_by_id"/>
                 <field name="task_ids" string="Technician" filter_domain="[('task_ids.technician_id', 'ilike', self)]"/>

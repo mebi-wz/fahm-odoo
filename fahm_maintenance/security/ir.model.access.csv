@@ -1,8 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_maint_category_user,maint.category.user,model_fahm_maint_category,group_maint_user,1,0,0,0
 access_maint_category_manager,maint.category.manager,model_fahm_maint_category,group_maint_manager,1,1,1,1
-access_maint_asset_user,maint.asset.user,model_fahm_maint_asset,group_maint_user,1,0,0,0
-access_maint_asset_manager,maint.asset.manager,model_fahm_maint_asset,group_maint_manager,1,1,1,1
 access_maint_pm_chart_user,maint.pm.chart.user,model_fahm_maint_pm_chart,group_maint_user,1,0,0,0
 access_maint_pm_chart_manager,maint.pm.chart.manager,model_fahm_maint_pm_chart,group_maint_manager,1,1,1,1
 access_maint_pm_item_user,maint.pm.item.user,model_fahm_maint_pm_item,group_maint_user,1,0,0,0
@@ -19,3 +17,5 @@ access_maint_part_technician,maint.part.technician,model_fahm_maint_part,group_m
 access_maint_part_manager,maint.part.manager,model_fahm_maint_part,group_maint_manager,1,1,1,1
 access_maint_request_user,maint.request.user,model_fahm_maint_request,group_maint_user,1,1,1,0
 access_maint_request_manager,maint.request.manager,model_fahm_maint_request,group_maint_manager,1,1,1,1
+access_maint_am_asset_manager,maint.am.asset.manager,asset_management.model_am_asset,group_maint_manager,1,1,0,0
+access_maint_vehicle_user,maint.am.asset.vehicle.user,asset_management.model_am_asset_vehicle,group_maint_user,1,0,0,0
