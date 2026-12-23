@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_equipment_view_form_inherit_asset" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.inherit.asset</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_source_asset"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-cube"
+                        invisible="not asset_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Source</span>
+                        <span class="o_stat_text">Asset</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//field[@name='category_id']" position="before">
+                <label for="asset_id"/>
+                <div class="o_row">
+                    <field name="asset_id" options="{'no_create': True}" class="w-75"/>
+                    <button name="action_fetch_from_asset"
+                            type="object"
+                            string="Fetch"
+                            icon="fa-refresh"
+                            class="btn-link"
+                            invisible="not asset_id"
+                            help="Refresh Machine details from the Source Asset"/>
+                </div>
+                <field name="asset_tag_number" invisible="not asset_id"/>
+            </xpath>
+
+            <xpath expr="//field[@name='technician_user_id']" position="after">
+                <field name="workcenter_id"/>
+                <field name="power_kw"/>
+                <field name="rated_capacity"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_equipment_view_tree_inherit_asset" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.inherit.asset</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="asset_tag_number" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="workcenter_id" optional="show"/>
+                <field name="asset_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_equipment_view_kanban_inherit_asset" model="ir.ui.view">
+        <field name="name">maintenance.equipment.kanban.inherit.asset</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='equipment_properties']" position="before">
+                <div class="text-primary small fw-bold" t-if="record.asset_tag_number.raw_value">
+                    <i class="fa fa-tag me-1" title="Asset Tag"/> <field name="asset_tag_number"/>
+                </div>
+                <div class="text-muted small" t-if="record.workcenter_id.raw_value">
+                    <i class="fa fa-industry me-1" title="Production Line"/> <field name="workcenter_id"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_equipment_view_search_inherit_asset" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.inherit.asset</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="workcenter_id"/>
+                <field name="asset_tag_number"/>
+            </xpath>
+            <xpath expr="//filter[@name='category']" position="after">
+                <filter string="Production Line" name="groupby_workcenter" context="{'group_by': 'workcenter_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

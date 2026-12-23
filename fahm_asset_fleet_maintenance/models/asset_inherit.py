@@ -12,6 +12,16 @@ ASSET_TO_FLEET_FUEL = {
 class AssetRegistrationBridge(models.Model):
     _inherit = 'am.asset'
 
+    is_machine = fields.Boolean(
+        string='Is Machine Asset',
+        default=False,
+        tracking=True,
+    )
+    machine_id = fields.One2many(
+        'am.asset.machine',
+        'asset_id',
+        string='Machine Info',
+    )
     fleet_vehicle_id = fields.Many2one(
         'fleet.vehicle',
         string='Fleet Vehicle',
@@ -26,6 +36,31 @@ class AssetRegistrationBridge(models.Model):
         copy=False,
         tracking=True,
     )
+
+    @api.constrains('is_vehicle', 'is_machine', 'machine_id')
+    def _check_machine_details_required(self):
+        for rec in self:
+            if rec.is_vehicle and rec.is_machine:
+                raise ValidationError(
+                    _("An asset cannot be both a Vehicle and a Machine at the same time.")
+                )
+            if rec.is_machine and not rec.machine_id:
+                raise ValidationError(
+                    _("Machine details are mandatory when 'Is Machine Asset' is enabled.\n"
+                      "Please add machine details in the Machine Details tab.")
+                )
+            if rec.is_machine and len(rec.machine_id) > 1:
+                raise ValidationError(_("Only one machine record is allowed per asset."))
+
+    @api.onchange('is_vehicle')
+    def _onchange_is_vehicle_exclusive(self):
+        if self.is_vehicle and self.is_machine:
+            self.is_machine = False
+
+    @api.onchange('is_machine')
+    def _onchange_is_machine_exclusive(self):
+        if self.is_machine and self.is_vehicle:
+            self.is_vehicle = False
 
     # ---------------------------------------------------------
     # Helpers: Resolve Fleet & Maintenance Master Records
