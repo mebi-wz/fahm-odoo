@@ -52,7 +52,9 @@ class MaintAssetDetail(models.AbstractModel):
 class AmAssetVehicle(models.Model):
     _name = "am.asset.vehicle"
     _inherit = ["am.asset.vehicle", "fahm.maint.asset.detail"]
-    maint_category_id = fields.Many2one(related="asset_id.maint_category_id", string="Maintenance Category")
+    maint_category_id = fields.Many2one(
+        related="asset_id.maint_category_id", string="Maintenance Category", readonly=False,
+        domain="[('asset_type', '=', 'vehicle')]")
     maint_meter_reading = fields.Float(related="asset_id.maint_meter_reading", string="Current Reading")
     maint_meter_unit = fields.Selection(related="asset_id.maint_meter_unit", string="Unit")
     maint_last_service = fields.Float(related="asset_id.maint_last_service", string="Last Service At")
@@ -72,7 +74,9 @@ class AmAssetVehicle(models.Model):
 class AmAssetMachine(models.Model):
     _name = "am.asset.machine"
     _inherit = ["am.asset.machine", "fahm.maint.asset.detail"]
-    maint_category_id = fields.Many2one(related="asset_id.maint_category_id", string="Maintenance Category")
+    maint_category_id = fields.Many2one(
+        related="asset_id.maint_category_id", string="Maintenance Category", readonly=False,
+        domain="[('asset_type', '=', 'machine')]")
     maint_meter_reading = fields.Float(related="asset_id.maint_meter_reading", string="Current Reading")
     maint_meter_unit = fields.Selection(related="asset_id.maint_meter_unit", string="Unit")
     maint_last_service = fields.Float(related="asset_id.maint_last_service", string="Last Service At")

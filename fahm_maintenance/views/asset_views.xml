@@ -339,4 +339,29 @@
             </field>
         </field>
     </record>
+
+    <record id="view_asset_vehicle_form_maint" model="ir.ui.view">
+        <field name="name">am.asset.vehicle.form.maint</field>
+        <field name="model">am.asset.vehicle</field>
+        <field name="inherit_id" ref="asset_management.view_asset_vehicle_form"/>
+        <field name="arch" type="xml">
+            <field name="plate_number" position="after">
+                <field name="maint_category_id" options="{'no_create': True}"
+                       groups="fahm_maintenance.group_maint_manager"/>
+                <field name="maint_category_id" readonly="1" groups="fahm_maintenance.group_maint_user,!fahm_maintenance.group_maint_manager"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_asset_machine_form_maint" model="ir.ui.view">
+        <field name="name">am.asset.machine.form.maint</field>
+        <field name="model">am.asset.machine</field>
+        <field name="inherit_id" ref="asset_management.view_asset_machine_form"/>
+        <field name="arch" type="xml">
+            <field name="machine_type_id" position="after">
+                <field name="maint_category_id" options="{'no_create': True}"
+                       groups="fahm_maintenance.group_maint_manager"/>
+                <field name="maint_category_id" readonly="1" groups="fahm_maintenance.group_maint_user,!fahm_maintenance.group_maint_manager"/>
+            </field>
+        </field>
+    </record>
 </odoo>
